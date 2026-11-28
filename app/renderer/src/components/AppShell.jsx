@@ -49,7 +49,7 @@ const legacyRoutes = {
 };
 function allowedPagesForRole(role) {
   if (role === "MANAGER") return validPages;
-  if (role === "ADMINISTRATOR") return validPages.filter(page => page !== "review-centre");
+  if (role === "ADMINISTRATOR") return validPages;
   return ["my-reports", "incidents"];
 }
 function resolvePage(hash, startPage = "dashboard") {
