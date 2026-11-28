@@ -1739,7 +1739,7 @@ export default function App() {
                 <span>01</span><div><h3>Worker report submissions</h3><p>Workers can save drafts, submit operational reports, and follow comments, review status, and decisions.</p></div>
               </article>
               <article className="auth-whats-new-item">
-                <span>02</span><div><h3>Manager Review Centre</h3><p>Managers can validate submissions, request changes, approve reports, and merge approved records once.</p></div>
+                <span>02</span><div><h3>Review Centre</h3><p>Managers and Administrators can validate submissions, request changes, approve reports, and merge approved records once.</p></div>
               </article>
               <article className="auth-whats-new-item">
                 <span>03</span><div><h3>Emergency alerts and schedules</h3><p>Raise incidents for manager response, configure reporting schedules, and identify missing reports.</p></div>
