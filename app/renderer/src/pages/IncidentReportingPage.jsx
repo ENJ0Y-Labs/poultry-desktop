@@ -301,7 +301,7 @@ export default function IncidentReportingPage({ currentUser, farm }) {
           </div>}
         </section>}
       </section>
-      <p className="muted">Emergency alerts are separate from normal reports. If an incident requires an official mortality, medication, inventory, or financial update, submit a normal report and follow the Manager review process.</p>
+      <p className="muted">Emergency alerts are separate from normal reports. If an incident requires an official mortality, medication, inventory, or financial update, submit a normal report and follow the Review Centre process.</p>
     </div>
   );
 }
