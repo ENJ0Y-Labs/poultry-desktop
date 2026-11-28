@@ -37,7 +37,7 @@ The build runs automated checks against `dist/renderer`. It fails if the product
 Use JDK 17, then build the complete installer:
 
 ```powershell
-$env:JAVA_HOME="C:\Path\To\JDK-17"
+$env:JAVA_HOME="C:\\Path\\To\\JDK-17"
 java -version
 npm run package
 npm run installer:verify
@@ -46,6 +46,8 @@ npm run installer:verify
 The installer is written to `release/POMAS-v<version>-Setup-x64.exe` (for example, `release/POMAS-v1.0.5-Setup-x64.exe`). The filename version and architecture are generated from `package.json` and the explicit Windows x64 target. The Windows executable metadata uses the `Pomas` product name and `Grantino Farms` company identity.
 
 The `x64` architecture marker belongs only in the installer artifact filename. Keep the Pomas product name, application version labels, window title, and all renderer screens free of architecture suffixes. Electron may retain the actual architecture in its internal runtime metadata; do not display it as product/version text. The package command prepares the bundled Java runtime, builds and verifies the renderer, packages the Spring Boot backend, checks production inputs, and runs Electron Builder.
+
+The production browser workspace is bundled into the Spring Boot JAR under `BOOT-INF/classes/static/`. The Windows package ships that JAR as `resources/backend/poultry-backend.jar`, so browser mode serves its HTML, theme bootstrap, JavaScript, and CSS from the local backend. It does not use a CDN, Vite server, or internet-hosted runtime asset. `npm run installer:verify` inspects the JAR inside `release/win-unpacked` and fails if the required browser entry point or bundles are missing.
 
 ## 2. Prepare the release
 
@@ -165,6 +167,8 @@ Inspect the generated package and verify it contains:
 - renderer build
 - `backend/poultry-backend.jar`
 - bundled `runtime`
+- `BOOT-INF/classes/static/index.html` and `theme-init.js` inside the packaged backend JAR
+- production JavaScript and CSS bundles under `BOOT-INF/classes/static/assets/`
 
 It must not contain:
 
@@ -196,6 +200,7 @@ The release source revision must be identifiable from the published version.
 - [ ] Electron production build passes renderer/CSP artifact checks
 - [ ] Bundled Java runtime generated
 - [ ] Windows installer generated
+- [ ] Installer verifier confirms browser HTML, theme bootstrap, JavaScript, and CSS are inside the packaged backend JAR
 - [ ] Installed app starts without port 5173 or a manual backend launch
 - [ ] Installed renderer has no Vite/HMR references or CSP errors
 - [ ] Fresh installation tested
