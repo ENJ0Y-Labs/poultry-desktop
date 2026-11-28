@@ -801,7 +801,7 @@ For local-only operation:
 - read submitted named form controls on auth submit so browser autofill works even when React change events are skipped; reject blank credentials in the renderer and retain backend request validation
 - keep the request contract and state-driven UX documented in `docs/authentication-flow.md`
 
-Account creation, role changes, suspension/reactivation, and password resets are Administrator-only backend operations. Report submission access is enforced by the backend; workers can read only their own submissions. Managers receive farm-wide review permissions in the review phase. Never rely on renderer navigation or hidden controls for authorization.
+Account creation, role changes, suspension/reactivation, and password resets are Administrator-only backend operations. Report submission access is enforced by the backend; workers can read only their own submissions. Managers and Administrators receive farm-wide report-review permissions, while reporting configuration, threshold configuration, and emergency response remain Manager-only. Never rely on renderer navigation or hidden controls for authorization.
 
 Authentication performance rules:
 - Never reduce password-hashing work or cache password-verification results to improve timings.
@@ -1552,7 +1552,7 @@ review the error.
 
 ## Manager Review automated validation gates
 
-- Keep submission authorization at the Spring service boundary. Workers, Administrators and Managers may submit their own reports; Manager-only review, assignment, warning authorization and merge actions must remain Manager-only. A Manager must never review, authorize warnings on, or merge their own submission.
+- Keep submission authorization at the Spring service boundary. Workers, Administrators and Managers may submit their own reports. MANAGER and ADMINISTRATOR may review, authorize warnings on, and merge other users' submissions; assignment remains limited to active Manager accounts. A reviewer must never review, authorize warnings on, or merge their own submission.
 - Every automated check run must verify the authenticated actor's allowed role and farm scope, plus the exact immutable submitted version, report type and payload. A missing or mismatched version is BLOCKED.
 - Keep DTO/Bean Validation and domain-reference checks server-side. Batch, feed, date, batch-type, population and money constraints must use existing authoritative domain services and repositories.
 - Duplicate/conflict checks must use report-specific business identity. Never treat every record on the same date as a duplicate. Warnings must identify the conflicting official record and require explicit Manager authorization where marked overrideable.
