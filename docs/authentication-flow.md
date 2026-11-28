@@ -43,7 +43,7 @@ Roles are resolved from `user_roles` on every authenticated session lookup. Do n
 - **ADMINISTRATOR:** preserves the existing farm-owner operational workspace and can manage user accounts and roles. The Administrator can inspect farm-wide submissions and use report review, warning overrides, decisions, merge, and supported post-merge correction actions on other users' submissions. The Administrator cannot review or merge their own submissions. Reporting schedules, thresholds, and emergency response remain Manager-only.
 - **MANAGER:** can use farm operations, farm-wide audit and submission/review APIs, including assignment, decisions, warning overrides, and merge. Account and role administration is denied.
 
-The issue's capability matrix conflicts with its repeated role-specific rules and User Administration section about Administrator visibility/review. The implementation follows the repeated detailed rule: Administrator manages access but is not a report reviewer and cannot inspect other users' submissions. Do not silently broaden that role.
+Issue #320 updates this boundary: MANAGER and ADMINISTRATOR are both report reviewers. Administrator account management remains available; Workers remain author-scoped. Reporting schedules, thresholds, and emergency response remain Manager-only.
 
 Administrator account endpoints:
 - `GET /api/v1/admin/users`
@@ -77,7 +77,7 @@ Report author endpoints:
 - `POST /api/v1/review/submissions/{id}/comments`: author may comment only on their own submission.
 
 Reviewer endpoints (MANAGER and ADMINISTRATOR):
-- `GET /api/v1/review/queue` (Managers may pass `?status=MERGED` to reopen merged submissions for provenance inspection and supported corrections)
+- `GET /api/v1/review/queue` (Reviewers may pass `?status=MERGED` to reopen merged submissions for provenance inspection and supported corrections)
 - `GET /api/v1/review/managers`
 - `GET /api/v1/review/submissions/{id}`
 - `POST /api/v1/review/submissions/{id}/assign`
@@ -85,10 +85,10 @@ Reviewer endpoints (MANAGER and ADMINISTRATOR):
 - `POST /api/v1/review/submissions/{id}/checks/{checkId}/override`
 - `POST /api/v1/review/submissions/{id}/decision`
 - `POST /api/v1/review/submissions/{id}/merge` (requires a unique `Idempotency-Key`)
-- `POST /api/v1/review/submissions/{id}/corrections/weight` (Manager-only; corrects a merged weight report using a required reason and replacement measurement)
+- `POST /api/v1/review/submissions/{id}/corrections/weight` (MANAGER and ADMINISTRATOR; corrects a merged weight report using a required reason and replacement measurement)
 
-Submission checks produce PASSED, WARNING or BLOCKED results. Warnings explicitly marked overrideable require a separate Manager override with a reason. Blocked reports cannot be approved. Approval applies to the exact submitted version and does not itself update official records.
+Submission checks produce PASSED, WARNING or BLOCKED results. Warnings explicitly marked overrideable require a separate reviewer override with a reason. Blocked reports cannot be approved. Approval applies to the exact submitted version and does not itself update official records.
 
 Merge re-runs checks against current farm data, then invokes existing domain services inside one transaction. The merge transaction records a link from the submission version to each official record. A failure rolls back the entire merge; a retry returns the existing merged result instead of applying the change twice.
 
-Workers and Administrators cannot access the Manager queue or decision/merge endpoints by calling URLs directly. The renderer's role-scoped navigation is a usability boundary; backend role checks and author-scoped repository queries are the security boundary.
+Workers cannot access the review queue or decision/merge endpoints by calling URLs directly. Administrators retain access to review other users' submissions. The renderer's role-scoped navigation is a usability boundary; backend role checks and author-scoped repository queries are the security boundary.
