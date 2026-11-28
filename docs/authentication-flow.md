@@ -40,7 +40,7 @@ Controlled React state is not guaranteed to receive change events when the brows
 Roles are resolved from `user_roles` on every authenticated session lookup. Do not trust a role supplied by the renderer or cache a role in the session cookie.
 
 - **WORKER:** can use own-account endpoints, limited farm reference data for report forms, own submissions, and comments on own submissions. Direct farm-ledger, audit, account-administration, and review-queue APIs are denied.
-- **ADMINISTRATOR:** preserves the existing farm-owner operational workspace and can manage user accounts and roles. The Administrator can see only their own submissions and cannot access Manager review, cross-user submission detail, warning overrides, decisions, or merge actions.
+- **ADMINISTRATOR:** preserves the existing farm-owner operational workspace and can manage user accounts and roles. The Administrator can inspect farm-wide submissions and use report review, warning overrides, decisions, merge, and supported post-merge correction actions on other users' submissions. The Administrator cannot review or merge their own submissions. Reporting schedules, thresholds, and emergency response remain Manager-only.
 - **MANAGER:** can use farm operations, farm-wide audit and submission/review APIs, including assignment, decisions, warning overrides, and merge. Account and role administration is denied.
 
 The issue's capability matrix conflicts with its repeated role-specific rules and User Administration section about Administrator visibility/review. The implementation follows the repeated detailed rule: Administrator manages access but is not a report reviewer and cannot inspect other users' submissions. Do not silently broaden that role.
@@ -76,7 +76,7 @@ Report author endpoints:
 - `GET /api/v1/submissions/{id}`: returns only the author's own versions, checks, comments, events, decisions and resulting ledger links.
 - `POST /api/v1/review/submissions/{id}/comments`: author may comment only on their own submission.
 
-Manager review endpoints:
+Reviewer endpoints (MANAGER and ADMINISTRATOR):
 - `GET /api/v1/review/queue` (Managers may pass `?status=MERGED` to reopen merged submissions for provenance inspection and supported corrections)
 - `GET /api/v1/review/managers`
 - `GET /api/v1/review/submissions/{id}`
