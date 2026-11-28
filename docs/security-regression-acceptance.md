@@ -61,16 +61,18 @@ The test database is named in-memory and the Spring context is discarded after e
 
 Run this checklist only in a disposable Windows profile/database created for testing:
 
-1. Create a fresh test farm and separate WORKER, MANAGER, and ADMINISTRATOR accounts.
+1. Create a fresh test farm and separate WORKER, MANAGER, and ADMINISTRATOR accounts. Confirm the backend starts loopback-only and no LAN URL is published by default.
 2. Confirm an anonymous session cannot open protected farm data and that sign-in creates an HTTP-only session cookie.
 3. Sign in as WORKER. Submit a report, attach a supported evidence file, and verify the attachment is shown only for the correct immutable version. Confirm the Worker cannot open the Manager queue or direct ledger pages.
 4. Sign in as MANAGER. Review the Worker report, inspect its evidence, request changes, and verify the Worker can edit only the returned version. Re-submit and complete a valid review/merge.
-5. Sign in as ADMINISTRATOR. Verify account administration remains available and the Administrator can inspect another user's submission, make a review decision, authorize an overrideable warning with a reason, and merge an approved report. Confirm self-review remains denied.
-6. Enter mock Layer and Broiler daily records, mortality, feed purchase/usage, egg collection/sale, bird sale, and expenses. Reconcile the dashboard and farm/batch reports against the known entries.
-7. Attempt invalid quantities, incompatible batch/feed types, future dates, duplicate submissions, overselling, and stale review data. Confirm rejected operations leave all official ledgers unchanged.
-8. Create a backup, validate it, and restore it into the disposable test profile. Verify the expected records and evidence remain available.
-9. Repeat a restore failure/rollback drill on Windows with a second disposable database. Verify the previous database is recovered and the application starts normally.
-10. Remove the disposable profile only after retaining any test logs needed for a defect report.
+5. Sign in as ADMINISTRATOR. Verify account administration remains available and the Administrator can inspect another user's submission, make a review decision, authorize an overrideable warning with a reason, and merge an approved report. Confirm self-review remains denied. Administrator review access does not grant Manager-only reporting schedule, threshold, or emergency-response configuration.
+6. From a second device on the same trusted private Wi-Fi, verify Worker phone layouts at 320px, 360px, and 390px in light and dark themes. Check drafts, evidence, submit, refresh, direct links, back/forward, incident reporting, and sign out. This is real-device acceptance, not something a CSS unit test proves.
+7. Attempt requests with a changed Host, cross-origin Origin, opaque `Origin: null`, missing Origin, and missing CSRF marker. Confirm each is rejected without writes. Disable LAN and confirm the old URL stops responding while loopback and existing farm data remain intact.
+8. Enter mock Layer and Broiler daily records, mortality, feed purchase/usage, egg collection/sale, bird sale, and expenses. Reconcile the dashboard and farm/batch reports against the known entries.
+9. Attempt invalid quantities, incompatible batch/feed types, future dates, duplicate submissions, overselling, and stale review data. Confirm rejected operations leave all official ledgers unchanged. Interrupt a report-submit response after server commit, retry with the same key, and confirm exactly one submission exists. Repeat for merge and confirm exactly one official record with provenance.
+10. Create a backup, validate it, and restore it into the disposable test profile. Verify the expected records and evidence remain available.
+11. Repeat a restore failure/rollback drill on Windows with a second disposable database. Verify the previous database is recovered and the application starts normally.
+12. Remove the disposable profile only after retaining any test logs needed for a defect report.
 
 Record manual outcomes, OS version, desktop release version, database schema version, and test date in the release checklist. Never mark a manual item complete based only on CI.
 
