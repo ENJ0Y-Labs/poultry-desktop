@@ -34,7 +34,7 @@ public class ReportCorrectionService {
      */
     @Transactional
     public Map<String, Object> correctWeight(String submissionId, WeightRecordCorrectionRequest request) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         Map<String, Object> header = submissions.findHeader(submissionId);
         if (header == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "SUBMISSION_NOT_FOUND",
