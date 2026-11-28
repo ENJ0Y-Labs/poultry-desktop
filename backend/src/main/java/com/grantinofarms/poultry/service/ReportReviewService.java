@@ -97,7 +97,7 @@ public class ReportReviewService {
                     "REPORT_COMMENT", "REPORT_SUBMISSION", id, "Reviewer commented on your report",
                     "A reviewer added a comment to your report. Open My Reports to review it.", now);
         } else {
-            notifications.notifyManagers(String.valueOf(header.get("farmId")), "REPORT_COMMENT",
+            notifications.notifyReviewers(String.valueOf(header.get("farmId")), "REPORT_COMMENT",
                     "REPORT_SUBMISSION", id, "Report discussion updated",
                     "The report author added a comment to a submission awaiting review.", now);
         }
