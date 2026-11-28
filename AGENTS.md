@@ -1530,7 +1530,7 @@ review the error.
 
 ## First-run onboarding
 
-- After authentication, a farm-less installation uses the seven-step Pomas onboarding wizard. Existing farms bypass it unless a locally saved onboarding record has `farmCreated: true`, which resumes the unfinished post-creation steps.
+- After authentication, farm onboarding applies only to MANAGER and ADMINISTRATOR accounts on a farm-less installation. WORKER accounts always bypass farm setup and open the restricted Worker reporting workspace; they use the host farm's report references and must never create or configure a separate farm. Existing farms bypass onboarding unless a locally saved onboarding record has `farmCreated: true`, which resumes the unfinished post-creation steps.
 - Reuse the authenticated account's full name and email; do not ask for credentials or birthdate again. Email is read-only. Name edits use the existing audited account-update API; do not add a parallel profile endpoint.
 - Create the farm only at the farm-setup step through the existing `farmApi.create` contract. Persist the farm-created marker before moving to poultry-type and priorities steps; when resuming, never issue a second create request.
 - Role, discovery source, poultry-type selections and priorities are stored as local onboarding preferences only. Do not treat them as permissions or operational configuration, and do not create houses, batches, feed, inventory, sales, expenses or other operational records from these selections.
