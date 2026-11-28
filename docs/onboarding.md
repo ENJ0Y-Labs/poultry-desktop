@@ -1,6 +1,6 @@
 # Pomas first-run onboarding
 
-The authenticated first-run experience uses a seven-step wizard:
+The authenticated first-run experience for MANAGER and ADMINISTRATOR accounts without an existing farm uses a seven-step wizard. WORKER accounts bypass farm onboarding entirely and open the restricted Worker reporting workspace; they use the host farm's report references and must never be asked to create or configure a separate farm:
 
 1. User profile: first/family name are prefilled from the authenticated account; edited names are saved through the existing audited account-update API; account email is shown read-only.
 2. Role: the user's poultry-farming role.
@@ -10,7 +10,7 @@ The authenticated first-run experience uses a seven-step wizard:
 6. Priorities: multi-select farm-management goals.
 7. Completion: explicit handoff to the dashboard.
 
-The wizard does not create houses, batches, feed, stock, or sample records. Poultry types and priorities are onboarding preferences only; they do not create or configure operational records. Existing farm records bypass onboarding and open the normal workspace.
+The wizard does not create houses, batches, feed, stock, or sample records. Poultry types and priorities are onboarding preferences only; they do not create or configure operational records. Existing farm records bypass onboarding and open the normal workspace. Worker accounts bypass onboarding regardless of farm setup state and open My Reports with the Worker-only navigation.
 
 Progress is stored locally in the renderer under `pomas:onboarding:v1`. It is not farm ledger data and is cleared only after the user chooses GO TO DASHBOARD. If the application closes before farm creation, the wizard resumes at the saved step. If the farm was created but onboarding was not completed, the farm-created marker lets the wizard resume without issuing a second farm-create request. Farm creation remains protected by the existing backend contract; the UI never retries it automatically.
 
