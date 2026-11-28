@@ -30,19 +30,33 @@ Focused tests:
 
 CI runs the frontend lint, full Vitest suite, production renderer build, backend compile, full backend test suite, Maven verification, and Windows Electron packaging. A green CI run proves automated checks only; it does not prove a human completed the desktop acceptance checklist below.
 
-## Security acceptance coverage
+## Automated regression coverage matrix
 
-`SecurityAcceptanceIntegrationTest` exercises the real Spring MVC request pipeline with authentication required:
+| Requirement | Automated coverage | Required proof |
+|---|---|---|
+| LAN disabled by default | `app/main/backend-manager.test.js`, `app/main/network-interface.test.js` | Packaged, direct Spring Boot, and browser-development defaults remain loopback-only. LAN requires an explicit, freshly validated RFC1918 interface. Invalid or lost interfaces must not trigger wildcard binding or fallback to another adapter. |
+| LAN lifecycle safety | `app/main/backend-manager.test.js` | Enable/disable transitions are serialized; only the selected address is bound; failed startup recovers to loopback; the URL is hidden when disabled; existing SQLite bytes remain unchanged. |
+| Authentication and sessions | `SecurityAcceptanceIntegrationTest`, `AuthSessionLifetimeTest`, `AuthControllerCookieTest`, `AuthCookiePolicyTest`, `AuthCookieTest` | Anonymous protected reads/writes are rejected; session cookies follow the documented HttpOnly policy; logout, revocation, and expiry behave correctly. |
+| Role and ownership boundaries | `SecurityAcceptanceIntegrationTest`, `ReportSubmissionIntegrationTest`, `ReportReviewHardeningIntegrationTest` | Workers can access only their own submissions and cannot call privileged APIs. Managers and Administrators can review other users' submissions. Administrator account management remains available. Manager-only reporting configuration and emergency-response permissions remain restricted. Role changes and suspension are enforced by the backend. |
+| CSRF, Host, Origin, and CORS | `SecurityAcceptanceIntegrationTest`, `LanHostOriginSecurityTest` | Writes require the CSRF marker. LAN requests require the exact bound Host and exact same-origin Origin. Opaque `Origin: null`, cross-origin requests, missing Origin, and missing CSRF markers are rejected. Credentialed CORS is restricted to the explicit allow-list. Rejected writes do not mutate records. |
+| Draft creation and submit idempotency | `ReportSubmissionIntegrationTest` | Same-key/same-payload retries return the original result. Reusing a key with different content is rejected. Submit retries do not duplicate lifecycle events, audit entries, or notifications. |
+| Merge idempotency and transaction safety | `ReportReviewHardeningIntegrationTest`, `ReportSubmissionIntegrationTest` | Same-key merge retries return the original result and create exactly one official record. Different keys and cross-submission key reuse are rejected. Concurrent merges cannot duplicate records; transaction failures roll back official writes, provenance, and merge state. Approval alone does not write official records. |
+| Responsive Worker UI | `app/renderer/src/components/AppShell.test.jsx`, `app/renderer/src/styles.theme.test.js` | Worker navigation exposes only Worker destinations; phone navigation and touch targets are Worker-scoped; Manager and Administrator retain the desktop canvas; tables remain inside scrollable regions. |
+| Cross-module farm integrity | `MockFarmAcceptanceIntegrationTest` | A disposable synthetic Layer/Broiler farm reconciles operational entries against dashboard and report totals without touching real farm data. |
 
-- Anonymous protected reads are rejected.
-- State-changing requests without the `X-Requested-With: XMLHttpRequest` marker are rejected before a write occurs.
-- A marked but unauthenticated write is still rejected.
-- Workers can use their own submission endpoints but cannot access farm-wide operations or Manager review.
-- Administrators cannot use Manager review APIs; Managers can.
-- A role change is resolved from the database on the next request using the existing session, and a suspended user loses access.
-- Credentialed CORS preflight is allowed only for an explicitly listed renderer origin; an attacker-controlled origin is rejected.
+The role tests call HTTP/service boundaries directly. Hiding a button or route in React is never accepted as authorization.
 
-The role tests deliberately call the HTTP endpoints. Renderer navigation visibility is not considered an authorization test.
+### Focused commands
+
+Run focused regression tests from the repository root:
+
+```powershell
+.mvnw.cmd -f backend\\pom.xml test -Dtest=SecurityAcceptanceIntegrationTest,LanHostOriginSecurityTest,ReportSubmissionIntegrationTest,ReportReviewHardeningIntegrationTest
+.mvnw.cmd -f backend\\pom.xml test -Dtest=MockFarmAcceptanceIntegrationTest
+npm test -- --run app/main/backend-manager.test.js app/main/network-interface.test.js app/renderer/src/components/AppShell.test.jsx app/renderer/src/styles.theme.test.js
+```
+
+Then run the full CI gates above. Focused tests do not replace the full suites.
 
 ## Synthetic farm acceptance scenario
 
