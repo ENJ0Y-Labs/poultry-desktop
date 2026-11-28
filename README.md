@@ -339,6 +339,7 @@ See [docs/release.md](docs/release.md).
 - [API](docs/api.md)
 - [Calculations](docs/calculations.md)
 - [Backup and restore](docs/backup-restore.md)
+- [LAN access guide](docs/lan-access.md)
 - [Development](docs/development.md)
 - [Release](docs/release.md)
 - [Audit](docs/audit.md)
