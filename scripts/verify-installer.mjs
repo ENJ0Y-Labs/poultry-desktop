@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
 const projectDir = process.cwd();
 const packageJson = JSON.parse(readFileSync(join(projectDir, "package.json"), "utf8"));
@@ -55,7 +55,7 @@ if (existsSync(installerScriptPath)) {
   requireSetting(installerScript.includes('Page custom PomasMaintenancePage'), "NSIS must show the Pomas maintenance page.");
   requireSetting(installerScript.includes("!ifndef BUILD_UNINSTALLER"), "the installer-only maintenance page must not be compiled into the uninstaller.");
   requireSetting(/!ifndef BUILD_UNINSTALLER\s+Var PomasExistingInstall\s+!endif/.test(installerScript), "the maintenance-state variable must not be compiled into the uninstaller.");
-  requireSetting(installerScript.includes('Modify the existing Pomas installation'), "the only maintenance action must be Modify.");
+  requireSetting(installerScript.includes("Modify the existing Pomas installation"), "the only maintenance action must be Modify.");
   requireSetting(installerScript.includes("StrCpy $INSTDIR"), "maintenance mode must retain the detected installation directory.");
   requireSetting(installerScript.includes("farm database, settings, and backups"), "the maintenance page must explain that farm data is preserved.");
 }
@@ -72,7 +72,37 @@ requireSetting(
 
 if (existsSync(unpackedDir)) {
   requireFile(join(unpackedDir, "resources", "runtime", "bin", "java.exe"), "bundled Java runtime");
-  requireFile(join(unpackedDir, "resources", "backend", "poultry-backend.jar"), "Spring Boot backend JAR");
+  const packagedBackendJar = join(unpackedDir, "resources", "backend", "poultry-backend.jar");
+  requireFile(packagedBackendJar, "Spring Boot backend JAR");
+
+  // Verify the final Windows package, not only the pre-packaging build output.
+  // Browser-only production mode is served by Spring Boot from this same JAR.
+  if (existsSync(packagedBackendJar)) {
+    try {
+      const jarExecutable = process.env.JAVA_HOME
+        ? join(process.env.JAVA_HOME, "bin", process.platform === "win32" ? "jar.exe" : "jar")
+        : "jar";
+      const entries = execFileSync(jarExecutable, ["tf", packagedBackendJar], {
+        encoding: "utf8"
+      }).split(/\r?\n/);
+      for (const entry of [
+        "BOOT-INF/classes/static/index.html",
+        "BOOT-INF/classes/static/theme-init.js"
+      ]) {
+        requireSetting(entries.includes(entry), `packaged backend JAR is missing browser asset ${entry}.`);
+      }
+      requireSetting(
+        entries.some(entry => entry.startsWith("BOOT-INF/classes/static/assets/") && entry.endsWith(".js")),
+        "packaged backend JAR is missing the production browser JavaScript bundle."
+      );
+      requireSetting(
+        entries.some(entry => entry.startsWith("BOOT-INF/classes/static/assets/") && entry.endsWith(".css")),
+        "packaged backend JAR is missing the production browser stylesheet bundle."
+      );
+    } catch (error) {
+      errors.push(`- could not inspect browser assets in the packaged backend JAR: ${error.message}`);
+    }
+  }
 } else {
   errors.push("- release/win-unpacked is missing; run the Windows packaging command before installer verification.");
 }
@@ -84,4 +114,4 @@ if (errors.length) {
 }
 
 console.log(`Pomas ${packageJson.version} installer verified: release/POMAS-v${packageJson.version}-Setup-x64.exe`);
-console.log("Verified x64 Windows packaging, installer-only architecture naming, NSIS first-install/Modify flow, install-directory selection, shortcuts, launch-after-finish, data preservation settings, bundled Java, and backend JAR.");
+console.log("Verified x64 Windows packaging, installer-only architecture naming, NSIS first-install/Modify flow, install-directory selection, shortcuts, launch-after-finish, data preservation settings, bundled Java, backend JAR, and embedded production browser HTML/JavaScript/CSS assets.");
