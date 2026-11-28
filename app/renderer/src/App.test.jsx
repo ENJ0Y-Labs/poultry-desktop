@@ -251,6 +251,7 @@ describe("App", () => {
       setupRequired: false,
       user: { id: "worker-1", username: "farm-worker", fullName: "Farm Worker", role: "WORKER" },
     });
+    const getFarm = vi.spyOn(farmApi, "get");
     const mine = vi.spyOn(reportSubmissionApi, "mine").mockResolvedValue([]);
     vi.spyOn(reportSubmissionApi, "references").mockResolvedValue({ batches: [], feedTypes: [] });
     vi.spyOn(reportReviewApi, "notifications").mockResolvedValue([]);
@@ -265,7 +266,7 @@ describe("App", () => {
     expect(screen.getByRole("option", { name: "Feed usage" })).toBeInTheDocument();
     expect(screen.queryByText("STEP 1 · USER PROFILE")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Welcome to Pomas!" })).not.toBeInTheDocument();
-    expect(farmApi.get).not.toHaveBeenCalled();
+    expect(getFarm).not.toHaveBeenCalled();
     expect(mine).toHaveBeenCalledOnce();
   });
 
