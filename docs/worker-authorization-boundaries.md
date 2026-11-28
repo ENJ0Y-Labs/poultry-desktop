@@ -33,7 +33,7 @@ Using separate disposable Worker, Manager, and Administrator accounts:
 1. Worker A creates a draft. Worker B must not see it in My Reports.
 2. Copy Worker A's submission ID and try the detail, edit, submit, attachment, and comment API routes as Worker B. Each must be denied without changing the submission.
 3. As Worker, call the Manager queue, reviewer list, review detail, assignment, decision, warning override, merge, and Administrator account routes directly. Each must be denied.
-4. Confirm Manager can review another Worker's submission, while a Worker cannot.
+4. Confirm both Manager and Administrator can review another Worker's submission, while a Worker cannot. Confirm Administrator can still manage user accounts and cannot review their own submission.
 5. Confirm the author can still access and update their own eligible draft and can comment on their own submission.
 6. Confirm official farm records and audit history remain unchanged after every denied request.
 
