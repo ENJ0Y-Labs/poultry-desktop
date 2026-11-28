@@ -111,7 +111,7 @@ public class ReportReviewService {
         Map<String, Object> header = requireHeader(id);
         if (actor.equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "SELF_REVIEW_FORBIDDEN",
-                    "A Manager cannot authorize warnings on their own submission.");
+                    "A reviewer cannot authorize warnings on their own submission.");
         }
         String cleanReason = reason == null ? "" : reason.trim();
         if (cleanReason.isBlank() || cleanReason.length() > 1000) {
@@ -138,7 +138,7 @@ public class ReportReviewService {
         submissions.appendEvent(id, version, actor, "WARNING_OVERRIDDEN",
                 "{\"checkId\":\"" + checkId + "\",\"reason\":\"" + escape(cleanReason) + "\"}", now);
         audit.append(String.valueOf(header.get("farmId")), "OVERRIDE_WARNING", "REPORT_SUBMISSION", id,
-                "Manager authorized an overrideable report warning", null,
+                "Reviewer authorized an overrideable report warning", null,
                 "{\"checkId\":\"" + checkId + "\",\"version\":" + version + "}", now);
         return detail(requireHeader(id));
     }
@@ -150,7 +150,7 @@ public class ReportReviewService {
         Map<String, Object> header = requireHeader(id);
         if (actor.equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "SELF_REVIEW_FORBIDDEN",
-                    "A Manager cannot review or decide on their own submission.");
+                    "A reviewer cannot review or decide on their own submission.");
         }
         String normalized = decision == null ? "" : decision.trim().toUpperCase();
         if (!List.of("CHANGES_REQUESTED", "REJECTED", "APPROVED").contains(normalized)) {
@@ -190,7 +190,7 @@ public class ReportReviewService {
                 "APPROVED".equals(normalized) ? null : cleanReason, now);
         if (submissions.transition(id, version, status, normalized, actor, now) != 1) {
             throw new ApiException(HttpStatus.CONFLICT, "SUBMISSION_CHANGED",
-                    "Another Manager changed this report. Refresh before deciding.");
+                    "Another reviewer changed this report. Refresh before deciding.");
         }
         String event = switch (normalized) {
             case "CHANGES_REQUESTED" -> "CHANGES_REQUESTED";
