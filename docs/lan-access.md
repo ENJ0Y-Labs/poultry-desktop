@@ -121,7 +121,7 @@ The LAN listener is plain HTTP on a private interface. Same-origin LAN session c
 
 ### Implementation phases
 
-- [x] Phase 2 foundation: serialized backend restart, exact validated bind address, identity health check, loopback recovery on LAN startup failure, and unchanged database path. Host controls and Windows runtime acceptance remain pending.
+- [x] Phase 2 foundation: serialized backend restart, exact validated bind address, identity health check, loopback recovery on LAN startup failure, and unchanged database path. Host controls were added in Phase 5; manual Windows acceptance remains outstanding.
 - [x] Phase 3: package the production renderer into the backend JAR as Spring static resources; the browser API client uses the current origin. The desktop host verifies the served HTML before switching the window or publishing the URL.
 - [x] Phase 4 foundation: LAN mode validates the exact bound Host and same-origin Origin, requires Origin plus the existing CSRF marker for writes, and removes the opaque null origin from CORS while LAN is enabled. Same-origin LAN session cookies remain HttpOnly, host-only, and SameSite=Lax; HTTP LAN cookies are not Secure.
 - [x] Phase 5 foundation: desktop IPC verifies a live MANAGER session, requires native confirmation, supports interface selection and enable/disable, transfers the desktop session cookie across the host switch, and displays the verified URL.
