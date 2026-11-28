@@ -22,7 +22,7 @@ The application is designed for farm use without a cloud dependency. The package
 - Farm and batch reports
 - CSV and PDF report export
 - Worker report drafts, submissions, comments, and version history
-- Manager Review Centre for assignment, validation, change requests, approval, and controlled merge into official records
+- Review Centre for Manager and Administrator assignment, validation, change requests, approval, and controlled merge into official records
 - Emergency incident alerts, configurable reporting schedules, missing-report tracking, and manager notifications
 - Evidence attachments and submission-to-record provenance
 - User authentication and account management
