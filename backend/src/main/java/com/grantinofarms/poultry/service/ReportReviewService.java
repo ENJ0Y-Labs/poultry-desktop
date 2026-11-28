@@ -181,7 +181,7 @@ public class ReportReviewService {
                             || !submissions.hasWarningOverride(id, version, String.valueOf(check.get("id"))));
             if (unresolvedWarning) {
                 throw new ApiException(HttpStatus.CONFLICT, "WARNING_OVERRIDE_REQUIRED",
-                        "Every overrideable warning requires a separate Manager authorization with a reason.");
+                        "Every overrideable warning requires a separate reviewer authorization with a reason.");
             }
         }
         String now = Instant.now().toString();
@@ -200,7 +200,7 @@ public class ReportReviewService {
         submissions.appendEvent(id, version, actor, event,
                 "APPROVED".equals(normalized) ? null : "{\"reason\":\"" + escape(cleanReason) + "\"}", now);
         audit.append(String.valueOf(header.get("farmId")), normalized, "REPORT_SUBMISSION", id,
-                "Manager review decision", "{\"status\":\"" + status + "\"}",
+                "Report review decision", "{\"status\":\"" + status + "\"}",
                 "{\"status\":\"" + normalized + "\",\"version\":" + version + "}", now);
         String decisionTitle = switch (normalized) {
             case "APPROVED" -> "Your report was approved";
@@ -209,7 +209,7 @@ public class ReportReviewService {
         };
         notifications.notifyUser(String.valueOf(header.get("farmId")), String.valueOf(header.get("authorId")),
                 "REPORT_" + normalized, "REPORT_SUBMISSION", id, decisionTitle,
-                "A Manager reviewed version " + version + " of your report. Open My Reports for the decision and notes.", now);
+                "A reviewer reviewed version " + version + " of your report. Open My Reports for the decision and notes.", now);
         return detail(requireHeader(id));
     }
 
