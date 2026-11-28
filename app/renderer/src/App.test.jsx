@@ -259,7 +259,7 @@ describe("App", () => {
 
     render(<App />);
 
-    expect(await screen.findByRole("heading", { name: "My submissions" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "My submissions" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Worker navigation" })).toBeInTheDocument();
     expect(screen.getByLabelText("Report type")).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Mortality" })).toBeInTheDocument();
