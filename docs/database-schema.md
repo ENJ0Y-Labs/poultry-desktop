@@ -200,7 +200,7 @@ Append-only actor-attributed submission lifecycle history with optional version 
 
 ### report_submission_comments
 
-Append-only comments associated with a submission and version. Worker/Administrator access is author-scoped; Managers can comment across the farm.
+Append-only comments associated with a submission and version. Worker access is author-scoped; Managers and Administrators can comment across the farm.
 
 ### report_submission_assignments
 
