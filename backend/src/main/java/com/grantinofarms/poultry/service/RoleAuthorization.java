@@ -33,6 +33,10 @@ public final class RoleAuthorization {
         requireAny("MANAGER");
     }
 
+    public static void requireReviewer() {
+        requireAny("MANAGER", "ADMINISTRATOR");
+    }
+
     public static void requireReportSubmitter() {
         requireAny("WORKER", "ADMINISTRATOR", "MANAGER");
     }
