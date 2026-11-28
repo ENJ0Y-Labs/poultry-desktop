@@ -37,7 +37,7 @@ public class ReportMergeService {
         if ("MERGED".equals(header.get("lifecycleStatus"))) return mergeTransaction.merge(id, operationKey);
         if (CurrentUserContext.get().equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "SELF_MERGE_FORBIDDEN",
-                    "A Manager cannot merge their own submission.");
+                    "A reviewer cannot merge their own submission.");
         }
         if (!"APPROVED".equals(header.get("lifecycleStatus"))) {
             throw new ApiException(HttpStatus.CONFLICT, "SUBMISSION_NOT_APPROVED",
