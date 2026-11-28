@@ -49,7 +49,7 @@ describe("AppShell", () => {
     expect(within(navigation).getByRole("button", { name: "My Reports" })).toBeInTheDocument();
     expect(within(navigation).getByRole("button", { name: "Alerts & Reporting" })).toBeInTheDocument();
     expect(within(navigation).queryByRole("button", { name: "Dashboard" })).not.toBeInTheDocument();
-    expect(within(navigation).getByRole("button", { name: "Review Centre" })).toBeInTheDocument();
+    expect(within(navigation).queryByRole("button", { name: "Review Centre" })).not.toBeInTheDocument();
     expect(screen.getByText("Private submissions")).toBeInTheDocument();
     expect(screen.queryByText("Farm dashboard")).not.toBeInTheDocument();
     await waitFor(() => expect(window.location.hash).toBe("#my-reports/overview"));
@@ -88,7 +88,7 @@ describe("AppShell", () => {
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(navigation).getByRole("button", { name: "User Management" })).toBeInTheDocument();
     expect(within(navigation).getByRole("button", { name: "My Reports" })).toBeInTheDocument();
-    expect(within(navigation).queryByRole("button", { name: "Review Centre" })).not.toBeInTheDocument();
+    expect(within(navigation).getByRole("button", { name: "Review Centre" })).toBeInTheDocument();
     expect(within(navigation).getByRole("button", { name: "Dashboard" })).toBeInTheDocument();
   });
   it("uses the saved farm profile name in the shell", () => {
