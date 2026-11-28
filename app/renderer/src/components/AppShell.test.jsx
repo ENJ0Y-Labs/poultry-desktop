@@ -353,7 +353,7 @@ describe("AppShell", () => {
 
   it("gives Managers and Administrators a browser route to Review Centre", async () => {
     window.location.hash = "#review-centre/overview";
-    render(
+    const { unmount } = render(
       <AppShell userRole="MANAGER" farm={{ name: "Grantino", location: "", currency: "NGN", timezone: "Africa/Lagos" }}>
         <PageSection page="review-centre"><section>Manager review queue</section></PageSection>
         <PageSection page="dashboard"><section>Farm dashboard</section></PageSection>
@@ -365,7 +365,7 @@ describe("AppShell", () => {
     expect(screen.getByText("Manager review queue")).toBeInTheDocument();
     expect(window.location.hash).toBe("#review-centre/overview");
 
-    cleanup();
+    unmount();
     window.location.hash = "#review-centre/overview";
     render(
       <AppShell userRole="ADMINISTRATOR" farm={{ name: "Grantino", location: "", currency: "NGN", timezone: "Africa/Lagos" }}>
