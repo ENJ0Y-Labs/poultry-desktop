@@ -65,7 +65,7 @@ Run this checklist only in a disposable Windows profile/database created for tes
 2. Confirm an anonymous session cannot open protected farm data and that sign-in creates an HTTP-only session cookie.
 3. Sign in as WORKER. Submit a report, attach a supported evidence file, and verify the attachment is shown only for the correct immutable version. Confirm the Worker cannot open the Manager queue or direct ledger pages.
 4. Sign in as MANAGER. Review the Worker report, inspect its evidence, request changes, and verify the Worker can edit only the returned version. Re-submit and complete a valid review/merge.
-5. Sign in as ADMINISTRATOR. Verify account administration is available but Manager review and merge actions remain denied.
+5. Sign in as ADMINISTRATOR. Verify account administration remains available and the Administrator can inspect another user's submission, make a review decision, authorize an overrideable warning with a reason, and merge an approved report. Confirm self-review remains denied.
 6. Enter mock Layer and Broiler daily records, mortality, feed purchase/usage, egg collection/sale, bird sale, and expenses. Reconcile the dashboard and farm/batch reports against the known entries.
 7. Attempt invalid quantities, incompatible batch/feed types, future dates, duplicate submissions, overselling, and stale review data. Confirm rejected operations leave all official ledgers unchanged.
 8. Create a backup, validate it, and restore it into the disposable test profile. Verify the expected records and evidence remain available.
