@@ -27,25 +27,25 @@ public class ReportReviewService {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> queue(String status, String reportType, String authorId) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         return submissions.findReviewQueue(cleanFilter(status), cleanFilter(reportType), cleanFilter(authorId));
     }
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> managers() {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         return submissions.findActiveManagers();
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> get(String id) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         return detail(requireHeader(id));
     }
 
     @Transactional
     public Map<String, Object> assign(String id, String managerId) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         String actor = CurrentUserContext.get();
         if (managerId == null || managerId.isBlank() || !submissions.isActiveManager(managerId)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REVIEWER",
@@ -76,8 +76,8 @@ public class ReportReviewService {
     public Map<String, Object> comment(String id, String body) {
         String actor = RoleAuthorization.requireAuthenticated();
         Map<String, Object> header = requireHeader(id);
-        boolean manager = "MANAGER".equals(CurrentUserContext.getRole());
-        if (!manager && !actor.equals(header.get("authorId"))) {
+        boolean reviewer = java.util.Set.of("MANAGER", "ADMINISTRATOR").contains(CurrentUserContext.getRole());
+        if (!reviewer && !actor.equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.NOT_FOUND, "SUBMISSION_NOT_FOUND",
                     "Report submission was not found.");
         }
@@ -92,10 +92,10 @@ public class ReportReviewService {
         audit.append(String.valueOf(header.get("farmId")), "COMMENT", "REPORT_SUBMISSION", id,
                 "Report discussion comment added", null,
                 "{\"version\":" + version + "}", now);
-        if (manager) {
+        if (reviewer) {
             notifications.notifyUser(String.valueOf(header.get("farmId")), String.valueOf(header.get("authorId")),
-                    "REPORT_COMMENT", "REPORT_SUBMISSION", id, "Manager commented on your report",
-                    "A Manager added a comment to your report. Open My Reports to review it.", now);
+                    "REPORT_COMMENT", "REPORT_SUBMISSION", id, "Reviewer commented on your report",
+                    "A reviewer added a comment to your report. Open My Reports to review it.", now);
         } else {
             notifications.notifyManagers(String.valueOf(header.get("farmId")), "REPORT_COMMENT",
                     "REPORT_SUBMISSION", id, "Report discussion updated",
@@ -106,7 +106,7 @@ public class ReportReviewService {
 
     @Transactional
     public Map<String, Object> overrideWarning(String id, String checkId, String reason) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         String actor = CurrentUserContext.get();
         Map<String, Object> header = requireHeader(id);
         if (actor.equals(header.get("authorId"))) {
@@ -145,7 +145,7 @@ public class ReportReviewService {
 
     @Transactional
     public Map<String, Object> decide(String id, String decision, String reason) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         String actor = CurrentUserContext.get();
         Map<String, Object> header = requireHeader(id);
         if (actor.equals(header.get("authorId"))) {
