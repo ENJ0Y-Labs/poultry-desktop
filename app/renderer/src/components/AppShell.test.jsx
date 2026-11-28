@@ -49,7 +49,7 @@ describe("AppShell", () => {
     expect(within(navigation).getByRole("button", { name: "My Reports" })).toBeInTheDocument();
     expect(within(navigation).getByRole("button", { name: "Alerts & Reporting" })).toBeInTheDocument();
     expect(within(navigation).queryByRole("button", { name: "Dashboard" })).not.toBeInTheDocument();
-    expect(within(navigation).queryByRole("button", { name: "Review Centre" })).not.toBeInTheDocument();
+    expect(within(navigation).getByRole("button", { name: "Review Centre" })).toBeInTheDocument();
     expect(screen.getByText("Private submissions")).toBeInTheDocument();
     expect(screen.queryByText("Farm dashboard")).not.toBeInTheDocument();
     await waitFor(() => expect(window.location.hash).toBe("#my-reports/overview"));
@@ -79,7 +79,7 @@ describe("AppShell", () => {
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 
-  it("shows account management to Administrators but keeps the review centre separate", () => {
+  it("shows account management and Review Centre to Administrators", () => {
     render(
       <AppShell userRole="ADMINISTRATOR" farm={{ name: "Farm workspace", location: "", currency: "", timezone: "" }}>
         <PageSection page="user-management"><section>Account controls</section></PageSection>
