@@ -5,7 +5,7 @@ This document describes the implemented portion of Issue #287. The feature uses 
 ## Operational roles
 
 - **WORKER:** can create/save drafts, submit reports, view own submissions, checks, comments, Manager decisions and their reasons, and merge references, and comment on own submissions. Cannot access farm-wide views, review queue, user administration, or direct ledger APIs.
-- **ADMINISTRATOR:** retains the existing farm-owner operational workspace and manages user accounts/roles. Can submit and view own reports, inspect farm-wide submissions, and perform review decisions, warning overrides, explicit merges, and supported post-merge corrections on other users' submissions. Cannot review, authorize, merge, or correct their own submissions. Reporting schedules, thresholds, and emergency response remain Manager-only.
+- **ADMINISTRATOR:** retains the existing farm-owner operational workspace and manages user accounts/roles. Can submit and view own reports, inspect farm-wide submissions, and assign active Managers as reviewers, perform review decisions, warning overrides, explicit merges, and supported post-merge corrections on other users' submissions. Cannot review, authorize, merge, or correct their own submissions. Reporting schedules, thresholds, and emergency response remain Manager-only.
 - **MANAGER:** can use farm operations, view farm-wide submissions, assign active Managers as reviewers, comment, request changes, reject, approve, authorize overrideable warnings, and merge. Cannot manage user accounts or roles.
 
 Administrators and Managers are both report reviewers. This deliberately gives the Administrator review access without removing the Administrator's existing account-management capability. The Manager remains the only role for reporting configuration, threshold configuration, and emergency incident response. Backend service checks enforce the reviewer role; renderer navigation is only a usability boundary.
@@ -63,7 +63,7 @@ Current checks include:
 - Event date not earlier than batch placement.
 - Mortality, culling, and bird-sale quantity not exceeding known live population on the event date.
 - Active farm feed type, applicable batch type, and unit validation for feed usage.
-- Event date/time in the configured farm timezone, no future event time, and a reason plus Manager authorization for events older than 24 hours.
+- Event date/time in the configured farm timezone, no future event time, and a reason plus reviewer authorization for events older than 24 hours.
 - Conservative duplicate-submission detection requires the same report type, batch, business date, and JSON-normalized immutable submitted payload. A shared house/batch and date alone never makes two events duplicates; distinct quantities, event times, reasons, notes, or other payload facts remain separate reviewable submissions. The lookup resolves each report type's date field (eventDate, recordDate, usageDate, or occurredDate).
 - An official daily-record conflict check before a DAILY_OPERATIONS submission can be approved. It exposes the existing record ID and current notes because the daily operations adapter may update that day's existing record.
 - Exact official expense duplicate detection using farm, batch scope, business date, category, amount, and normalized description. Similar but non-identical expenses remain a Manager judgement rather than an automatic rejection.
