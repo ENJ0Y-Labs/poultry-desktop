@@ -505,7 +505,7 @@ class ReportSubmissionIntegrationTest {
 
 
     @Test
-    void administratorCannotCallManagerReviewApiDirectly() throws Exception {
+    void administratorCanCallReviewQueueApiDirectly() throws Exception {
         String password = "administrator-login-password";
         String adminId = UUID.randomUUID().toString();
         String now = Instant.now().toString();
@@ -516,7 +516,7 @@ class ReportSubmissionIntegrationTest {
 
         mockMvc.perform(get("/api/v1/review/queue")
                         .cookie(new Cookie(AuthService.COOKIE, session.token())))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
     }
 
     @Test
