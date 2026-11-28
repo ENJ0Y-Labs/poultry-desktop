@@ -505,7 +505,18 @@ class ReportSubmissionIntegrationTest {
 
 
     @Test
-    void administratorCanCallReviewQueueApiDirectly() throws Exception {
+    void administratorCanReviewAnotherUsersSubmissionAndMergeIt() throws Exception {
+        java.time.ZoneId zone = java.time.ZoneId.of("Africa/Lagos");
+        String eventDate = java.time.LocalDate.now(zone).toString();
+        String eventTime = java.time.LocalTime.now(zone)
+                .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+        Map<String, Object> created = submissions.createDraft(new ReportSubmissionRequest(
+                "EXPENSE", "Administrator review expense",
+                mapper.readTree("{\"eventDate\":\"" + eventDate + "\",\"eventTime\":\"" + eventTime
+                        + "\",\"description\":\"Administrator review expense\",\"amountMinor\":1500,\"category\":\"OTHER\"}")));
+        String submissionId = String.valueOf(created.get("id"));
+        submissions.submit(submissionId);
+
         String password = "administrator-login-password";
         String adminId = UUID.randomUUID().toString();
         String now = Instant.now().toString();
@@ -513,10 +524,22 @@ class ReportSubmissionIntegrationTest {
                 passwordHasher.hash(password), "API Administrator", "ADMINISTRATOR", now, null);
         var session = auth.login(new com.grantinofarms.poultry.dto.LoginRequest(
                 "api-admin-" + adminId.substring(0, 6), password, false));
+        Cookie adminCookie = new Cookie(AuthService.COOKIE, session.token());
 
-        mockMvc.perform(get("/api/v1/review/queue")
-                        .cookie(new Cookie(AuthService.COOKIE, session.token())))
+        mockMvc.perform(get("/api/v1/review/queue").cookie(adminCookie))
                 .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/review/submissions/" + submissionId).cookie(adminCookie))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/review/submissions/" + submissionId + "/decision")
+                        .cookie(adminCookie)
+                        .header("X-Requested-With", "XMLHttpRequest")
+                        .contentType("application/json")
+                        .content("{\"decision\":\"APPROVED\"}"))
+                .andExpect(status().isOk());
+
+        CurrentUserContext.set(adminId, "ADMINISTRATOR");
+        assertThat(merges.merge(submissionId, "administrator-merge-key-001").get("lifecycleStatus"))
+                .isEqualTo("MERGED");
     }
 
     @Test
