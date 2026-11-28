@@ -264,7 +264,7 @@ describe("App", () => {
     expect(localStorage.getItem("pomas:theme")).toBe("light");
     expect(screen.getByRole("heading", { name: "What's new" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Worker report submissions" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Manager Review Centre" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Review Centre" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Emergency alerts and schedules" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Evidence and submission history" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Independent turkey management" })).not.toBeInTheDocument();

@@ -5,10 +5,10 @@ This document describes the implemented portion of Issue #287. The feature uses 
 ## Operational roles
 
 - **WORKER:** can create/save drafts, submit reports, view own submissions, checks, comments, Manager decisions and their reasons, and merge references, and comment on own submissions. Cannot access farm-wide views, review queue, user administration, or direct ledger APIs.
-- **ADMINISTRATOR:** retains the existing farm-owner operational workspace and manages user accounts/roles. Can submit and view own reports. Cannot inspect other users' submissions or use Manager review/decision/merge APIs.
-- **MANAGER:** can use farm operations, view farm-wide submissions, assign reviewers, comment, request changes, reject, approve, authorize overrideable warnings, and merge. Cannot manage user accounts or roles.
+- **ADMINISTRATOR:** retains the existing farm-owner operational workspace and manages user accounts/roles. Can submit and view own reports, inspect farm-wide submissions, and assign active Managers as reviewers, perform review decisions, warning overrides, explicit merges, and supported post-merge corrections on other users' submissions. Cannot review, authorize, merge, or correct their own submissions. Reporting schedules, thresholds, and emergency response remain Manager-only.
+- **MANAGER:** can use farm operations, view farm-wide submissions, assign active Managers as reviewers, comment, request changes, reject, approve, authorize overrideable warnings, and merge. Cannot manage user accounts or roles.
 
-The issue's capability matrix conflicts with its repeated detailed role rules and User Administration section. The implementation follows the detailed rule that Administrator is not a reviewer and cannot view other users' submissions. Reconcile the matrix before changing this boundary.
+Administrators and Managers are both report reviewers. This deliberately gives the Administrator review access without removing the Administrator's existing account-management capability. The Manager remains the only role for reporting configuration, threshold configuration, and emergency incident response. Backend service checks enforce the reviewer role; renderer navigation is only a usability boundary.
 
 ## Supported report types
 
@@ -46,7 +46,7 @@ A new submission transitions from DRAFT to SUBMITTED and then, after checks, to 
 - FLAGGED
 - BLOCKED
 
-A Manager may return a report as CHANGES_REQUESTED, reject it, or approve the exact submitted version. Approval does not update official farm records. A separate merge operation transitions APPROVED → MERGING → MERGED.
+A Manager or Administrator may return a report as CHANGES_REQUESTED, reject it, or approve the exact submitted version. Approval does not update official farm records. A separate merge operation transitions APPROVED → MERGING → MERGED.
 
 A later merge recheck can return an approved version to FLAGGED or BLOCKED. Decisions and check runs remain immutable; a new Manager decision can be recorded after the report returns to review.
 
@@ -55,7 +55,7 @@ A later merge recheck can return an approved version to FLAGGED or BLOCKED. Deci
 Checks run when a report is submitted and again immediately before merge.
 
 Current checks include:
-- **Permission gate:** every submit, review, override, assignment and merge action is guarded by the authenticated role. Review and merge actions are Manager-only; authors cannot review, authorize warnings on, or merge their own submissions. Automated check runs also record that the actor has an allowed role and the submission belongs to the active farm.
+- **Permission gate:** every submit, review, override, assignment and merge action is guarded by the authenticated role. Review and merge actions require MANAGER or ADMINISTRATOR; authors cannot review, authorize warnings on, or merge their own submissions. Automated check runs also record that the actor has an allowed role and the submission belongs to the active farm.
 - **Version integrity gate:** every check run verifies that the report type, current version, submitted version and JSON payload match the exact immutable version being reviewed. A mismatched or missing version is blocked.
 - DTO/Bean Validation for the report type.
 - Required active batch reference and farm ownership.
@@ -63,7 +63,7 @@ Current checks include:
 - Event date not earlier than batch placement.
 - Mortality, culling, and bird-sale quantity not exceeding known live population on the event date.
 - Active farm feed type, applicable batch type, and unit validation for feed usage.
-- Event date/time in the configured farm timezone, no future event time, and a reason plus Manager authorization for events older than 24 hours.
+- Event date/time in the configured farm timezone, no future event time, and a reason plus reviewer authorization for events older than 24 hours.
 - Conservative duplicate-submission detection requires the same report type, batch, business date, and JSON-normalized immutable submitted payload. A shared house/batch and date alone never makes two events duplicates; distinct quantities, event times, reasons, notes, or other payload facts remain separate reviewable submissions. The lookup resolves each report type's date field (eventDate, recordDate, usageDate, or occurredDate).
 - An official daily-record conflict check before a DAILY_OPERATIONS submission can be approved. It exposes the existing record ID and current notes because the daily operations adapter may update that day's existing record.
 - Exact official expense duplicate detection using farm, batch scope, business date, category, amount, and normalized description. Similar but non-identical expenses remain a Manager judgement rather than an automatic rejection.
@@ -73,21 +73,21 @@ Permission checks are enforced at the service boundary and cannot be bypassed by
 
 Outcomes:
 - **PASSED:** no issue detected.
-- **WARNING:** requires Manager inspection. Only checks marked overrideable can be authorized, and every override requires a separate reason recorded against the exact check and version.
+- **WARNING:** requires reviewer inspection. Only checks marked overrideable can be authorized, and every override requires a separate reason recorded against the exact check and version.
 - **BLOCKED:** cannot be approved or merged until corrected.
 
 A missing late reason, invalid or missing batch, invalid payload, future event, impossible population quantity, or invalid feed reference blocks the report. Likely duplicates and late reports with a reason are warnings, not automatic rejections.
 
 ## Review Centre
 
-Manager-only APIs provide:
+Reviewer APIs (MANAGER and ADMINISTRATOR) provide:
 - Farm-wide queue filtering by status and report type.
 - Submission detail with author, versions, checks, comments, decisions, assignments, and activity history.
 - Active Manager reviewer directory and assignment/reassignment.
 - Comments, request changes, reject, approve, and warning override.
 - Explicit merge of an approved version.
 
-A Manager cannot approve, override warnings on, or merge their own submission. Assignment does not grant additional permissions.
+A Manager or Administrator cannot approve, override warnings on, or merge their own submission. Assignment does not grant additional permissions.
 
 ## Atomic merge and provenance
 
@@ -165,9 +165,9 @@ Evidence attachments, post-merge corrections, backup/restore hardening, and full
 
 The same-origin browser workspace exposes the existing Review Centre to authenticated MANAGER sessions at `#review-centre/overview`. The Manager uses the existing review APIs and local SQLite-backed workflow; there is no separate browser database or browser-only approval path.
 
-The queue can be filtered by report type and lifecycle status, including reports returned for changes, rejected, approved, and merged. Reviewer assignment is available only while a report is awaiting review. A Manager can inspect the immutable submitted version, evidence, automated checks, discussion, assignments, decisions, and activity history; request changes or reject only with a reason; authorize only explicitly overrideable warnings; and approve only another user's report.
+The queue can be filtered by report type and lifecycle status, including reports returned for changes, rejected, approved, and merged. Reviewer assignment is available only while a report is awaiting review. A Manager or Administrator can inspect the immutable submitted version, evidence, automated checks, discussion, assignments, decisions, and activity history; request changes or reject only with a reason; authorize only explicitly overrideable warnings; and approve only another user's report.
 
-A request for changes returns the submission to its Worker author. The Worker can reopen the returned report, edit it as a new immutable version, and explicitly resubmit it. The Manager must review that resubmitted version; approval still does not write official records. A separate explicit merge revalidates the approved version and invokes the existing domain service in one transaction. The merge key is stable for the submission/version so a retry after a lost response cannot create a second official record.
+A request for changes returns the submission to its Worker author. The Worker can reopen the returned report, edit it as a new immutable version, and explicitly resubmit it. A Manager or Administrator must review that resubmitted version; approval still does not write official records. A separate explicit merge revalidates the approved version and invokes the existing domain service in one transaction. The merge key is stable for the submission/version so a retry after a lost response cannot create a second official record.
 
 ### Issue #318 verification
 
@@ -178,10 +178,10 @@ npm test -- --run app/renderer/src/pages/ReviewCentrePage.test.jsx
 npm test -- --run app/renderer/src/components/AppShell.test.jsx
 ```
 
-Also run the full frontend suite, lint, production browser build, and backend Maven tests. With disposable Worker and Manager accounts, verify the complete browser round-trip: Worker submits; Manager requests changes with a reason; Worker edits and resubmits; Manager reviews the new version, approves it, and explicitly merges it; the resulting official record links back to the submission/version. Confirm approval alone does not change official records, self-review remains blocked, and Workers/Administrators cannot access the Review Centre. Browser automation does not replace the live same-origin LAN acceptance check.
+Also run the full frontend suite, lint, production browser build, and backend Maven tests. With disposable Worker and Manager accounts, verify the complete browser round-trip: Worker submits; Manager requests changes with a reason; Worker edits and resubmits; Manager reviews the new version, approves it, and explicitly merges it; the resulting official record links back to the submission/version. Confirm approval alone does not change official records, self-review remains blocked, Workers cannot access the Review Centre, and Administrators can review other users' submissions while retaining User Management. Browser automation does not replace the live same-origin LAN acceptance check.
 ## Issue #319: approval is not a ledger write
 
-Manager approval records a decision against the immutable submitted version. It must not create or modify an official farm record, create a provenance link, claim a merge idempotency key, or append a merge audit event. The only action that writes the official record is the separate explicit **Merge** operation.
+Reviewer approval records a decision against the immutable submitted version. It must not create or modify an official farm record, create a provenance link, claim a merge idempotency key, or append a merge audit event. The only action that writes the official record is the separate explicit **Merge** operation.
 
 The merge runs the current-data checks again, claims the approved version with its stable Idempotency-Key, calls the existing report-type domain service, and writes the provenance link, MERGED lifecycle event, and audit entry in the same database transaction. Those writes commit together or roll back together. A retry with the same key returns the existing merge result; it does not call the domain service or append another link, event, or audit entry. A different key for an already-merged submission is rejected.
 

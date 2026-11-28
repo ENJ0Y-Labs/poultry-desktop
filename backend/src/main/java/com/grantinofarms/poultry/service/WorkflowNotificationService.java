@@ -26,6 +26,18 @@ public class WorkflowNotificationService {
         }
     }
 
+    public void notifyReviewers(String farmId, String type, String entityType, String entityId,
+                                String title, String message, String now) {
+        List<String> reviewers = jdbc.queryForList("""
+                SELECT r.user_id FROM user_roles r
+                JOIN users u ON u.id = r.user_id
+                WHERE r.role IN ('MANAGER', 'ADMINISTRATOR') AND u.status = 'ACTIVE'
+                """, String.class);
+        for (String reviewerId : reviewers) {
+            insert(farmId, reviewerId, type, entityType, entityId, title, message, now);
+        }
+    }
+
     public void notifyUser(String farmId, String userId, String type, String entityType,
                            String entityId, String title, String message, String now) {
         if (userId == null || userId.isBlank()) return;

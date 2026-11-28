@@ -109,7 +109,7 @@ class SecurityAcceptanceIntegrationTest {
                 .andExpect(status().isForbidden());
 
         mvc.perform(get("/api/v1/review/queue").cookie(adminCookie))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
 
         mvc.perform(get("/api/v1/review/queue").cookie(managerCookie))
                 .andExpect(status().isOk());

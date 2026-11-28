@@ -34,9 +34,9 @@ A returned submission is edited by its author by creating a new version; prior v
 
 ## Permissions
 - WORKER: own drafts, own submissions/history, create/submit supported reports, and submit emergency alerts. No farm-wide report or review access.
-- ADMINISTRATOR: own reports and user/account administration. No other users' report visibility and no review/approval/merge access.
+- ADMINISTRATOR: own reports, user/account administration, and farm-wide submission review. May inspect, assign active Managers, comment, request changes, reject, approve, authorize overrideable warnings, merge, and use supported post-merge correction actions on other users' submissions. Self-review, self-warning-authorization, self-merge, and self-correction are denied. Reporting schedules, thresholds, and emergency response remain Manager-only.
 - MANAGER: own reports plus farm-wide submissions/reports, review, assignment, decisions, overrides, merge, schedule/threshold configuration, and emergency response. No user/role administration.
-- Self-approval and self-merge are denied even for Managers.
+- Self-approval, self-warning-authorization, self-merge, and self-correction are denied for both reviewer roles.
 - Assignment never grants a role. Disabled users retain historical drafts/submissions; managers can still see pending work.
 - Authorization must be checked in service methods as well as at controller boundaries, with tests that call APIs directly.
 

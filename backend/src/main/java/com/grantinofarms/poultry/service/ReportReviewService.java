@@ -27,25 +27,25 @@ public class ReportReviewService {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> queue(String status, String reportType, String authorId) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         return submissions.findReviewQueue(cleanFilter(status), cleanFilter(reportType), cleanFilter(authorId));
     }
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> managers() {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         return submissions.findActiveManagers();
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> get(String id) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         return detail(requireHeader(id));
     }
 
     @Transactional
     public Map<String, Object> assign(String id, String managerId) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         String actor = CurrentUserContext.get();
         if (managerId == null || managerId.isBlank() || !submissions.isActiveManager(managerId)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REVIEWER",
@@ -76,8 +76,8 @@ public class ReportReviewService {
     public Map<String, Object> comment(String id, String body) {
         String actor = RoleAuthorization.requireAuthenticated();
         Map<String, Object> header = requireHeader(id);
-        boolean manager = "MANAGER".equals(CurrentUserContext.getRole());
-        if (!manager && !actor.equals(header.get("authorId"))) {
+        boolean reviewer = java.util.Set.of("MANAGER", "ADMINISTRATOR").contains(CurrentUserContext.getRole());
+        if (!reviewer && !actor.equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.NOT_FOUND, "SUBMISSION_NOT_FOUND",
                     "Report submission was not found.");
         }
@@ -92,12 +92,12 @@ public class ReportReviewService {
         audit.append(String.valueOf(header.get("farmId")), "COMMENT", "REPORT_SUBMISSION", id,
                 "Report discussion comment added", null,
                 "{\"version\":" + version + "}", now);
-        if (manager) {
+        if (reviewer) {
             notifications.notifyUser(String.valueOf(header.get("farmId")), String.valueOf(header.get("authorId")),
-                    "REPORT_COMMENT", "REPORT_SUBMISSION", id, "Manager commented on your report",
-                    "A Manager added a comment to your report. Open My Reports to review it.", now);
+                    "REPORT_COMMENT", "REPORT_SUBMISSION", id, "Reviewer commented on your report",
+                    "A reviewer added a comment to your report. Open My Reports to review it.", now);
         } else {
-            notifications.notifyManagers(String.valueOf(header.get("farmId")), "REPORT_COMMENT",
+            notifications.notifyReviewers(String.valueOf(header.get("farmId")), "REPORT_COMMENT",
                     "REPORT_SUBMISSION", id, "Report discussion updated",
                     "The report author added a comment to a submission awaiting review.", now);
         }
@@ -106,12 +106,12 @@ public class ReportReviewService {
 
     @Transactional
     public Map<String, Object> overrideWarning(String id, String checkId, String reason) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         String actor = CurrentUserContext.get();
         Map<String, Object> header = requireHeader(id);
         if (actor.equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "SELF_REVIEW_FORBIDDEN",
-                    "A Manager cannot authorize warnings on their own submission.");
+                    "A reviewer cannot authorize warnings on their own submission.");
         }
         String cleanReason = reason == null ? "" : reason.trim();
         if (cleanReason.isBlank() || cleanReason.length() > 1000) {
@@ -138,19 +138,19 @@ public class ReportReviewService {
         submissions.appendEvent(id, version, actor, "WARNING_OVERRIDDEN",
                 "{\"checkId\":\"" + checkId + "\",\"reason\":\"" + escape(cleanReason) + "\"}", now);
         audit.append(String.valueOf(header.get("farmId")), "OVERRIDE_WARNING", "REPORT_SUBMISSION", id,
-                "Manager authorized an overrideable report warning", null,
+                "Reviewer authorized an overrideable report warning", null,
                 "{\"checkId\":\"" + checkId + "\",\"version\":" + version + "}", now);
         return detail(requireHeader(id));
     }
 
     @Transactional
     public Map<String, Object> decide(String id, String decision, String reason) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         String actor = CurrentUserContext.get();
         Map<String, Object> header = requireHeader(id);
         if (actor.equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "SELF_REVIEW_FORBIDDEN",
-                    "A Manager cannot review or decide on their own submission.");
+                    "A reviewer cannot review or decide on their own submission.");
         }
         String normalized = decision == null ? "" : decision.trim().toUpperCase();
         if (!List.of("CHANGES_REQUESTED", "REJECTED", "APPROVED").contains(normalized)) {
@@ -181,7 +181,7 @@ public class ReportReviewService {
                             || !submissions.hasWarningOverride(id, version, String.valueOf(check.get("id"))));
             if (unresolvedWarning) {
                 throw new ApiException(HttpStatus.CONFLICT, "WARNING_OVERRIDE_REQUIRED",
-                        "Every overrideable warning requires a separate Manager authorization with a reason.");
+                        "Every overrideable warning requires a separate reviewer authorization with a reason.");
             }
         }
         String now = Instant.now().toString();
@@ -190,7 +190,7 @@ public class ReportReviewService {
                 "APPROVED".equals(normalized) ? null : cleanReason, now);
         if (submissions.transition(id, version, status, normalized, actor, now) != 1) {
             throw new ApiException(HttpStatus.CONFLICT, "SUBMISSION_CHANGED",
-                    "Another Manager changed this report. Refresh before deciding.");
+                    "Another reviewer changed this report. Refresh before deciding.");
         }
         String event = switch (normalized) {
             case "CHANGES_REQUESTED" -> "CHANGES_REQUESTED";
@@ -200,7 +200,7 @@ public class ReportReviewService {
         submissions.appendEvent(id, version, actor, event,
                 "APPROVED".equals(normalized) ? null : "{\"reason\":\"" + escape(cleanReason) + "\"}", now);
         audit.append(String.valueOf(header.get("farmId")), normalized, "REPORT_SUBMISSION", id,
-                "Manager review decision", "{\"status\":\"" + status + "\"}",
+                "Report review decision", "{\"status\":\"" + status + "\"}",
                 "{\"status\":\"" + normalized + "\",\"version\":" + version + "}", now);
         String decisionTitle = switch (normalized) {
             case "APPROVED" -> "Your report was approved";
@@ -209,7 +209,7 @@ public class ReportReviewService {
         };
         notifications.notifyUser(String.valueOf(header.get("farmId")), String.valueOf(header.get("authorId")),
                 "REPORT_" + normalized, "REPORT_SUBMISSION", id, decisionTitle,
-                "A Manager reviewed version " + version + " of your report. Open My Reports for the decision and notes.", now);
+                "A reviewer reviewed version " + version + " of your report. Open My Reports for the decision and notes.", now);
         return detail(requireHeader(id));
     }
 

@@ -34,6 +34,7 @@ const emptySchedule = () => ({
 
 export default function IncidentReportingPage({ currentUser, farm }) {
   const manager = currentUser?.role === "MANAGER";
+  const reviewer = manager || currentUser?.role === "ADMINISTRATOR";
   const [incidents, setIncidents] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [schedules, setSchedules] = useState([]);
@@ -189,7 +190,7 @@ export default function IncidentReportingPage({ currentUser, farm }) {
       setActiveTab("schedules");
       window.location.hash = "#incidents/overview";
     } else if (notification.entityType === "REPORT_SUBMISSION") {
-      window.location.hash = manager ? "#review-centre/overview" : "#my-reports/overview";
+      window.location.hash = reviewer ? "#review-centre/overview" : "#my-reports/overview";
     }
     if (!notification.readAt) markRead(notification);
   }
@@ -300,7 +301,7 @@ export default function IncidentReportingPage({ currentUser, farm }) {
           </div>}
         </section>}
       </section>
-      <p className="muted">Emergency alerts are separate from normal reports. If an incident requires an official mortality, medication, inventory, or financial update, submit a normal report and follow the Manager review process.</p>
+      <p className="muted">Emergency alerts are separate from normal reports. If an incident requires an official mortality, medication, inventory, or financial update, submit a normal report and follow the Review Centre process.</p>
     </div>
   );
 }

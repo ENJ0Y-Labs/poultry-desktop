@@ -26,7 +26,7 @@ public class ReportMergeService {
     }
 
     public Map<String, Object> merge(String id, String operationKey) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         if (operationKey == null || !operationKey.matches("[A-Za-z0-9._:-]{8,128}")) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "IDEMPOTENCY_KEY_REQUIRED",
                     "A valid Idempotency-Key header is required for merging.");
@@ -37,7 +37,7 @@ public class ReportMergeService {
         if ("MERGED".equals(header.get("lifecycleStatus"))) return mergeTransaction.merge(id, operationKey);
         if (CurrentUserContext.get().equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "SELF_MERGE_FORBIDDEN",
-                    "A Manager cannot merge their own submission.");
+                    "A reviewer cannot merge their own submission.");
         }
         if (!"APPROVED".equals(header.get("lifecycleStatus"))) {
             throw new ApiException(HttpStatus.CONFLICT, "SUBMISSION_NOT_APPROVED",
