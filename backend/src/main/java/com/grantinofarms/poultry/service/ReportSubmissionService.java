@@ -160,7 +160,7 @@ public class ReportSubmissionService {
         String notificationType = "PENDING_REVIEW".equals(nextStatus) ? "REPORT_REVIEW_NEEDED" : "REPORT_CHECK_ALERT";
         String notificationTitle = "PENDING_REVIEW".equals(nextStatus)
                 ? "Report awaiting Manager review" : "Report requires Manager attention";
-        notifications.notifyManagers(String.valueOf(header.get("farmId")), notificationType,
+        notifications.notifyReviewers(String.valueOf(header.get("farmId")), notificationType,
                 "REPORT_SUBMISSION", id, notificationTitle,
                 "A " + header.get("reportType") + " report was submitted and its checks completed with status " + nextStatus + ".", now);
         notifications.notifyUser(String.valueOf(header.get("farmId")), actorId, "REPORT_SUBMITTED",
