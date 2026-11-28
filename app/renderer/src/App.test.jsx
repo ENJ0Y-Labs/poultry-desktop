@@ -13,6 +13,7 @@ import {
   authApi, farmApi, batchApi, expenseApi, customerApi, salesApi, inventoryApi,
   feedApi, pricingApi, dashboardApi, attentionApi, auditApi,
   eggApi, broilerApi, reportApi, expenseCategoryApi, accountApi, settingsApi, supplierApi,
+  reportSubmissionApi, reportReviewApi, incidentApi,
 } from "./services/api.js";
 
 function render(ui, options) {
@@ -242,6 +243,30 @@ describe("App", () => {
     expect(screen.getByLabelText("First name")).toHaveValue("Farm");
     expect(screen.getByLabelText("Family name")).toHaveValue("Owner");
     expect(screen.getByLabelText("Email address")).toHaveValue("owner@example.com");
+  });
+
+  it("routes authenticated Workers directly to their reporting workspace without farm onboarding", async () => {
+    vi.mocked(authApi.status).mockResolvedValue({
+      authenticated: true,
+      setupRequired: false,
+      user: { id: "worker-1", username: "farm-worker", fullName: "Farm Worker", role: "WORKER" },
+    });
+    const mine = vi.spyOn(reportSubmissionApi, "mine").mockResolvedValue([]);
+    vi.spyOn(reportSubmissionApi, "references").mockResolvedValue({ batches: [], feedTypes: [] });
+    vi.spyOn(reportReviewApi, "notifications").mockResolvedValue([]);
+    vi.spyOn(incidentApi, "list").mockResolvedValue([]);
+
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "My submissions" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Worker navigation" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Report type")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Mortality" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Feed usage" })).toBeInTheDocument();
+    expect(screen.queryByText("STEP 1 · USER PROFILE")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Welcome to Pomas!" })).not.toBeInTheDocument();
+    expect(farmApi.get).not.toHaveBeenCalled();
+    expect(mine).toHaveBeenCalledOnce();
   });
 
   it("prompts for sign-in before requesting protected account data", async () => {
