@@ -56,7 +56,7 @@ public class ReportMergeTransactionService {
 
     @Transactional
     public Map<String, Object> merge(String id, String operationKey) {
-        RoleAuthorization.requireManager();
+        RoleAuthorization.requireReviewer();
         if (operationKey == null || !operationKey.matches("[A-Za-z0-9._:-]{8,128}")) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "IDEMPOTENCY_KEY_REQUIRED",
                     "A valid Idempotency-Key header is required for merging.");
