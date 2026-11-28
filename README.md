@@ -224,7 +224,7 @@ This produces the Electron/Vite build output used by packaging.
 Create the production Windows package:
 
 ```powershell
-$env:JAVA_HOME = "C:\Path\To\JDK-17"
+$env:JAVA_HOME = "C:\\Path\\To\\JDK-17"
 npm run package
 ```
 
@@ -250,12 +250,11 @@ node scripts/verify-a11y.mjs                # check accessibility
 ### Note
 
 Successful packaging does not guarantee a verified clean-machine installation and launch test.
-"
 
 Create the production Windows package:
 
 ```powershell
-$env:JAVA_HOME="C:\Path\To\JDK-17"
+$env:JAVA_HOME="C:\\Path\\To\\JDK-17"
 npm run package
 ```
 
@@ -267,9 +266,7 @@ Packaging performs these major steps:
 4. Runs Electron Builder.
 5. Produces the Windows NSIS installer under `release/`.
 
-The bundled runtime includes `java.desktop`, which Spring Boot requires for property
-binding, along with the HTTP, security, database, and supporting Java modules.
-Packaging verifies these modules before creating the installer.
+The bundled runtime includes `java.desktop`, which Spring Boot requires for property binding, along with the HTTP, security, database, and supporting Java modules. Packaging verifies these modules before creating the installer.
 
 The production package contains the Electron application, renderer assets, Spring Boot JAR and bundled Java runtime. The development database is not packaged.
 
@@ -339,6 +336,7 @@ See [docs/release.md](docs/release.md).
 - [API](docs/api.md)
 - [Calculations](docs/calculations.md)
 - [Backup and restore](docs/backup-restore.md)
+- [LAN access guide](docs/lan-access.md)
 - [Development](docs/development.md)
 - [Release](docs/release.md)
 - [Audit](docs/audit.md)
