@@ -51,7 +51,7 @@ public class ReportCorrectionService {
         String actor = CurrentUserContext.get();
         if (actor.equals(header.get("authorId"))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "SELF_CORRECTION_FORBIDDEN",
-                    "A Manager cannot correct their own merged submission.");
+                    "A reviewer cannot correct their own merged submission.");
         }
 
         int version = ((Number) header.get("submittedVersion")).intValue();
