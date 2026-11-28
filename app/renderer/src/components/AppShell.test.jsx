@@ -351,7 +351,7 @@ describe("AppShell", () => {
   });
 
 
-  it("gives Managers a browser route to Review Centre while keeping it out of Administrator navigation", async () => {
+  it("gives Managers and Administrators a browser route to Review Centre", async () => {
     window.location.hash = "#review-centre/overview";
     render(
       <AppShell userRole="MANAGER" farm={{ name: "Grantino", location: "", currency: "NGN", timezone: "Africa/Lagos" }}>
@@ -364,6 +364,17 @@ describe("AppShell", () => {
     expect(within(navigation).getByRole("button", { name: "Review Centre" })).toBeInTheDocument();
     expect(screen.getByText("Manager review queue")).toBeInTheDocument();
     expect(window.location.hash).toBe("#review-centre/overview");
+
+    cleanup();
+    window.location.hash = "#review-centre/overview";
+    render(
+      <AppShell userRole="ADMINISTRATOR" farm={{ name: "Grantino", location: "", currency: "NGN", timezone: "Africa/Lagos" }}>
+        <PageSection page="review-centre"><section>Administrator review queue</section></PageSection>
+      </AppShell>
+    );
+    const administratorNavigation = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(administratorNavigation).getByRole("button", { name: "Review Centre" })).toBeInTheDocument();
+    expect(screen.getByText("Administrator review queue")).toBeInTheDocument();
   });
 
 });
