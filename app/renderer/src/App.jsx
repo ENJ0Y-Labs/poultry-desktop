@@ -1832,7 +1832,8 @@ export default function App() {
       </section>
     </main>
   );
-  if (!farm || onboardingActive) return (
+  // Workers use the host farm through the restricted reporting workspace; they never create a separate farm.
+  if (currentUser?.role !== "WORKER" && (!farm || onboardingActive)) return (
     <OnboardingWizard
       account={account}
       farmForm={farmForm}
