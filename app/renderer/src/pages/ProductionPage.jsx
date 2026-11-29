@@ -11,6 +11,7 @@ import { FarmManagerContext } from "../components/FarmManagerContext.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import { ModalForm } from "../components/Modal.jsx";
 import { todayLocalDate } from "../utils/farmUx.js";
+import { calculateBirdSaleTotalMinor } from "../utils/moneyInput.js";
 // eslint-disable-next-line no-unused-vars
 import EmptyState from "../components/EmptyState.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -26,6 +27,15 @@ import { ProductionDistributionCharts } from "../components/AnalyticsCharts.jsx"
 
 export default function ProductionPage() {
   const { error } = useContext(FarmManagerContext);
+  let birdSaleTotalMinor = null;
+  try {
+    birdSaleTotalMinor = calculateBirdSaleTotalMinor(
+      birdSaleForm.quantity,
+      birdSaleForm.pricePerBirdMinor,
+    );
+  } catch {
+    // Keep the preview empty while the user is entering an incomplete amount.
+  }
   const { formatMoney, farm, batches, customers, dateRange, setDateRange, applicationSettings, eggBatchId, setEggBatchId, broilerBatchId, setBroilerBatchId, broilerGrowth, broilerWeights, broilerSales, birdSalePopulation, loadBirdSalePopulation, weightForm, setWeightForm, birdSaleForm, setBirdSaleForm, emptyWeight, emptyBirdSale, pricing, pricingForm, setPricingForm, eggInventory, eggCollections, eggSales, eggCollectionForm, setEggCollectionForm, eggSaleForm, setEggSaleForm, crateSize, saving, loadPricingForBatch, loadBroilerForBatch, saveWeight, saveBirdSale, loadEggsForBatch, saveEggCollection, saveEggSale } = useContext(FarmManagerContext);
 
   const periodEggCollections = filterRowsByDateRange(eggCollections, dateRange, "recordDate");
@@ -216,6 +226,7 @@ export default function ProductionPage() {
                   <div className="field"><span>Available birds on sale date</span><strong aria-live="polite">{birdSalePopulation ? `${Number(birdSalePopulation.currentBirds).toLocaleString()} birds` : "Loading population…"}</strong><small className="muted">The available count is calculated for the selected sale date.</small></div>
                   <label className="field"><span>Quantity</span><input required min="1" max={birdSalePopulation?.currentBirds ?? undefined} type="number" value={birdSaleForm.quantity} onChange={e=>setBirdSaleForm({...birdSaleForm,quantity:e.target.value})}/>{birdSalePopulation && <small className="muted">{birdSaleForm.quantity && Number(birdSaleForm.quantity)>0 && Number(birdSaleForm.quantity)<=birdSalePopulation.currentBirds ? `${(birdSalePopulation.currentBirds-Number(birdSaleForm.quantity)).toLocaleString()} birds will remain after this sale.` : `Enter 1 to ${Number(birdSalePopulation.currentBirds).toLocaleString()} birds.`}</small>}</label>
                   <label className="field"><span>Price per bird (₦)</span><input required type="text" inputMode="decimal" value={birdSaleForm.pricePerBirdMinor} onChange={e=>setBirdSaleForm({...birdSaleForm,pricePerBirdMinor:e.target.value})}/></label>
+                  <div className="field"><span>Estimated total sale amount</span><strong aria-live="polite">{birdSaleTotalMinor == null ? "Enter a valid quantity and price." : formatMoney(birdSaleTotalMinor, farm.currency)}</strong><small className="muted">Calculated as quantity × price per bird. This is the amount that will be recorded as sale revenue.</small></div>
                   <label className="field"><span>Saved customer</span><select value={birdSaleForm.customerId} onChange={e=>{const id=e.target.value;const customer=customers.find(c=>c.id===id);setBirdSaleForm({...birdSaleForm,customerId:id,customer:customer?.name||""});}}>
                     <option value="">Walk-in sale / no saved customer</option>
                     {customers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
