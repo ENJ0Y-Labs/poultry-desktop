@@ -41,8 +41,18 @@ export default function MultiStepForm({
     setActiveStep(current => Math.max(current - 1, 0));
   }
 
+  function guardPrematureSubmit(event) {
+    // Pressing Enter in a data-entry field can implicitly submit its parent form.
+    // Treat that action as Continue until the user reaches the explicit review step.
+    if (activeStep < lastStep) {
+      event.preventDefault();
+      event.stopPropagation();
+      nextStep();
+    }
+  }
+
   return (
-    <ValidatedForm className={className} onSubmit={onSubmit}>
+    <ValidatedForm className={className} onSubmit={onSubmit} onSubmitCapture={guardPrematureSubmit}>
       <nav className="workflow-progress" aria-label="Form progress">
         <div className="workflow-progress-copy">
           <span>STEP {activeStep + 1} OF {steps.length}</span>

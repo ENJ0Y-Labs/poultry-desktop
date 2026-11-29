@@ -9,8 +9,9 @@ Use `app/renderer/src/components/MultiStepForm.jsx` for complex workflows with s
 - Continue runs the shared client-side form validator against only the currently visible step, including required fields, number bounds/steps, dates, patterns and naira parsing, before advancing. Back never clears values.
 - The final step is a review, not another data-entry screen. It should summarize every value that will be submitted and let the user go Back to correct it.
 - Submit only from the review step. `ValidatedForm` owns final client validation, backend field-error mapping, pending state and duplicate-submit protection.
-- Keep the existing API callback and payload contract. The backend remains authoritative for business rules, transactions, calculations and persistence.
+- **Implicit form submission must never bypass review.** Pressing Enter in an input on an earlier step behaves like Continue: validate only the current step and advance without calling the creation API. Enter in a textarea remains a newline. The creation callback is reachable only from the final review step.
 - Put creation wizards inside `ModalForm` when cancellation must warn about unsaved work. Keep the form state in the existing page/context so closing after a failed request does not erase entered values. Reset only on successful save or confirmed discard.
+- Keep the existing API callback and payload contract. The backend remains authoritative for business rules, transactions, calculations and persistence.
 - Do not add fields that the current API cannot persist. Do not introduce wizard state into the backend.
 
 ## Current coverage
@@ -56,11 +57,13 @@ Manual mock-data checks (disposable farm/database only):
 3. Enter a starting bird count. Go Back and confirm the date, type and house are unchanged.
 4. Choose existing stock and confirm purchase cost is not required. Repeat with recorded purchase cost and enter a valid naira amount.
 5. Select an optional supplier, reach review, and confirm every value is shown. Go Back, change a value, and confirm the review updates.
-6. Submit once. Confirm one batch is created and the existing batch list/dashboard refreshes.
-7. Open feed purchase. Select a feed type and date, then enter quantity and total cost. Verify the displayed unit matches the feed type's configured unit.
-8. Continue without a supplier, review and save. Confirm one purchase is recorded, FIFO stock is updated and exactly one existing purchase expense is created.
-9. Repeat with a supplier selected. Use Back to correct quantity and cost; verify values remain.
-10. Attempt to close or press Escape with unsaved entries. Confirm the discard warning appears; choose Keep editing, then repeat and confirm Discard changes closes without submitting.
-11. Double-click the final submit control while a request is pending. Confirm only one request is sent. Simulate an API failure and confirm entered values remain available for correction.
+6. Press Enter in each batch data-entry step. Confirm it advances only after validating that step and does not create a batch.
+7. Submit once from the final review step. Confirm one batch is created and the existing batch list/dashboard refreshes.
+8. Open feed purchase. Select a feed type and date, then enter quantity and total cost. Verify the displayed unit matches the feed type's configured unit.
+9. Continue without a supplier, review and save. Confirm one purchase is recorded, FIFO stock is updated and exactly one existing purchase expense is created.
+10. Repeat with a supplier selected. Use Back to correct quantity and cost; verify values remain.
+11. Press Enter in each feed purchase data-entry step. Confirm it advances without writing a purchase until the review step.
+12. Attempt to close or press Escape with unsaved entries. Confirm the discard warning appears; choose Keep editing, then repeat and confirm Discard changes closes without submitting.
+13. Double-click the final submit control while a request is pending. Confirm only one request is sent. Simulate an API failure and confirm entered values remain available for correction.
 
 Record desktop runtime checks as not run unless actually performed against a disposable database.

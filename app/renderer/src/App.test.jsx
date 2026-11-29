@@ -268,7 +268,7 @@ describe("App", () => {
     expect(screen.queryByText("STEP 1 · USER PROFILE")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Welcome to Pomas!" })).not.toBeInTheDocument();
     expect(getFarm).not.toHaveBeenCalled();
-    expect(mine).toHaveBeenCalledOnce();
+    await waitFor(() => expect(mine).toHaveBeenCalledOnce());
   });
 
   it("prompts for sign-in before requesting protected account data", async () => {
