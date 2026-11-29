@@ -143,7 +143,7 @@ describe("AppShell", () => {
     const panel = screen.getByRole("complementary", { name: "Farm attention panel" });
     expect(within(panel).getByText("Low inventory")).toBeInTheDocument();
     expect(panel.querySelector(".attention-count")).toHaveTextContent("1");
-    fireEvent.click(within(panel).getByRole("button", { name: /Low inventory/ }));
+    fireEvent.click(within(panel).getByRole("button", { name: /Low inventory.*Open related record/ }));
     expect(window.location.hash).toBe("#feed-stock/inventory/itemId=item-1");
   });
 
