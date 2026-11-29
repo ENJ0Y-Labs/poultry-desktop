@@ -44,7 +44,7 @@ export default function MultiStepForm({
   function guardPrematureSubmit(event) {
     // Pressing Enter in a data-entry field can implicitly submit its parent form.
     // Treat that action as Continue until the user reaches the explicit review step.
-    if (activeStep < lastStep && event.target?.tagName !== "TEXTAREA") {
+    if (activeStep < lastStep) {
       event.preventDefault();
       event.stopPropagation();
       nextStep();
