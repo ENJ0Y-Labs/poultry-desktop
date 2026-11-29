@@ -27,6 +27,8 @@ import { ProductionDistributionCharts } from "../components/AnalyticsCharts.jsx"
 
 export default function ProductionPage() {
   const { error } = useContext(FarmManagerContext);
+
+  const { formatMoney, farm, batches, customers, dateRange, setDateRange, applicationSettings, eggBatchId, setEggBatchId, broilerBatchId, setBroilerBatchId, broilerGrowth, broilerWeights, broilerSales, birdSalePopulation, loadBirdSalePopulation, weightForm, setWeightForm, birdSaleForm, setBirdSaleForm, emptyWeight, emptyBirdSale, pricing, pricingForm, setPricingForm, eggInventory, eggCollections, eggSales, eggCollectionForm, setEggCollectionForm, eggSaleForm, setEggSaleForm, crateSize, saving, loadPricingForBatch, loadBroilerForBatch, saveWeight, saveBirdSale, loadEggsForBatch, saveEggCollection, saveEggSale } = useContext(FarmManagerContext);
   let birdSaleTotalMinor = null;
   try {
     birdSaleTotalMinor = calculateBirdSaleTotalMinor(
@@ -36,7 +38,6 @@ export default function ProductionPage() {
   } catch {
     // Keep the preview empty while the user is entering an incomplete amount.
   }
-  const { formatMoney, farm, batches, customers, dateRange, setDateRange, applicationSettings, eggBatchId, setEggBatchId, broilerBatchId, setBroilerBatchId, broilerGrowth, broilerWeights, broilerSales, birdSalePopulation, loadBirdSalePopulation, weightForm, setWeightForm, birdSaleForm, setBirdSaleForm, emptyWeight, emptyBirdSale, pricing, pricingForm, setPricingForm, eggInventory, eggCollections, eggSales, eggCollectionForm, setEggCollectionForm, eggSaleForm, setEggSaleForm, crateSize, saving, loadPricingForBatch, loadBroilerForBatch, saveWeight, saveBirdSale, loadEggsForBatch, saveEggCollection, saveEggSale } = useContext(FarmManagerContext);
 
   const periodEggCollections = filterRowsByDateRange(eggCollections, dateRange, "recordDate");
   const periodEggSales = filterRowsByDateRange(eggSales, dateRange, "recordDate");
