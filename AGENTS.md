@@ -1653,3 +1653,11 @@ review the error.
 - Backend role/farm-scope authorization, DTO validation, duplicate checks, late-report rules, and submission lifecycle remain authoritative. Submission does not write official farm records.
 - On Worker phone widths, present Save draft and Submit for review as full-width, touch-sized actions. Keep submission explicit and retain accessible form labels/validation.
 - Test valid and invalid submissions from a phone browser, plus a lost-response retry proving one server submission. Use a disposable Worker account and database; manual device acceptance must be recorded separately from automated tests.
+
+
+## Dashboard attention dismissal (Issue #338)
+
+- Actionable Attention panel cards expose a separate Dismiss button. The card body retains its existing navigation behavior; dismissing must not navigate or alter farm records.
+- Dismissal is a farm-scoped local UI preference only, keyed by alert type, affected entity ID, detection/business date, metric, title, and message. It must never change backend attention rules, stock thresholds, source records, audit history, or operational status.
+- Dismissed alerts are hidden from the visible panel and its count. Backend alert generation remains unchanged; a materially new/changed alert identity may be shown again. Correcting the source condition remains the only operational resolution.
+- Guard localStorage reads/writes so unavailable or malformed browser storage cannot break the dashboard. Do not add a migration or notification ledger for this UI preference.
