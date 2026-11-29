@@ -14,3 +14,15 @@ export function parseNairaToKobo(value, { allowZero = false } = {}) {
   }
   return Number(kobo);
 }
+
+export function calculateBirdSaleTotalMinor(quantity, pricePerBird) {
+  const count = Number(quantity);
+  if (!Number.isSafeInteger(count) || count < 1) return null;
+
+  const unitPriceMinor = parseNairaToKobo(pricePerBird);
+  const totalMinor = count * unitPriceMinor;
+  if (!Number.isSafeInteger(totalMinor)) {
+    throw new Error("The bird sale total is too large to calculate safely.");
+  }
+  return totalMinor;
+}
