@@ -17,6 +17,7 @@ Charts are presentation views over existing Spring Boot responses. They do not w
 - Preserve missing event dates as gaps where a line represents recorded events. A blank series uses the shared empty-state component.
 - Aggregate integer minor units for chart values, and format currency through the application's money formatter. Never persist chart totals.
 - Keep filters contextual to the chart and show the active date window. Keep unlike units in separate series or provide an explicit unit selector.
+- Flock distribution pie slices must use distinct generated hues for every visible ledger entry; never cycle a fixed-size palette when the number of houses or batches can exceed it.
 - Use the shared chart panel, tooltip styling, and responsive grid. Ensure charts fit narrow windows and have readable labels and legends.
 - If the chart requires data the current API/schema does not provide, omit it or clearly describe the available proxy. Do not infer egg grades, per-bird weight distributions, or attributable profit from aggregate data.
 
