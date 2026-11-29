@@ -28,6 +28,25 @@ describe("MultiStepForm", () => {
     expect(screen.getByLabelText("Bird count")).toHaveValue(250);
   });
 
+  it("treats implicit Enter submission as Continue until the review step", () => {
+    const submit = vi.fn();
+    render(<MultiStepForm steps={steps} onSubmit={submit} />);
+    const form = screen.getByLabelText("Batch code").closest("form");
+
+    fireEvent.change(screen.getByLabelText("Batch code"), { target: { value: "B-2027-001" } });
+    fireEvent.submit(form);
+    expect(screen.getByText("STEP 2 OF 3")).toBeInTheDocument();
+    expect(submit).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Bird count"), { target: { value: "250" } });
+    fireEvent.submit(form);
+    expect(screen.getByText("STEP 3 OF 3")).toBeInTheDocument();
+    expect(submit).not.toHaveBeenCalled();
+
+    fireEvent.submit(form);
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
   it("submits once from the review step after validating all fields", async () => {
     const submit = vi.fn();
     render(<MultiStepForm steps={steps} onSubmit={submit} />);
@@ -49,5 +68,4 @@ describe("MultiStepForm", () => {
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.getByText("STEP 1 OF 2")).toBeInTheDocument();
   });
-
 });
