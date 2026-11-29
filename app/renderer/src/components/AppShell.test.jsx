@@ -12,6 +12,7 @@ describe("AppShell", () => {
     localStorage.removeItem("grantino:theme");
     localStorage.removeItem("pomas:sidebar-collapsed");
     localStorage.removeItem("pomas:attention-collapsed");
+    localStorage.removeItem("pomas:dismissed-attention:farm-dismiss-test");
     window.location.hash = "";
   });
   afterEach(() => {
