@@ -26,7 +26,8 @@ public class ReportReferenceService {
     public Map<String, Object> list() {
         RoleAuthorization.requireReportSubmitter();
         var farm = farms.findActive();
-        if (farm == null) return Map.of("batches", List.of(), "feedTypes", List.of());
+        List<String> reportTypes = ReportTypes.submittableBy(CurrentUserContext.getRole());
+        if (farm == null) return Map.of("batches", List.of(), "feedTypes", List.of(), "reportTypes", reportTypes);
         List<Map<String, Object>> batchRows = batches.findByFarm(farm.id()).stream()
                 .filter(batch -> "ACTIVE".equals(batch.status()))
                 .map(batch -> {
@@ -46,6 +47,6 @@ public class ReportReferenceService {
                         "unit", feed.unit(),
                         "applicableTypes", feed.applicableTypes()))
                 .toList();
-        return Map.of("batches", batchRows, "feedTypes", feedRows);
+        return Map.of("batches", batchRows, "feedTypes", feedRows, "reportTypes", reportTypes);
     }
 }

@@ -218,6 +218,10 @@ public class ReportSubmissionService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REPORT",
                     "Report type and title are required.");
         }
+        if (!ReportTypes.canSubmit(CurrentUserContext.getRole(), request.reportType().trim().toUpperCase())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REPORT_TYPE",
+                    "This report type is not available for your account.");
+        }
     }
 
     private void updateScopeMetadata(String id, JsonNode payload) {
