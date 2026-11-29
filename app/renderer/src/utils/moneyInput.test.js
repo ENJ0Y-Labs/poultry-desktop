@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseNairaToKobo } from "./moneyInput.js";
+import { calculateBirdSaleTotalMinor, parseNairaToKobo } from "./moneyInput.js";
 
 describe("parseNairaToKobo", () => {
   it.each([
@@ -25,5 +25,25 @@ describe("parseNairaToKobo", () => {
 
   it("rejects values outside the safe integer range", () => {
     expect(() => parseNairaToKobo("100000000000000")).toThrow(/too large/);
+  });
+});
+
+describe("calculateBirdSaleTotalMinor", () => {
+  it("calculates the full sale amount using integer kobo", () => {
+    expect(calculateBirdSaleTotalMinor("3", "125.50")).toBe(37650);
+  });
+
+  it.each(["", "0", "-2", "1.5", "9007199254740992"])(
+    "does not calculate a total for invalid bird quantity %s",
+    quantity => expect(calculateBirdSaleTotalMinor(quantity, "100")).toBeNull(),
+  );
+
+  it("rejects totals outside the safe integer range", () => {
+    expect(() => calculateBirdSaleTotalMinor("100000000", "100000000"))
+      .toThrow(/too large to calculate safely/);
+  });
+
+  it("rejects an invalid per-bird price", () => {
+    expect(() => calculateBirdSaleTotalMinor("2", "invalid")).toThrow(/valid naira amount/);
   });
 });
