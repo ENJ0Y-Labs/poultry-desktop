@@ -12,6 +12,7 @@ describe("AppShell", () => {
     localStorage.removeItem("grantino:theme");
     localStorage.removeItem("pomas:sidebar-collapsed");
     localStorage.removeItem("pomas:attention-collapsed");
+    localStorage.removeItem("pomas:dismissed-attention:farm-dismiss-test");
     window.location.hash = "";
   });
   afterEach(() => {
@@ -142,8 +143,31 @@ describe("AppShell", () => {
     const panel = screen.getByRole("complementary", { name: "Farm attention panel" });
     expect(within(panel).getByText("Low inventory")).toBeInTheDocument();
     expect(panel.querySelector(".attention-count")).toHaveTextContent("1");
-    fireEvent.click(within(panel).getByRole("button", { name: /Low inventory/ }));
+    fireEvent.click(within(panel).getByRole("button", { name: /Low inventory.*Open related record/ }));
     expect(window.location.hash).toBe("#feed-stock/inventory/itemId=item-1");
+  });
+
+  it("dismisses an attention alert without navigating and restores that preference for the same farm", () => {
+    const farm = { id: "farm-dismiss-test", name: "Grantino", location: "", currency: "NGN", timezone: "Africa/Lagos" };
+    const alert = { type: "LOW_INVENTORY", severity: "WARNING", title: "Low inventory", message: "Vaccine stock is low.", itemId: "item-dismiss-test", item: "Vaccine" };
+    const renderShell = () => render(
+      <AppShell farm={farm} attention={[alert]}>
+        <section id="dashboard">Dashboard</section>
+      </AppShell>
+    );
+
+    const first = renderShell();
+    const panel = screen.getByRole("complementary", { name: "Farm attention panel" });
+    expect(within(panel).getByText("Low inventory")).toBeInTheDocument();
+    fireEvent.click(within(panel).getByRole("button", { name: "Dismiss Low inventory alert" }));
+    expect(within(panel).queryByText("Low inventory")).not.toBeInTheDocument();
+    expect(panel.querySelector(".attention-count")).toHaveTextContent("0");
+    expect(window.location.hash).not.toContain("feed-stock");
+    expect(localStorage.getItem("pomas:dismissed-attention:farm-dismiss-test")).toContain("LOW_INVENTORY");
+
+    first.unmount();
+    renderShell();
+    expect(screen.queryByText("Low inventory")).not.toBeInTheDocument();
   });
 
   it("keeps appearance controls out of the top bar", () => {

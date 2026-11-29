@@ -16,6 +16,7 @@ import QuickActionsMenu from "./QuickActionsMenu.jsx";
 import { Modal } from "./Modal.jsx";
 import { registerGlobalShortcuts } from "../utils/keyboardShortcuts.js";
 import { attentionTarget } from "../utils/attentionNavigation.js";
+import { attentionDismissalId, loadDismissedAttention, saveDismissedAttention } from "../utils/attentionDismissal.js";
 // eslint-disable-next-line no-unused-vars
 import DesktopTitleBar from "./DesktopTitleBar.jsx";
 
@@ -192,6 +193,7 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("pomas:sidebar-collapsed") === "true");
   const [attentionCollapsed, setAttentionCollapsed] = useState(() => localStorage.getItem("pomas:attention-collapsed") === "true");
   const [attentionMobileOpen, setAttentionMobileOpen] = useState(false);
+  const [dismissedAttention, setDismissedAttention] = useState(() => loadDismissedAttention(farm?.id));
   const [backendConnected, setBackendConnected] = useState(null);
   const [recoveryNeeded, setRecoveryNeeded] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -233,10 +235,19 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
   useEffect(() => {
     localStorage.setItem("pomas:attention-collapsed", String(attentionCollapsed));
   }, [attentionCollapsed]);
+  useEffect(() => {
+    setDismissedAttention(loadDismissedAttention(farm?.id));
+  }, [farm?.id]);
   const activePageLabel = groups.flatMap(group => group.items).find(item => item.target === active)?.label || "Dashboard";
   const activeTabLabel = (pageTabs[active] || []).find(tab => tab.id === activeTab)?.label;
-  const actionableAttention = attention.filter(item => attentionTarget(item));
+  const actionableAttention = attention.filter(item => attentionTarget(item) && !dismissedAttention.has(attentionDismissalId(item)));
   const attentionCount = actionableAttention.length;
+  function dismissAttention(item) {
+    const next = new Set(dismissedAttention);
+    next.add(attentionDismissalId(item));
+    setDismissedAttention(next);
+    saveDismissedAttention(farm?.id, next);
+  }
   const customTitleBar = Boolean(appInfo?.customTitleBar && window.poultryDesktop?.quit);
   const databaseStatus = recoveryNeeded
     ? backendConnected ? "Connected · refresh needed" : "Offline"
@@ -529,10 +540,13 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
                 <div className="attention-list">{items.map((item, index) => {
                   const target = attentionTarget(item);
                   const context = item.batchCode || item.item || "";
-                  return <button type="button" className="attention-item attention-item-clickable" key={`${item.type}-${item.batchId || item.itemId || index}`} onClick={() => { navigateQuickAction(target); setAttentionMobileOpen(false); }} aria-label={`${item.title}. ${item.message}. Open related record`}>
-                    <span className={`severity ${String(item.severity).toLowerCase()}`}>{item.severity}</span>
-                    <span className="attention-item-copy"><strong>{item.title}</strong><span>{item.message}</span>{context && <span className="attention-item-meta">{context}</span>}</span>
-                  </button>;
+                  return <div className="attention-item-row" key={`${item.type}-${item.batchId || item.feedTypeId || item.itemId || index}`}>
+                    <button type="button" className="attention-item attention-item-clickable" onClick={() => { navigateQuickAction(target); setAttentionMobileOpen(false); }} aria-label={`${item.title}. ${item.message}. Open related record`}>
+                      <span className={`severity ${String(item.severity).toLowerCase()}`}>{item.severity}</span>
+                      <span className="attention-item-copy"><strong>{item.title}</strong><span>{item.message}</span>{context && <span className="attention-item-meta">{context}</span>}</span>
+                    </button>
+                    <button type="button" className="attention-dismiss" onClick={() => dismissAttention(item)} aria-label={`Dismiss ${item.title} alert`} title="Dismiss alert">×</button>
+                  </div>;
                 })}</div>
               </section>;
             })}
