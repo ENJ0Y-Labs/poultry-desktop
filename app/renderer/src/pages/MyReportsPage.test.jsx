@@ -421,4 +421,31 @@ describe("MyReportsPage", () => {
     );
   });
 
+  it("offers only the report cards the backend lists and opens the matching form", async () => {
+    reportSubmissionApi.references.mockResolvedValue({
+      batches: [{ id: "batch-1", code: "LAYER-01", type: "LAYER" }],
+      feedTypes: [],
+      reportTypes: ["MORTALITY", "EGG_COLLECTION"],
+    });
+    render(<MyReportsPage userId="worker-1" />);
+
+    const group = await screen.findByRole("group", { name: "Choose a report to submit" });
+    await waitFor(() => expect(group.querySelectorAll("button")).toHaveLength(2));
+    expect(screen.getByRole("button", { name: /^Mortality/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: /^Culling/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Farm expense/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Egg collection/ }));
+    expect(await screen.findByLabelText("Good eggs")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Number of birds")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Egg collection/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("falls back to every known report card when the backend sends no list", async () => {
+    render(<MyReportsPage userId="worker-1" />);
+    const group = await screen.findByRole("group", { name: "Choose a report to submit" });
+    expect(group.querySelectorAll("button")).toHaveLength(12);
+    expect(screen.getByRole("button", { name: /^Mortality/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
 });

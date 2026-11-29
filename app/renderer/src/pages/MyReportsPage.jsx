@@ -164,6 +164,21 @@ function readLocalArray(key) {
   }
 }
 
+const reportHints = {
+  DAILY_OPERATIONS: "End-of-day notes for a house",
+  MORTALITY: "Birds that died",
+  CULLING: "Birds removed on purpose",
+  HEALTH_RECORD: "Signs of illness",
+  DRUG_TREATMENT: "Medicine given",
+  VACCINATION: "Vaccine given",
+  EGG_COLLECTION: "Good and cracked eggs",
+  WEIGHT_RECORD: "Bird weight sample",
+  FEED_USAGE: "Feed taken from stock",
+  EXPENSE: "Money spent on the farm",
+  BIRD_SALE: "Birds sold",
+  EGG_SALE: "Egg crates sold",
+};
+
 function emptyFields(type) {
   const values = {};
   for (const [key, , kind] of reportDefinitions[type].fields) {
@@ -261,6 +276,28 @@ export default function MyReportsPage({ userId = "" }) {
   const [notice, setNotice] = useState("");
 
   const selectedDefinition = reportDefinitions[reportType];
+  // The backend decides which report types this account may submit. Cached or older backends that do
+  // not send the list fall back to every known definition; the backend still rejects anything it does
+  // not offer, so this list is presentation only.
+  const availableTypes = useMemo(() => {
+    const offered = Array.isArray(references.reportTypes)
+      ? references.reportTypes.filter(type => reportDefinitions[type]) : [];
+    return offered.length > 0 ? offered : Object.keys(reportDefinitions);
+  }, [references.reportTypes]);
+
+  function chooseReportType(type) {
+    setReportType(type);
+    setFields(emptyFields(type));
+    setEditing(null);
+    setSelected(null);
+  }
+
+  useEffect(() => {
+    if (!editing && !selected && !availableTypes.includes(reportType)) {
+      setReportType(availableTypes[0]);
+      setFields(emptyFields(availableTypes[0]));
+    }
+  }, [availableTypes, editing, selected, reportType]);
   const allReports = useMemo(() => {
     const knownServerIds = new Set(serverReports.map(report => report.id));
     const localOnly = localDrafts
@@ -714,13 +751,22 @@ export default function MyReportsPage({ userId = "" }) {
         <div className="report-submission-layout">
           <section className="report-composer">
             <div className="section-head"><h3>{editing ? "Edit report draft" : "New report"}</h3>{editing && <button type="button" className="text-button" onClick={resetForm}>New report</button>}</div>
+            <div className="report-type-picker" role="group" aria-label="Choose a report to submit">
+              {availableTypes.map(type => (
+                <button
+                  type="button"
+                  key={type}
+                  className={type === reportType ? "report-type-card active" : "report-type-card"}
+                  aria-pressed={type === reportType}
+                  onClick={() => chooseReportType(type)}
+                >
+                  <strong>{reportDefinitions[type].label}</strong>
+                  <span>{reportHints[type]}</span>
+                </button>
+              ))}
+            </div>
             <form onSubmit={submitReport}>
               <div className="form-grid">
-                <label>Report type
-                  <select value={reportType} onChange={event => { setReportType(event.target.value); setFields(emptyFields(event.target.value)); setEditing(null); setSelected(null); }}>
-                    {Object.entries(reportDefinitions).map(([value, definition]) => <option key={value} value={value}>{definition.label}</option>)}
-                  </select>
-                </label>
                 <label>Report title
                   <input value={title} onChange={event => setTitle(event.target.value)} maxLength={160} required placeholder="e.g. Morning mortality report" />
                 </label>

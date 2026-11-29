@@ -261,9 +261,10 @@ describe("App", () => {
 
     expect(await screen.findByRole("heading", { level: 2, name: "My submissions" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Worker navigation" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Report type")).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Mortality" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Feed usage" })).toBeInTheDocument();
+    // Issue #345: report types are chosen from cards instead of a dropdown.
+    expect(screen.getByRole("group", { name: "Choose a report to submit" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Mortality/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Feed usage/ })).toBeInTheDocument();
     expect(screen.queryByText("STEP 1 · USER PROFILE")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Welcome to Pomas!" })).not.toBeInTheDocument();
     expect(getFarm).not.toHaveBeenCalled();

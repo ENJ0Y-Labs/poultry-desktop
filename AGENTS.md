@@ -235,7 +235,7 @@ The renderer communicates with the backend through the application's API client.
 
 Spring Boot should bind only to localhost for the local desktop deployment.
 
-Do not expose the local API to the LAN unless the owner explicitly changes the product security model.
+Do not expose the local API to the LAN except through the opt-in, host-controlled LAN mode defined in "Secure opt-in LAN access (Issue #314)" below. Never bind a wildcard address or expose it beyond a trusted private network.
 
 ## 6. Backend lifecycle
 
@@ -791,7 +791,7 @@ If authentication is session-based, keep session state server-side and use a sec
 
 For local-only operation:
 - bind the backend to localhost
-- do not expose authentication/session endpoints to the LAN
+- do not expose authentication/session endpoints to the LAN, except while the opt-in LAN mode from Issue #314 is enabled by a Manager/Administrator on the desktop host; that mode keeps exact-address binding, Host/Origin validation, same-origin HttpOnly session cookies and CSRF markers
 - never store plaintext passwords
 - use a strong password hashing algorithm supported by the selected Java security library
 - audit important authentication/account actions
@@ -1295,7 +1295,7 @@ And never sacrifice poultry math for dashboard cosmetics.
 
 ## 36. Responsive layout and supported window size
 
-- Pomas is a desktop-only Windows app. Keep the renderer minimum canvas width aligned with Electron's `minWidth: 1100` and `minHeight: 650`.
+- Pomas is a desktop-first Windows app. Keep the renderer minimum canvas width aligned with Electron's `minWidth: 1100` and `minHeight: 650`. The only phone-width surface is the authenticated WORKER browser workspace (Issues #315, #316, #345); see "Worker mobile browser workspace".
 - Do not imply phone/tablet support through narrow-screen navigation transformations. Browser emulation below 1100px is diagnostic only; document it as unsupported, not as a passed responsive layout.
 - At supported dimensions, keep primary navigation reachable, prevent page-level horizontal overflow, and contain wide data tables in their own scroll region. Forms and action buttons must remain operable.
 - Before introducing a hamburger menu or other navigation redesign, reproduce and record the failure at a supported window size. Follow `docs/responsive-layout-audit.md` and distinguish static source inspection from actual browser/Electron runtime verification.
@@ -1653,3 +1653,13 @@ review the error.
 - Backend role/farm-scope authorization, DTO validation, duplicate checks, late-report rules, and submission lifecycle remain authoritative. Submission does not write official farm records.
 - On Worker phone widths, present Save draft and Submit for review as full-width, touch-sized actions. Keep submission explicit and retain accessible form labels/validation.
 - Test valid and invalid submissions from a phone browser, plus a lost-response retry proving one server submission. Use a disposable Worker account and database; manual device acceptance must be recorded separately from automated tests.
+
+
+## LAN worker reporting portal (Issue #345)
+
+- The LAN browser workspace for WORKER accounts is a reporting portal, not a copy of the desktop app. Desktop remains the management system, the portal is where Workers report what happened, and the Review Centre decides which submissions become official records.
+- Build it by extending the existing Worker workspace (`MyReportsPage`, the Worker-only shell and the `/api/v1/submissions` workflow). Do not add a second router, auth flow, backend, database, ORM or API style, and do not embed the desktop shell.
+- The backend decides which report types an account may submit: `ReportTypes` is the single source of truth, it is returned as `reportTypes` by `GET /api/v1/submissions/references`, and report create/save reject any type outside it with `INVALID_REPORT_TYPE`. Renderer cards are presentation only.
+- Changing which roles may submit which report types is a permission change and needs explicit owner approval. Today every submitter role may submit every type in `ReportTypes.ALL`.
+- Submitting never writes official records. Workers see only their own submissions. Workers are default-denied on every `/api/v1` route except the allow-list in `AuthFilter.workerEndpoint`; add a route to that list only with owner approval and a matching negative test.
+- The route and authorization matrix lives in `docs/lan-worker-portal.md`. Update it in the same change as any route, role or report-type change.
