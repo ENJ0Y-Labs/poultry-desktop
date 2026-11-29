@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { attentionDismissalId, attentionDismissalStorageKey, loadDismissedAttention, saveDismissedAttention } from "./attentionDismissal.js";
 
 function memoryStorage() {
