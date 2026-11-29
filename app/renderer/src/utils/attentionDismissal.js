@@ -18,18 +18,20 @@ export function attentionDismissalStorageKey(farmId) {
   return STORAGE_PREFIX + encodeURIComponent(String(farmId || "unassigned"));
 }
 
-export function loadDismissedAttention(farmId, storage = globalThis.localStorage) {
+export function loadDismissedAttention(farmId, storage) {
   try {
-    const value = JSON.parse(storage?.getItem(attentionDismissalStorageKey(farmId)) || "[]");
+    const targetStorage = storage ?? globalThis.localStorage;
+    const value = JSON.parse(targetStorage?.getItem(attentionDismissalStorageKey(farmId)) || "[]");
     return new Set(Array.isArray(value) ? value.filter(item => typeof item === "string") : []);
   } catch {
     return new Set();
   }
 }
 
-export function saveDismissedAttention(farmId, dismissed, storage = globalThis.localStorage) {
+export function saveDismissedAttention(farmId, dismissed, storage) {
   try {
-    storage?.setItem(attentionDismissalStorageKey(farmId), JSON.stringify([...dismissed]));
+    const targetStorage = storage ?? globalThis.localStorage;
+    targetStorage?.setItem(attentionDismissalStorageKey(farmId), JSON.stringify([...dismissed]));
   } catch {
     // Dismissal remains effective in component state for this session.
   }
