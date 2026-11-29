@@ -61,11 +61,27 @@ Host controls are not an HTTP route. Enabling or disabling LAN access is an Elec
 
 Cards come from `reportTypes` in `GET /api/v1/submissions/references`. If the list is missing (an older backend, or cached references while offline), the renderer shows every known form. That fallback is presentation only: the backend still rejects any type it does not offer.
 
-## Decisions and open items for the owner
+## Decisions and open items
 
-- **Sales and expense reports for Workers.** `ReportTypes.ALL` currently includes `EXPENSE`, `BIRD_SALE` and `EGG_SALE`, and every submitter role may submit them. The Issue #345 text describes the portal as "report what happened" with finance and sales out of scope. Removing these types from the Worker list is a permission change. It needs explicit owner approval and a matching change to `ReportTypes.submittableBy`, the card tests and this matrix. It has not been done.
-- **Modal forms.** Choosing a card selects the form in place rather than opening a modal. The existing draft, reconcile and idempotency logic lives in the same page, and a modal wrapper is a separate, larger change.
-- **Manual acceptance.** Test with separate disposable Worker and Manager accounts on a second phone over the LAN, against a disposable database, and record the outcome separately from automated tests. Not run as part of this change.
+- **Sales and expense reports for Workers: kept.** `ReportTypes.ALL` includes `EXPENSE`, `BIRD_SALE` and `EGG_SALE` for every submitter role. The issue text lists finance and sales management as out of scope for the portal. Those mean management screens (ledgers, customers, pricing). A Worker reporting that eggs were sold or money was spent is still "reporting what happened", goes through Manager Review and writes nothing official until approved. The existing Review Centre tests also drive the expense merge flow from a Worker-submitted report, so removing the type would change established behavior. To narrow it later, change `ReportTypes.submittableBy`, the card tests and this matrix together, with owner approval.
+- **Modal forms: deferred.** Choosing a card selects the form in place rather than opening a modal. The draft, reconcile and idempotency logic lives in the same page, and a modal wrapper is a separate, larger change. Open a follow-up issue if wanted.
+- **Manual acceptance: not run.** Use the checklist below.
+
+## Manual acceptance checklist (not yet run)
+
+Use a disposable database and separate disposable Worker and Manager accounts. Record the app version, schema version, date and outcome for each row; an automated pass is not a substitute.
+
+| # | Step | Expected | Result |
+|---|---|---|---|
+| 1 | Manager enables LAN access on the host (Settings, Network access) and reads the Browser URL | URL shown only after verification | Not run |
+| 2 | On a second phone on the same private Wi-Fi, open the URL and sign in as the Worker | Worker home with report cards, no desktop pages, no onboarding | Not run |
+| 3 | Open each card and submit one valid report | Appears in My submissions as submitted | Not run |
+| 4 | Turn off Wi-Fi mid-submit, restore it, retry | One server submission, draft recovered | Not run |
+| 5 | Manager opens Review Centre | Worker report is pending; official totals unchanged | Not run |
+| 6 | Manager returns the report, Worker edits and resubmits | Status shows changes requested, then resubmitted | Not run |
+| 7 | Worker opens a desktop route directly (for example `#/dashboard`, `/api/v1/farm`) | No farm data; API returns 403 | Not run |
+| 8 | Worker looks for LAN host controls | None available | Not run |
+| 9 | Manager disables LAN access | Old URL stops responding; database intact | Not run |
 
 ## Verification
 
