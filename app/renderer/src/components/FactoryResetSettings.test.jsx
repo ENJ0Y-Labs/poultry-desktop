@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import FactoryResetSettings from "./FactoryResetSettings.jsx";
 import { factoryResetApi } from "../services/api.js";
 
