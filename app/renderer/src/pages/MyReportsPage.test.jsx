@@ -54,6 +54,9 @@ vi.mock("../utils/moneyInput.js", () => ({
 }));
 
 function fillMortalityForm() {
+  if (!screen.queryByLabelText("Report title")) {
+    fireEvent.click(screen.getByRole("button", { name: /^Mortality/ }));
+  }
   fireEvent.change(screen.getByLabelText("Report title"), { target: { value: "Morning mortality" } });
   fireEvent.change(screen.getByLabelText("Batch / flock"), { target: { value: "batch-1" } });
   fireEvent.change(screen.getByLabelText("Number of birds"), { target: { value: "2" } });
