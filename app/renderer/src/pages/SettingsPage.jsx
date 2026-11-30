@@ -14,6 +14,7 @@ import PageTemplate from "../components/PageTemplate.jsx";
 import ToggleSwitch from "../components/ToggleSwitch.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import ThemePreferenceSwitches from "../components/ThemePreferenceSwitches.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import FactoryResetSettings from "../components/FactoryResetSettings.jsx";
 
 
