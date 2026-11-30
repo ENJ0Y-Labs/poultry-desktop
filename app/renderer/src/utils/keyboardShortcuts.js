@@ -4,6 +4,13 @@ export const NAVIGATION_SHORTCUTS = Object.freeze({
   "9": "import-export", "0": "settings",
 });
 
+export const MODIFIED_NAVIGATION_SHORTCUTS = Object.freeze({
+  Digit1: "incidents",
+  Digit2: "my-reports",
+  Digit3: "review-centre",
+  Digit4: "user-management",
+});
+
 export function isTypingTarget(target) {
   if (!target || typeof target.closest !== "function") return false;
   if (target.closest('input, textarea, select, [role="textbox"]')) return true;
@@ -26,7 +33,16 @@ export function isTypingTarget(target) {
 export function registerGlobalShortcuts({ navigate, openQuickActions, focusPageSearch }) {
   function onKeyDown(event) {
     if (event.defaultPrevented || event.isComposing || event.key === "Process" || isTypingTarget(event.target)) return;
-    if (!event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
+    if (!event.ctrlKey || event.altKey || event.metaKey) return;
+
+    if (event.shiftKey) {
+      const target = MODIFIED_NAVIGATION_SHORTCUTS[event.code];
+      if (!target) return;
+      event.preventDefault();
+      navigate?.(target);
+      return;
+    }
+
     const key = event.key.toLowerCase();
     if (NAVIGATION_SHORTCUTS[event.key]) {
       event.preventDefault();
