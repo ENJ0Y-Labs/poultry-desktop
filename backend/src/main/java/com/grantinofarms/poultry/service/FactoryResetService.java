@@ -12,7 +12,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 @Service
@@ -49,6 +48,10 @@ public class FactoryResetService {
     public Map<String, Object> enrollPin(String password, String pin) {
         String userId = requireMainAdministrator();
         ensureNotLocked(userId);
+        if (credentialExists(userId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "ADMIN_PIN_ALREADY_CONFIGURED",
+                    "The Main Administrator security PIN has already been enrolled.");
+        }
         validatePassword(password);
         validatePin(pin);
         Map<String, Object> account = account(userId);
@@ -101,13 +104,22 @@ public class FactoryResetService {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "RESET_BACKUP_FAILED",
                     "A validated backup could not be created. No data was reset.");
         }
-        backups.validate(String.valueOf(backup.get("path")));
+        Map<String, Object> validation = backups.validate(String.valueOf(backup.get("path")));
+        if (!Boolean.TRUE.equals(validation.get("valid"))) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "RESET_BACKUP_FAILED",
+                    "The recovery backup failed validation. No data was reset.");
+        }
 
         transaction.executeWithoutResult(ignored -> clearApplicationData());
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("reset", true);
         result.put("setupRequired", true);
-        result.put("backup", backup);
+        Map<String, Object> backupSummary = new LinkedHashMap<>();
+        backupSummary.put("filename", backup.get("filename"));
+        backupSummary.put("schemaVersion", backup.get("schemaVersion"));
+        backupSummary.put("sizeBytes", backup.get("sizeBytes"));
+        backupSummary.put("valid", true);
+        result.put("backup", backupSummary);
         return result;
     }
 
