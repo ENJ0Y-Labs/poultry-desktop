@@ -87,6 +87,9 @@ public class AdminUserService {
         Map<String, Object> target = requireUser(userId);
         String oldRole = String.valueOf(target.get("role"));
         if (oldRole.equals(role)) return publicAccount(target);
+        if (users.isPrimaryAdministrator(userId) && !"ADMINISTRATOR".equals(role))
+            throw new ApiException(HttpStatus.CONFLICT, "MAIN_ADMINISTRATOR_ROLE_LOCKED",
+                    "The Main Administrator must retain the Administrator role.");
         if ("ACTIVE".equals(target.get("status")) && "ADMINISTRATOR".equals(oldRole)
                 && !"ADMINISTRATOR".equals(role) && users.countActiveAdministratorsExcept(userId) == 0)
             throw new ApiException(HttpStatus.CONFLICT, "LAST_ACTIVE_ADMINISTRATOR",
@@ -109,6 +112,9 @@ public class AdminUserService {
         Map<String, Object> target = requireUser(userId);
         String oldStatus = String.valueOf(target.get("status"));
         if (oldStatus.equals(status)) return publicAccount(target);
+        if (users.isPrimaryAdministrator(userId) && "SUSPENDED".equals(status))
+            throw new ApiException(HttpStatus.CONFLICT, "MAIN_ADMINISTRATOR_STATUS_LOCKED",
+                    "The Main Administrator account cannot be suspended.");
         if ("ACTIVE".equals(oldStatus) && "SUSPENDED".equals(status)
                 && "ADMINISTRATOR".equals(target.get("role"))
                 && users.countActiveAdministratorsExcept(userId) == 0)
