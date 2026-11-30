@@ -56,6 +56,31 @@ describe("QuickActionsMenu", () => {
     expect(screen.queryByRole("button", { name: /Stock movement/ })).not.toBeInTheDocument();
   });
 
+  it("shows egg collection when another active Layer batch is available", async () => {
+    const onNavigate = vi.fn();
+    render(
+      <QuickActionsMenu
+        activeBatch={{ id: "broiler-1", type: "BROILER", status: "ACTIVE" }}
+        layerBatch={{ id: "layer-1", type: "LAYER", status: "ACTIVE" }}
+        onNavigate={onNavigate}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Quick actions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Egg collection/ }));
+    expect(onNavigate).toHaveBeenCalledWith("#production/eggs/batchId=layer-1");
+  });
+
+  it("hides egg collection when no active Layer batch is available", async () => {
+    render(
+      <QuickActionsMenu
+        activeBatch={{ id: "broiler-1", type: "BROILER", status: "ACTIVE" }}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Quick actions/ }));
+    expect(await screen.findByRole("button", { name: /Mortality/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Egg collection/ })).not.toBeInTheDocument();
+  });
+
   it("routes a batch-specific action with the active batch context", async () => {
     const onNavigate = vi.fn();
     render(<QuickActionsMenu activeBatch={{ id: "batch-1", type: "LAYER", status: "ACTIVE" }} onNavigate={onNavigate} />);
