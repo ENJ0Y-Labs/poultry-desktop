@@ -14,6 +14,12 @@ import DateRangeFilter from "./DateRangeFilter.jsx";
 
 const CHART_COLORS = ["var(--amber)", "var(--cyan)", "var(--green)", "var(--red)", "#8b7cf6", "#e58ab8"];
 
+// Distribute pie-slice hues around the colour wheel instead of cycling a short palette.
+export function getFlockDistributionColor(index) {
+  const hue = (index * 137.508) % 360;
+  return `hsl(${hue.toFixed(3)} 68% 52%)`;
+}
+
 // eslint-disable-next-line no-unused-vars -- ChartPanel renders children in JSX.
 function ChartPanel({ title, description, empty, error, controls, children }) {
   return <section className="subsection analytics-chart-panel">
@@ -226,7 +232,7 @@ export function FarmDistributionChart({ dashboard, populationRows = [], batches 
     : batches.filter(batch => batch.status !== "CANCELLED").map(batch => ({ name: batch.code, value: Number(populationRows.find(row => row.batch?.id === batch.id)?.population?.currentBirds || 0) })).filter(row => row.value > 0);
   return <ChartPanel title="Flock distribution" description={`Current live birds grouped by ${mode === "type" ? "poultry type" : mode === "house" ? "house or pen" : "batch"}.`} empty={!data.length && "No live bird population is available to distribute."}>
     <label className="analytics-chart-filter">Group by<select aria-label="Flock distribution grouping" value={mode} onChange={event => setMode(event.target.value)}><option value="type">Poultry type</option><option value="house">House / pen</option><option value="batch">Batch</option></select></label>
-    <ResponsiveContainer width="100%" height={250}><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={58} outerRadius={88} paddingAngle={2}>{data.map((row, index) => <Cell key={row.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}</Pie><Tooltip content={<ChartTooltip />} /><Legend /></PieChart></ResponsiveContainer>
+    <ResponsiveContainer width="100%" height={250}><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={58} outerRadius={88} paddingAngle={2}>{data.map((row, index) => <Cell key={row.name} fill={getFlockDistributionColor(index)} />)}</Pie><Tooltip content={<ChartTooltip />} /><Legend /></PieChart></ResponsiveContainer>
   </ChartPanel>;
 }
 
