@@ -496,6 +496,8 @@ export default function MyReportsPage({ userId = "" }) {
     }
     if (backendAvailable !== true) {
       setNotice("Draft saved on this device. Server sync will be available when the farm computer reconnects.");
+      setFormDirty(false);
+      setComposerOpen(false);
       setSaving(false);
       return;
     }
