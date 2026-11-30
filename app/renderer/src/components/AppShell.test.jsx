@@ -226,6 +226,31 @@ describe("AppShell", () => {
     expect(within(navigation).getByRole("button", { name: "Settings" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("provides keyboard shortcuts for Alerts, My Reports, Review Centre, and User Management", () => {
+    render(
+      <AppShell userRole="MANAGER" farm={{ name: "Grantino", location: "", currency: "NGN", timezone: "Africa/Lagos" }}>
+        <PageSection page="incidents"><section>Alerts content</section></PageSection>
+        <PageSection page="my-reports"><section>My Reports content</section></PageSection>
+        <PageSection page="review-centre"><section>Review Centre content</section></PageSection>
+        <PageSection page="user-management"><section>User Management content</section></PageSection>
+      </AppShell>
+    );
+
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    const shortcuts = [
+      ["Alerts & Reporting", "1", "#incidents/overview", "⌃+Shift+1"],
+      ["My Reports", "2", "#my-reports/overview", "⌃+Shift+2"],
+      ["Review Centre", "3", "#review-centre/overview", "⌃+Shift+3"],
+      ["User Management", "4", "#user-management/overview", "⌃+Shift+4"],
+    ];
+
+    for (const [label, digit, route, hint] of shortcuts) {
+      expect(within(navigation).getByRole("button", { name: label })).toHaveTextContent(hint);
+      fireEvent.keyDown(window, { key: "!", code: `Digit${digit}`, ctrlKey: true, shiftKey: true });
+      expect(window.location.hash).toBe(route);
+    }
+  });
+
   it("uses Ctrl+F to focus the active page search and Ctrl+K to open quick actions", async () => {
     render(
       <AppShell farm={{ name: "Grantino", location: "", currency: "NGN", timezone: "Africa/Lagos" }}>

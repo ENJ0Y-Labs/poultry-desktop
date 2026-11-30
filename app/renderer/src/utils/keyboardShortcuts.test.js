@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { isTypingTarget, NAVIGATION_SHORTCUTS, registerGlobalShortcuts } from "./keyboardShortcuts.js";
+import { isTypingTarget, NAVIGATION_SHORTCUTS, MODIFIED_NAVIGATION_SHORTCUTS, registerGlobalShortcuts } from "./keyboardShortcuts.js";
 
 describe("central keyboard shortcuts", () => {
   afterEach(() => { window.dispatchEvent(new KeyboardEvent("keyup")); });
@@ -7,6 +7,14 @@ describe("central keyboard shortcuts", () => {
     expect(NAVIGATION_SHORTCUTS["1"]).toBe("dashboard");
     expect(NAVIGATION_SHORTCUTS["9"]).toBe("import-export");
     expect(NAVIGATION_SHORTCUTS["0"]).toBe("settings");
+  });
+  it("maps modified navigation shortcuts for all four reporting and account destinations", () => {
+    expect(MODIFIED_NAVIGATION_SHORTCUTS).toEqual({
+      Digit1: "incidents",
+      Digit2: "my-reports",
+      Digit3: "review-centre",
+      Digit4: "user-management",
+    });
   });
   it("ignores editable controls and contenteditable regions", () => {
     const input = document.createElement("input");
@@ -45,6 +53,39 @@ describe("central keyboard shortcuts", () => {
     const event = new KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true });
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
+    cleanup();
+  });
+  it("routes Ctrl+Shift+number using physical number-row keys", () => {
+    const navigate = vi.fn();
+    const cleanup = registerGlobalShortcuts({ navigate });
+    const event = new KeyboardEvent("keydown", {
+      key: "!",
+      code: "Digit1",
+      ctrlKey: true,
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(navigate).toHaveBeenCalledWith("incidents");
+    cleanup();
+  });
+  it("does not consume modified navigation shortcuts without Ctrl or with Alt", () => {
+    const navigate = vi.fn();
+    const cleanup = registerGlobalShortcuts({ navigate });
+    for (const modifiers of [{ shiftKey: true }, { ctrlKey: true, shiftKey: true, altKey: true }]) {
+      const event = new KeyboardEvent("keydown", {
+        key: "!",
+        code: "Digit1",
+        bubbles: true,
+        cancelable: true,
+        ...modifiers,
+      });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(navigate).not.toHaveBeenCalled();
     cleanup();
   });
   it("does not override native Ctrl+N or Ctrl+S", () => {
