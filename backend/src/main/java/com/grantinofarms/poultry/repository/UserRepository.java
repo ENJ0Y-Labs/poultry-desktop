@@ -105,6 +105,13 @@ public class UserRepository {
         jdbc.update("UPDATE users SET status = ?, updated_at = ? WHERE id = ?", status, now, id);
     }
 
+    public boolean isPrimaryAdministrator(String userId) {
+        Long count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM user_roles WHERE user_id = ? AND is_primary = 1",
+                Long.class, userId);
+        return count != null && count > 0;
+    }
+
     public long countActiveAdministratorsExcept(String excludedUserId) {
         Long count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM users u JOIN user_roles r ON r.user_id = u.id
