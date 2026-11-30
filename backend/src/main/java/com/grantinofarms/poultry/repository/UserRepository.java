@@ -29,9 +29,10 @@ public class UserRepository {
                 VALUES (?, ?, ?, ?, ?, 'OWNER', 'ACTIVE', ?, ?)
                 """, id, username, email, passwordHash, fullName, now, now);
         jdbc.update("""
-                INSERT INTO user_roles (user_id, role, created_at, updated_at, updated_by)
-                VALUES (?, ?, ?, ?, ?)
-                """, id, role, now, now, actorId);
+                INSERT INTO user_roles (user_id, role, created_at, updated_at, updated_by, is_primary)
+                VALUES (?, ?, ?, ?, ?, CASE WHEN ? = 'ADMINISTRATOR'
+                    AND (SELECT COUNT(*) FROM user_roles WHERE is_primary = 1) = 0 THEN 1 ELSE 0 END)
+                """, id, role, now, now, actorId, role);
     }
 
     public Map<String, Object> findByIdentifier(String identifier) {
@@ -103,6 +104,13 @@ public class UserRepository {
 
     public void updateStatus(String id, String status, String now) {
         jdbc.update("UPDATE users SET status = ?, updated_at = ? WHERE id = ?", status, now, id);
+    }
+
+    public boolean isPrimaryAdministrator(String userId) {
+        Long count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM user_roles WHERE user_id = ? AND is_primary = 1",
+                Long.class, userId);
+        return count != null && count > 0;
     }
 
     public long countActiveAdministratorsExcept(String excludedUserId) {
