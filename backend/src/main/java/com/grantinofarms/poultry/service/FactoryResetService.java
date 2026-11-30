@@ -178,7 +178,7 @@ public class FactoryResetService {
 
     private boolean credentialExists(String userId) {
         Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM administrator_security_credentials WHERE user_id = ?",
+                "SELECT COUNT(*) FROM administrator_security_credentials WHERE user_id = ? AND pin_hash <> 'PENDING_ENROLLMENT'",
                 Integer.class, userId);
         return count != null && count > 0;
     }
