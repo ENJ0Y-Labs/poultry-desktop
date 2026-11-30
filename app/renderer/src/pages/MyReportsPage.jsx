@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { reportAttachmentApi, reportSubmissionApi } from "../services/api.js";
 import { parseNairaToKobo } from "../utils/moneyInput.js";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import { Modal } from "../components/Modal.jsx";
 
 const reportDefinitions = {
   DAILY_OPERATIONS: {
@@ -274,6 +276,8 @@ export default function MyReportsPage({ userId = "" }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [formDirty, setFormDirty] = useState(false);
 
   const selectedDefinition = reportDefinitions[reportType];
   // The backend decides which report types this account may submit. Cached or older backends that do
@@ -286,13 +290,15 @@ export default function MyReportsPage({ userId = "" }) {
       ? references.reportTypes.filter(type => reportDefinitions[type])
       : Object.keys(reportDefinitions);
   }, [references.reportTypes]);
-  const canCompose = Boolean(selectedDefinition && availableTypes.includes(reportType));
 
   function chooseReportType(type) {
     setReportType(type);
     setFields(emptyFields(type));
     setEditing(null);
     setSelected(null);
+    setTitle("");
+    setFormDirty(false);
+    setComposerOpen(true);
   }
 
   useEffect(() => {
@@ -395,6 +401,8 @@ export default function MyReportsPage({ userId = "" }) {
   useEffect(() => { refresh(); }, [refresh]);
 
   function resetForm() {
+    setComposerOpen(false);
+    setFormDirty(false);
     setEditing(null);
     setReportType("MORTALITY");
     setTitle("");
@@ -441,6 +449,8 @@ export default function MyReportsPage({ userId = "" }) {
     setSelected(null);
     setError("");
     setNotice("Local draft reopened. It remains on this device until you explicitly sync or submit it.");
+    setFormDirty(false);
+    setComposerOpen(true);
   }
 
   async function syncDraft(draft) {
@@ -485,6 +495,8 @@ export default function MyReportsPage({ userId = "" }) {
     }
     if (backendAvailable !== true) {
       setNotice("Draft saved on this device. Server sync will be available when the farm computer reconnects.");
+      setFormDirty(false);
+      setComposerOpen(false);
       setSaving(false);
       return;
     }
@@ -494,6 +506,8 @@ export default function MyReportsPage({ userId = "" }) {
       setAttachments(await reportAttachmentApi.list(detail.id));
       await refresh();
       setNotice("Draft saved on this device and to the farm computer. It has not been submitted.");
+      setFormDirty(false);
+      setComposerOpen(false);
     } catch (err) {
       setNotice("Draft saved on this device. Server sync is pending; reconnect and use Save draft or Submit for review.");
       setError(err.message || "The local draft could not be synced.");
@@ -526,6 +540,8 @@ export default function MyReportsPage({ userId = "" }) {
         setReportType(draft.reportType);
         setTitle(draft.title);
         setFields({ ...emptyFields(draft.reportType), ...draft.fields });
+        setFormDirty(false);
+        setComposerOpen(true);
         setNotice("Draft opened. Save draft records a new version on the farm computer; submitted versions stay unchanged.");
       } else {
         setEditing(null);
@@ -710,7 +726,7 @@ export default function MyReportsPage({ userId = "" }) {
           ? ["BROILER", "TURKEY"] : null;
       const options = references.batches.filter(batch => !allowedTypes || allowedTypes.includes(batch.type));
       return <label key={key}>{label}
-        <select value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} required={required}>
+        <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
           <option value="">{kind === "batchOptional" ? "Farm-wide / no batch" : "Select an active batch"}</option>
           {options.map(batch => <option key={batch.id} value={batch.id}>{batch.code} · {batch.type}</option>)}
         </select>
@@ -720,7 +736,7 @@ export default function MyReportsPage({ userId = "" }) {
       const selectedBatch = references.batches.find(item => item.id === fields.batchId);
       const options = references.feedTypes.filter(feed => !selectedBatch || feed.applicableTypes?.includes(selectedBatch.type));
       return <label key={key}>{label}
-        <select value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} required={required}>
+        <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
           <option value="">Select an active feed type</option>
           {options.map(feed => <option key={feed.id} value={feed.id}>{feed.name} · {feed.unit}</option>)}
         </select>
@@ -754,59 +770,17 @@ export default function MyReportsPage({ userId = "" }) {
         {notice && <p className="form-success" role="status">{notice}</p>}
         <div className="report-submission-layout">
           <section className="report-composer">
-            <div className="section-head"><h3>{editing ? "Edit report draft" : "New report"}</h3>{editing && <button type="button" className="text-button" onClick={resetForm}>New report</button>}</div>
+            <div className="section-head"><div><h3>New report</h3><p className="muted">Choose a report type to open its form.</p></div></div>
             {availableTypes.length > 0
               ? <div className="report-type-picker" role="group" aria-label="Choose a report to submit">
                 {availableTypes.map(type => (
-                  <button
-                    type="button"
-                    key={type}
-                    className={type === reportType ? "report-type-card active" : "report-type-card"}
-                    aria-pressed={type === reportType}
-                    onClick={() => chooseReportType(type)}
-                  >
+                  <button type="button" key={type} className={type === reportType ? "report-type-card active" : "report-type-card"} aria-pressed={type === reportType} onClick={() => chooseReportType(type)}>
                     <strong>{reportDefinitions[type].label}</strong>
                     <span>{reportHints[type]}</span>
                   </button>
                 ))}
               </div>
               : <p className="muted" role="status">No report types are currently enabled for your account. Contact a farm administrator.</p>}
-            {canCompose ? <form onSubmit={submitReport}>
-              <div className="form-grid">
-                <label>Report title
-                  <input value={title} onChange={event => setTitle(event.target.value)} maxLength={160} required placeholder="e.g. Morning mortality report" />
-                </label>
-                {selectedDefinition.fields.map(renderField)}
-                <label>Time of event
-                  <input type="time" value={fields.eventTime || ""} onChange={event => setFields(current => ({ ...current, eventTime: event.target.value }))} required />
-                </label>
-                <label className="field-span-2">Reason for late report (if more than 24 hours)
-                  <textarea rows={2} value={fields.lateReason || ""} onChange={event => setFields(current => ({ ...current, lateReason: event.target.value }))} maxLength={1000} />
-                </label>
-              </div>
-              <p className="muted report-draft-hint">Save draft stores a recovery copy on this device and syncs a server draft when connected. It never updates official farm ledgers or submits the report.</p>
-              <div className="report-evidence-upload">
-                <label htmlFor="report-evidence-file">Supporting evidence</label>
-                <input
-                  id="report-evidence-file"
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.pdf,.txt,image/jpeg,image/png,application/pdf,text/plain"
-                  disabled={saving || backendAvailable !== true || Boolean(selected && !editableStatuses.includes(selected.lifecycleStatus || selected.status))}
-                  onChange={event => setEvidenceFile(event.target.files?.[0] || null)}
-                />
-                <p className="muted">JPEG, PNG, PDF or UTF-8 text. Maximum 5 MB per file and 10 files per report version. Evidence is uploaded to the farm database, not kept in an offline draft.</p>
-                {evidenceFile && <p className="muted">Selected: {evidenceFile.name} · {Math.ceil(evidenceFile.size / 1024)} KB</p>}
-                <button type="button" className="secondary-button" onClick={uploadEvidence} disabled={saving || !evidenceFile || backendAvailable !== true || Boolean(selected && !editableStatuses.includes(selected.lifecycleStatus || selected.status))}>
-                  {saving ? "Uploading…" : "Upload evidence"}
-                </button>
-              </div>
-              <div className="inline-form">
-                <button type="button" className="secondary-button" onClick={saveDraft} disabled={saving || Boolean(editing?.submissionPending || editing?.posted)}>{saving ? "Saving…" : "Save draft"}</button>
-                <button type="submit" disabled={saving || Boolean(editing?.posted)}>{saving ? "Working…" : editing?.submissionPending ? "Retry / check submission" : "Submit for review"}</button>
-              </div>
-            </form> : availableTypes.length > 0
-              ? <p className="muted" role="status">Preparing your available report form…</p>
-              : null}
           </section>
           <section className="report-list">
             <div className="section-head"><h3>Submission history</h3><span className="muted">{allReports.length} reports</span></div>
@@ -835,6 +809,53 @@ export default function MyReportsPage({ userId = "" }) {
               </div>}
           </section>
         </div>
+        {composerOpen && selectedDefinition && <Modal
+          open={composerOpen}
+          onClose={() => setComposerOpen(false)}
+          onDiscard={() => { setTitle(""); setFields(emptyFields(reportType)); setEvidenceFile(null); setEditing(null); setFormDirty(false); }}
+          title={`${editing ? "Edit" : "New"} ${selectedDefinition?.label || "report"}`}
+          description="Complete the report, then save it as a draft or submit it for Manager Review."
+          size="large"
+          loading={saving}
+          isDirty={formDirty}
+        >
+          <div className="report-composer">
+            <form onSubmit={submitReport}>
+              <div className="form-grid">
+                <label>Report title
+                  <input value={title} onChange={event => { setTitle(event.target.value); setFormDirty(true); }} maxLength={160} required placeholder="e.g. Morning mortality report" />
+                </label>
+                {selectedDefinition.fields.map(renderField)}
+                <label>Time of event
+                  <input type="time" value={fields.eventTime || ""} onChange={event => { setFields(current => ({ ...current, eventTime: event.target.value })); setFormDirty(true); }} required />
+                </label>
+                <label className="field-span-2">Reason for late report (if more than 24 hours)
+                  <textarea rows={2} value={fields.lateReason || ""} onChange={event => { setFields(current => ({ ...current, lateReason: event.target.value })); setFormDirty(true); }} maxLength={1000} />
+                </label>
+              </div>
+              <p className="muted report-draft-hint">Save draft stores a recovery copy on this device and syncs a server draft when connected. It never updates official farm ledgers or submits the report.</p>
+              <div className="report-evidence-upload">
+                <label htmlFor="report-evidence-file">Supporting evidence</label>
+                <input
+                  id="report-evidence-file"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf,.txt,image/jpeg,image/png,application/pdf,text/plain"
+                  disabled={saving || backendAvailable !== true || Boolean(selected && !editableStatuses.includes(selected.lifecycleStatus || selected.status))}
+                  onChange={event => { setEvidenceFile(event.target.files?.[0] || null); setFormDirty(true); }}
+                />
+                <p className="muted">JPEG, PNG, PDF or UTF-8 text. Maximum 5 MB per file and 10 files per report version. Evidence is uploaded to the farm database, not kept in an offline draft.</p>
+                {evidenceFile && <p className="muted">Selected: {evidenceFile.name} · {Math.ceil(evidenceFile.size / 1024)} KB</p>}
+                <button type="button" className="secondary-button" onClick={uploadEvidence} disabled={saving || !evidenceFile || backendAvailable !== true || Boolean(selected && !editableStatuses.includes(selected.lifecycleStatus || selected.status))}>
+                  {saving ? "Uploading…" : "Upload evidence"}
+                </button>
+              </div>
+              <div className="inline-form">
+                <button type="button" className="secondary-button" onClick={saveDraft} disabled={saving || Boolean(editing?.submissionPending || editing?.posted)}>{saving ? "Saving…" : "Save draft"}</button>
+                <button type="submit" disabled={saving || Boolean(editing?.posted)}>{saving ? "Working…" : editing?.submissionPending ? "Retry / check submission" : "Submit for review"}</button>
+              </div>
+            </form>
+          </div>
+        </Modal>}
         {selected && <section className="report-detail">
           <div className="section-head"><div><p className="eyebrow">REPORT DETAIL</p><h3>{selected.title}</h3><p className="muted">Reference {selected.id} · {statusLabel(selected)} · submitted version {selected.submittedVersion || "Not submitted"} · current version {selected.currentVersion}</p></div><button type="button" className="text-button" onClick={() => setSelected(null)}>Close</button></div>
           <div className="report-history">

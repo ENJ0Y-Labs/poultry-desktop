@@ -54,6 +54,9 @@ vi.mock("../utils/moneyInput.js", () => ({
 }));
 
 function fillMortalityForm() {
+  if (!screen.queryByLabelText("Report title")) {
+    fireEvent.click(screen.getByRole("button", { name: /^Mortality/ }));
+  }
   fireEvent.change(screen.getByLabelText("Report title"), { target: { value: "Morning mortality" } });
   fireEvent.change(screen.getByLabelText("Batch / flock"), { target: { value: "batch-1" } });
   fireEvent.change(screen.getByLabelText("Number of birds"), { target: { value: "2" } });
@@ -75,7 +78,9 @@ describe("MyReportsPage", () => {
     reportSubmissionApi.mine.mockRejectedValue(new Error("The local backend is not responding."));
     render(<MyReportsPage userId="worker-1" />);
     await screen.findByText(/No reports yet/);
+    expect(screen.queryByLabelText("Report title")).not.toBeInTheDocument();
     fillMortalityForm();
+    expect(screen.getByRole("dialog", { name: "New Mortality" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
 
     expect(await screen.findByText("Local draft")).toBeInTheDocument();

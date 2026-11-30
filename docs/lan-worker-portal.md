@@ -64,7 +64,7 @@ Cards come from `reportTypes` in `GET /api/v1/submissions/references`. If the li
 ## Decisions and open items
 
 - **Sales and expense reports for Workers: kept.** `ReportTypes.ALL` includes `EXPENSE`, `BIRD_SALE` and `EGG_SALE` for every submitter role. The issue text lists finance and sales management as out of scope for the portal. Those mean management screens (ledgers, customers, pricing). A Worker reporting that eggs were sold or money was spent is still "reporting what happened", goes through Manager Review and writes nothing official until approved. The existing Review Centre tests also drive the expense merge flow from a Worker-submitted report, so removing the type would change established behavior. To narrow it later, change `ReportTypes.submittableBy`, the card tests and this matrix together, with owner approval.
-- **Modal forms: deferred.** Choosing a card selects the form in place rather than opening a modal. The draft, reconcile and idempotency logic lives in the same page, and a modal wrapper is a separate, larger change. Open a follow-up issue if wanted.
+- **Modal forms: implemented in Issue #355.** Choosing a report card opens the existing shared modal. The modal is presentation-only; the page retains the existing validation, local draft recovery, idempotency, evidence upload, and submission handlers. Closing a dirty form requires an explicit discard decision. The submission history remains on the page.
 - **Manual acceptance: not run.** Use the checklist below.
 
 ## Manual acceptance checklist (not yet run)

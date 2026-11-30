@@ -1644,6 +1644,13 @@ review the error.
 - Scope all narrow viewport overrides to .app-shell[data-role="WORKER"]. MANAGER and ADMINISTRATOR browser sessions retain the desktop canvas; Electron's minimum window size and desktop shell are unchanged.
 - Verify phone layouts at 320px, 360px, and 390px in both themes. Test direct deep links, refresh, back/forward navigation, login/logout, report drafts, attachment interactions, and incident submission using disposable accounts/data. Do not claim device acceptance from CSS tests alone.
 
+## Worker report composer modal (Issue #355)
+
+- Keep report cards and submission history on the Worker workspace page. Selecting a report type opens its existing form in the shared `Modal`; do not render the full composer inline.
+- Reuse the current `MyReportsPage` handlers and contracts for draft recovery, create/submit idempotency, evidence attachments, comments and submission history. The modal is presentation only; do not add endpoints or alter backend permissions.
+- A dirty form must use the shared modal discard confirmation. Preserve entered values on validation/API errors and block dismissal while a save, upload or submission is running.
+- Keep the report-type card list available outside the modal and ensure each card opens the correct report definition. Verify keyboard focus, Escape/close/backdrop behavior, offline draft save, submit/retry reconciliation, and returned-draft editing.
+
 ## Worker phone report submission (Issue #316)
 
 - Workers must be able to create and explicitly submit supported reports from the production same-origin browser workspace on a phone connected to the host PC's trusted private Wi-Fi.
