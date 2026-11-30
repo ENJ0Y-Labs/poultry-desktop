@@ -448,4 +448,22 @@ describe("MyReportsPage", () => {
     expect(screen.getByRole("button", { name: /^Mortality/ })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("shows no report cards or composer when the backend explicitly offers no report types", async () => {
+    reportSubmissionApi.references.mockResolvedValue({
+      batches: [],
+      feedTypes: [],
+      reportTypes: [],
+    });
+    render(<MyReportsPage userId="worker-1" />);
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "No report types are currently enabled for your account.",
+    );
+    expect(screen.queryByRole("group", { name: "Choose a report to submit" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Report title")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Submit for review" })).not.toBeInTheDocument();
+    expect(reportSubmissionApi.create).not.toHaveBeenCalled();
+    expect(reportSubmissionApi.submit).not.toHaveBeenCalled();
+  });
+
 });
