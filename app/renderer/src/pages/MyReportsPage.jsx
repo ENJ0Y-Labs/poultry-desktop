@@ -280,10 +280,13 @@ export default function MyReportsPage({ userId = "" }) {
   // not send the list fall back to every known definition; the backend still rejects anything it does
   // not offer, so this list is presentation only.
   const availableTypes = useMemo(() => {
-    const offered = Array.isArray(references.reportTypes)
-      ? references.reportTypes.filter(type => reportDefinitions[type]) : [];
-    return offered.length > 0 ? offered : Object.keys(reportDefinitions);
+    // An omitted list means an older backend and keeps the legacy presentation fallback.
+    // An explicit empty list means this account has no permitted report types.
+    return Array.isArray(references.reportTypes)
+      ? references.reportTypes.filter(type => reportDefinitions[type])
+      : Object.keys(reportDefinitions);
   }, [references.reportTypes]);
+  const canCompose = Boolean(selectedDefinition && availableTypes.includes(reportType));
 
   function chooseReportType(type) {
     setReportType(type);
@@ -294,8 +297,9 @@ export default function MyReportsPage({ userId = "" }) {
 
   useEffect(() => {
     if (!editing && !selected && !availableTypes.includes(reportType)) {
-      setReportType(availableTypes[0]);
-      setFields(emptyFields(availableTypes[0]));
+      const nextType = availableTypes[0] || "";
+      setReportType(nextType);
+      setFields(nextType ? emptyFields(nextType) : {});
     }
   }, [availableTypes, editing, selected, reportType]);
   const allReports = useMemo(() => {
@@ -751,21 +755,23 @@ export default function MyReportsPage({ userId = "" }) {
         <div className="report-submission-layout">
           <section className="report-composer">
             <div className="section-head"><h3>{editing ? "Edit report draft" : "New report"}</h3>{editing && <button type="button" className="text-button" onClick={resetForm}>New report</button>}</div>
-            <div className="report-type-picker" role="group" aria-label="Choose a report to submit">
-              {availableTypes.map(type => (
-                <button
-                  type="button"
-                  key={type}
-                  className={type === reportType ? "report-type-card active" : "report-type-card"}
-                  aria-pressed={type === reportType}
-                  onClick={() => chooseReportType(type)}
-                >
-                  <strong>{reportDefinitions[type].label}</strong>
-                  <span>{reportHints[type]}</span>
-                </button>
-              ))}
-            </div>
-            <form onSubmit={submitReport}>
+            {availableTypes.length > 0
+              ? <div className="report-type-picker" role="group" aria-label="Choose a report to submit">
+                {availableTypes.map(type => (
+                  <button
+                    type="button"
+                    key={type}
+                    className={type === reportType ? "report-type-card active" : "report-type-card"}
+                    aria-pressed={type === reportType}
+                    onClick={() => chooseReportType(type)}
+                  >
+                    <strong>{reportDefinitions[type].label}</strong>
+                    <span>{reportHints[type]}</span>
+                  </button>
+                ))}
+              </div>
+              : <p className="muted" role="status">No report types are currently enabled for your account. Contact a farm administrator.</p>}
+            {canCompose ? <form onSubmit={submitReport}>
               <div className="form-grid">
                 <label>Report title
                   <input value={title} onChange={event => setTitle(event.target.value)} maxLength={160} required placeholder="e.g. Morning mortality report" />
@@ -798,7 +804,9 @@ export default function MyReportsPage({ userId = "" }) {
                 <button type="button" className="secondary-button" onClick={saveDraft} disabled={saving || Boolean(editing?.submissionPending || editing?.posted)}>{saving ? "Saving…" : "Save draft"}</button>
                 <button type="submit" disabled={saving || Boolean(editing?.posted)}>{saving ? "Working…" : editing?.submissionPending ? "Retry / check submission" : "Submit for review"}</button>
               </div>
-            </form>
+            </form> : availableTypes.length > 0
+              ? <p className="muted" role="status">Preparing your available report form…</p>
+              : null}
           </section>
           <section className="report-list">
             <div className="section-head"><h3>Submission history</h3><span className="muted">{allReports.length} reports</span></div>
