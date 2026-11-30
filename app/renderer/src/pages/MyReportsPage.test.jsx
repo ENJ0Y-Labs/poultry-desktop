@@ -78,7 +78,9 @@ describe("MyReportsPage", () => {
     reportSubmissionApi.mine.mockRejectedValue(new Error("The local backend is not responding."));
     render(<MyReportsPage userId="worker-1" />);
     await screen.findByText(/No reports yet/);
+    expect(screen.queryByLabelText("Report title")).not.toBeInTheDocument();
     fillMortalityForm();
+    expect(screen.getByRole("dialog", { name: "New Mortality" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
 
     expect(await screen.findByText("Local draft")).toBeInTheDocument();
