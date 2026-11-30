@@ -29,8 +29,8 @@ public class UserRepository {
                 VALUES (?, ?, ?, ?, ?, 'OWNER', 'ACTIVE', ?, ?)
                 """, id, username, email, passwordHash, fullName, now, now);
         jdbc.update("""
-                INSERT INTO user_roles (user_id, role, created_at, updated_at, updated_by)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO user_roles (user_id, role, created_at, updated_at, updated_by, is_primary)
+                VALUES (?, ?, ?, ?, ?, CASE WHEN (SELECT COUNT(*) FROM user_roles) = 0 THEN 1 ELSE 0 END)
                 """, id, role, now, now, actorId);
     }
 
