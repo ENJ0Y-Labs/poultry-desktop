@@ -553,3 +553,10 @@ export const reportingConfigApi = {
   }),
   missing: () => request("/review/reporting/missing"),
 };
+
+
+export const factoryResetApi = {
+  status: () => request("/factory-reset/status"),
+  enrollPin: payload => request("/factory-reset/pin", { method: "PUT", body: JSON.stringify(payload) }),
+  reset: payload => request("/factory-reset", { method: "POST", body: JSON.stringify(payload) }),
+};
