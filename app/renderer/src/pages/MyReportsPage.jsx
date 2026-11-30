@@ -725,7 +725,7 @@ export default function MyReportsPage({ userId = "" }) {
           ? ["BROILER", "TURKEY"] : null;
       const options = references.batches.filter(batch => !allowedTypes || allowedTypes.includes(batch.type));
       return <label key={key}>{label}
-        <select value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} required={required}>
+        <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
           <option value="">{kind === "batchOptional" ? "Farm-wide / no batch" : "Select an active batch"}</option>
           {options.map(batch => <option key={batch.id} value={batch.id}>{batch.code} · {batch.type}</option>)}
         </select>
@@ -773,7 +773,7 @@ export default function MyReportsPage({ userId = "" }) {
             {availableTypes.length > 0
               ? <div className="report-type-picker" role="group" aria-label="Choose a report to submit">
                 {availableTypes.map(type => (
-                  <button type="button" key={type} className="report-type-card" aria-pressed="false" onClick={() => chooseReportType(type)}>
+                  <button type="button" key={type} className={type === reportType ? "report-type-card active" : "report-type-card"} aria-pressed={type === reportType} onClick={() => chooseReportType(type)}>
                     <strong>{reportDefinitions[type].label}</strong>
                     <span>{reportHints[type]}</span>
                   </button>
