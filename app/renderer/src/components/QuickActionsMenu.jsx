@@ -35,6 +35,7 @@ const actionGroups = [
 
 export default function QuickActionsMenu({
   activeBatch = null,
+  layerBatch = null,
   hasFeedTypes = false,
   hasApplicableFeed = false,
   hasInventoryItems = false,
@@ -49,13 +50,13 @@ export default function QuickActionsMenu({
     ...group,
     actions: group.actions.filter(action => {
       if (action.requiresBatch && !(activeBatch?.status === "ACTIVE" && activeBatch?.id)) return false;
-      if (action.requiresLayer && (activeBatch?.status !== "ACTIVE" || activeBatch?.type !== "LAYER")) return false;
+      if (action.requiresLayer && (layerBatch?.status !== "ACTIVE" || layerBatch?.type !== "LAYER" || !layerBatch?.id)) return false;
       if (action.requiresApplicableFeed && !hasApplicableFeed) return false;
       if (action.requiresFeedType && !hasFeedTypes) return false;
       if (action.requiresInventoryItem && !hasInventoryItems) return false;
       return true;
     }),
-  })).filter(group => group.actions.length > 0), [activeBatch, hasFeedTypes, hasApplicableFeed, hasInventoryItems]);
+  })).filter(group => group.actions.length > 0), [activeBatch, layerBatch, hasFeedTypes, hasApplicableFeed, hasInventoryItems]);
 
   const visibleActions = groups.flatMap(group => group.actions);
   const hasActiveBatch = activeBatch?.status === "ACTIVE" && Boolean(activeBatch?.id);
@@ -90,9 +91,10 @@ export default function QuickActionsMenu({
   }
 
   function selectAction(action) {
+    const actionBatch = action.requiresLayer ? layerBatch : activeBatch;
     const targetTab = action.saleRoute && activeBatch?.type !== "LAYER" ? "broiler" : action.tab;
-    const context = (action.requiresBatch || action.supportsBatchContext) && hasActiveBatch
-      ? `/batchId=${encodeURIComponent(activeBatch.id)}`
+    const context = (action.requiresBatch || action.supportsBatchContext) && (action.requiresLayer ? Boolean(actionBatch?.id) : hasActiveBatch)
+      ? `/batchId=${encodeURIComponent(actionBatch.id)}`
       : "";
     onAction?.(action.id);
     onNavigate?.(`#${action.page}/${targetTab}${context}`);

@@ -3,10 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 // eslint-disable-next-line no-unused-vars
 import QuickActionsMenu from "./QuickActionsMenu.jsx";
 
+const layerBatch = { id: "batch-1", type: "LAYER", status: "ACTIVE" };
+
 describe("QuickActionsMenu", () => {
   it("shows actions supported by the current active batch and available stock", async () => {
     render(<QuickActionsMenu
-      activeBatch={{ id: "batch-1", type: "LAYER", status: "ACTIVE" }}
+      activeBatch={layerBatch}
+      layerBatch={layerBatch}
       hasFeedTypes
       hasApplicableFeed
       hasInventoryItems
@@ -33,7 +36,8 @@ describe("QuickActionsMenu", () => {
 
   it("contains the former dashboard shortcuts in one global action menu", async () => {
     render(<QuickActionsMenu
-      activeBatch={{ id: "batch-1", type: "LAYER", status: "ACTIVE" }}
+      activeBatch={layerBatch}
+      layerBatch={layerBatch}
       hasFeedTypes
       hasApplicableFeed
       onNavigate={vi.fn()}
@@ -56,9 +60,34 @@ describe("QuickActionsMenu", () => {
     expect(screen.queryByRole("button", { name: /Stock movement/ })).not.toBeInTheDocument();
   });
 
+  it("shows egg collection when another active Layer batch is available", async () => {
+    const onNavigate = vi.fn();
+    render(
+      <QuickActionsMenu
+        activeBatch={{ id: "broiler-1", type: "BROILER", status: "ACTIVE" }}
+        layerBatch={{ id: "layer-1", type: "LAYER", status: "ACTIVE" }}
+        onNavigate={onNavigate}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Quick actions/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Egg collection/ }));
+    expect(onNavigate).toHaveBeenCalledWith("#production/eggs/batchId=layer-1");
+  });
+
+  it("hides egg collection when no active Layer batch is available", async () => {
+    render(
+      <QuickActionsMenu
+        activeBatch={{ id: "broiler-1", type: "BROILER", status: "ACTIVE" }}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Quick actions/ }));
+    expect(await screen.findByRole("button", { name: /Mortality/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Egg collection/ })).not.toBeInTheDocument();
+  });
+
   it("routes a batch-specific action with the active batch context", async () => {
     const onNavigate = vi.fn();
-    render(<QuickActionsMenu activeBatch={{ id: "batch-1", type: "LAYER", status: "ACTIVE" }} onNavigate={onNavigate} />);
+    render(<QuickActionsMenu activeBatch={layerBatch} onNavigate={onNavigate} />);
     fireEvent.click(screen.getByRole("button", { name: /Quick actions/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Mortality/ }));
     expect(onNavigate).toHaveBeenCalledWith("#daily-work/mortality/batchId=batch-1");
@@ -68,7 +97,7 @@ describe("QuickActionsMenu", () => {
     const onAction = vi.fn();
     const onNavigate = vi.fn();
     render(<QuickActionsMenu
-      activeBatch={{ id: "batch-1", type: "LAYER", status: "ACTIVE" }}
+      activeBatch={layerBatch}
       onAction={onAction}
       onNavigate={onNavigate}
     />);
@@ -99,8 +128,9 @@ describe("QuickActionsMenu", () => {
     expect(trigger).toHaveFocus();
     expect(screen.queryByRole("dialog", { name: "Quick actions" })).not.toBeInTheDocument();
   });
+
   it("opens when the central shortcut manager dispatches its event", async () => {
-    render(<QuickActionsMenu activeBatch={{ id: "batch-1", type: "LAYER", status: "ACTIVE" }} />);
+    render(<QuickActionsMenu activeBatch={layerBatch} />);
     window.dispatchEvent(new Event("pomas:open-quick-actions"));
     expect(await screen.findByRole("dialog", { name: "Quick actions" })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: /Daily record/ })).toHaveFocus());
@@ -122,7 +152,8 @@ describe("QuickActionsMenu", () => {
   ])("routes %s into its existing workflow", async (label, target) => {
     const onNavigate = vi.fn();
     render(<QuickActionsMenu
-      activeBatch={{ id: "batch-1", type: "LAYER", status: "ACTIVE" }}
+      activeBatch={layerBatch}
+      layerBatch={layerBatch}
       hasFeedTypes
       hasApplicableFeed
       hasInventoryItems

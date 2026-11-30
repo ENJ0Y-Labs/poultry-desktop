@@ -221,6 +221,9 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
 
   const today = useMemo(localDateLabel, []);
   const activeBatch = batches.find(batch => batch.id === selectedBatchId && batch.status === "ACTIVE") || null;
+  const activeLayerBatch = activeBatch?.type === "LAYER"
+    ? activeBatch
+    : batches.find(batch => batch.type === "LAYER" && batch.status === "ACTIVE") || null;
   const hasActiveFeedTypes = feedTypes.some(type => type.status === "ACTIVE");
   const hasApplicableFeed = Boolean(activeBatch && feedTypes.some(type =>
     type.status === "ACTIVE"
@@ -470,7 +473,7 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
             </div>
             <div className="topbar-actions">
               <button type="button" className="secondary-button attention-mobile-toggle" onClick={() => setAttentionMobileOpen(true)} aria-label={`Open attention panel, ${attentionCount} actionable alerts`} aria-expanded={attentionMobileOpen}>Attention <span>{attentionCount}</span></button>
-              {userRole !== "WORKER" && <QuickActionsMenu activeBatch={activeBatch} hasFeedTypes={hasActiveFeedTypes} hasApplicableFeed={hasApplicableFeed} hasInventoryItems={hasActiveInventoryItems} onAction={onQuickAction} onNavigate={navigateQuickAction} />}
+              {userRole !== "WORKER" && <QuickActionsMenu activeBatch={activeBatch} layerBatch={activeLayerBatch} hasFeedTypes={hasActiveFeedTypes} hasApplicableFeed={hasApplicableFeed} hasInventoryItems={hasActiveInventoryItems} onAction={onQuickAction} onNavigate={navigateQuickAction} />}
               <button type="button" className="secondary-button keyboard-shortcuts-trigger" onClick={() => setShortcutsOpen(true)} aria-haspopup="dialog">Keyboard shortcuts</button>
               <div className="date-chip">{today}</div>
             </div>
