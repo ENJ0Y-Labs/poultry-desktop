@@ -809,7 +809,7 @@ export default function MyReportsPage({ userId = "" }) {
               </div>}
           </section>
         </div>
-        <Modal
+        {composerOpen && selectedDefinition && <Modal
           open={composerOpen}
           onClose={() => setComposerOpen(false)}
           onDiscard={() => { setTitle(""); setFields(emptyFields(reportType)); setEvidenceFile(null); setEditing(null); setFormDirty(false); }}
@@ -855,7 +855,7 @@ export default function MyReportsPage({ userId = "" }) {
               </div>
             </form>
           </div>
-        </Modal>
+        </Modal>}
         {selected && <section className="report-detail">
           <div className="section-head"><div><p className="eyebrow">REPORT DETAIL</p><h3>{selected.title}</h3><p className="muted">Reference {selected.id} · {statusLabel(selected)} · submitted version {selected.submittedVersion || "Not submitted"} · current version {selected.currentVersion}</p></div><button type="button" className="text-button" onClick={() => setSelected(null)}>Close</button></div>
           <div className="report-history">
