@@ -28,12 +28,16 @@ describe("AppShell", () => {
 
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
     expect(screen.queryByRole("navigation", { name: "Worker navigation" })).not.toBeInTheDocument();
-    for (const label of [
+    const expectedOrder = [
       "Dashboard", "Flocks", "Daily Work", "Feed & Stock", "Health",
-      "Production", "Sales & Money", "Reports", "Alerts & Reporting", "Import / Export", "Settings",
-    ]) {
+      "Production", "Sales & Money", "Reports", "Import / Export", "Settings",
+      "Alerts & Reporting", "My Reports", "Review Centre", "User Management",
+    ];
+    for (const label of expectedOrder) {
       expect(within(navigation).getByRole("button", { name: label })).toBeInTheDocument();
     }
+    expect([...navigation.querySelectorAll(".nav-label")].map(node => node.textContent))
+      .toEqual(expectedOrder);
   });
 
 
