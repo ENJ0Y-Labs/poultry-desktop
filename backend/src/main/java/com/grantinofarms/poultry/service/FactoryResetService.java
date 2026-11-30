@@ -140,7 +140,7 @@ public class FactoryResetService {
                   AND name NOT IN ('flyway_schema_history', 'app_metadata')
                 ORDER BY name
                 """, (rs, row) -> rs.getString(1));
-        for (String table : tables) {
+        for (String table : childFirstDeletionOrder(tables)) {
             jdbc.execute("DELETE FROM " + quoteIdentifier(table));
         }
 
@@ -151,6 +151,43 @@ public class FactoryResetService {
         for (Map<String, Object> trigger : triggers) {
             jdbc.execute(String.valueOf(trigger.get("sql")));
         }
+    }
+
+    private List<String> childFirstDeletionOrder(List<String> tables) {
+        Set<String> applicationTables = new HashSet<>(tables);
+        Map<String, List<String>> childrenByParent = new HashMap<>();
+        for (String child : tables) {
+            List<String> parents = jdbc.query(
+                    "PRAGMA foreign_key_list(" + quoteIdentifier(child) + ")",
+                    (rs, row) -> rs.getString("table"));
+            for (String parent : parents) {
+                if (applicationTables.contains(parent)) {
+                    childrenByParent.computeIfAbsent(parent, ignored -> new ArrayList<>()).add(child);
+                }
+            }
+        }
+
+        List<String> order = new ArrayList<>();
+        Set<String> visited = new HashSet<>();
+        Set<String> visiting = new HashSet<>();
+        for (String table : tables) {
+            appendChildrenFirst(table, childrenByParent, visited, visiting, order);
+        }
+        return order;
+    }
+
+    private void appendChildrenFirst(String table, Map<String, List<String>> childrenByParent,
+                                     Set<String> visited, Set<String> visiting, List<String> order) {
+        if (visited.contains(table)) return;
+        if (!visiting.add(table)) {
+            throw new IllegalStateException("Factory reset cannot safely clear cyclic foreign-key dependencies.");
+        }
+        for (String child : childrenByParent.getOrDefault(table, List.of())) {
+            appendChildrenFirst(child, childrenByParent, visited, visiting, order);
+        }
+        visiting.remove(table);
+        visited.add(table);
+        order.add(table);
     }
 
     private String quoteIdentifier(String value) {
