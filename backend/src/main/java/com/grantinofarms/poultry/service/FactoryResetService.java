@@ -48,6 +48,7 @@ public class FactoryResetService {
 
     public Map<String, Object> enrollPin(String password, String pin) {
         String userId = requireMainAdministrator();
+        ensureNotLocked(userId);
         validatePassword(password);
         validatePin(pin);
         Map<String, Object> account = account(userId);
@@ -55,7 +56,6 @@ public class FactoryResetService {
             recordFailure(userId);
             throw invalidCredentials();
         }
-        ensureNotLocked(userId);
         String now = Instant.now().toString();
         jdbc.update("""
                 INSERT INTO administrator_security_credentials
