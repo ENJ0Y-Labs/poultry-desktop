@@ -290,7 +290,6 @@ export default function MyReportsPage({ userId = "" }) {
       ? references.reportTypes.filter(type => reportDefinitions[type])
       : Object.keys(reportDefinitions);
   }, [references.reportTypes]);
-  const canCompose = Boolean(selectedDefinition && availableTypes.includes(reportType));
 
   function chooseReportType(type) {
     setReportType(type);
@@ -737,7 +736,7 @@ export default function MyReportsPage({ userId = "" }) {
       const selectedBatch = references.batches.find(item => item.id === fields.batchId);
       const options = references.feedTypes.filter(feed => !selectedBatch || feed.applicableTypes?.includes(selectedBatch.type));
       return <label key={key}>{label}
-        <select value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} required={required}>
+        <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
           <option value="">Select an active feed type</option>
           {options.map(feed => <option key={feed.id} value={feed.id}>{feed.name} · {feed.unit}</option>)}
         </select>
@@ -813,14 +812,15 @@ export default function MyReportsPage({ userId = "" }) {
         <Modal
           open={composerOpen}
           onClose={() => setComposerOpen(false)}
-          onDiscard={() => { setTitle(""); setFields(emptyFields(reportType)); setEvidenceFile(null); setFormDirty(false); }}
+          onDiscard={() => { setTitle(""); setFields(emptyFields(reportType)); setEvidenceFile(null); setEditing(null); setFormDirty(false); }}
           title={`${editing ? "Edit" : "New"} ${selectedDefinition?.label || "report"}`}
           description="Complete the report, then save it as a draft or submit it for Manager Review."
           size="large"
           loading={saving}
           isDirty={formDirty}
         >
-<form onSubmit={submitReport}>
+          <div className="report-composer">
+            <form onSubmit={submitReport}>
               <div className="form-grid">
                 <label>Report title
                   <input value={title} onChange={event => { setTitle(event.target.value); setFormDirty(true); }} maxLength={160} required placeholder="e.g. Morning mortality report" />
@@ -854,7 +854,7 @@ export default function MyReportsPage({ userId = "" }) {
                 <button type="submit" disabled={saving || Boolean(editing?.posted)}>{saving ? "Working…" : editing?.submissionPending ? "Retry / check submission" : "Submit for review"}</button>
               </div>
             </form>
-          
+          </div>
         </Modal>
         {selected && <section className="report-detail">
           <div className="section-head"><div><p className="eyebrow">REPORT DETAIL</p><h3>{selected.title}</h3><p className="muted">Reference {selected.id} · {statusLabel(selected)} · submitted version {selected.submittedVersion || "Not submitted"} · current version {selected.currentVersion}</p></div><button type="button" className="text-button" onClick={() => setSelected(null)}>Close</button></div>
