@@ -29,8 +29,8 @@ class FactoryResetServiceTest {
         jdbc.execute("CREATE TABLE user_roles (user_id TEXT PRIMARY KEY REFERENCES users(id), role TEXT NOT NULL, is_primary INTEGER NOT NULL)");
         jdbc.execute("CREATE TABLE administrator_security_credentials (user_id TEXT PRIMARY KEY REFERENCES users(id), pin_hash TEXT NOT NULL, failed_attempts INTEGER NOT NULL, window_started_at TEXT NOT NULL, locked_until TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)");
         jdbc.execute("CREATE TABLE farms (id TEXT PRIMARY KEY)");
-        jdbc.execute("CREATE TABLE houses (id TEXT PRIMARY KEY, farm_id TEXT NOT NULL REFERENCES farms(id))");
-        jdbc.execute("CREATE TABLE user_sessions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id))");
+        jdbc.execute("CREATE TABLE houses (id TEXT PRIMARY KEY, farm_id TEXT NOT NULL REFERENCES farms(id) ON DELETE RESTRICT)");
+        jdbc.execute("CREATE TABLE user_sessions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT)");
         jdbc.execute("CREATE TABLE audit_events (id TEXT PRIMARY KEY)");
         jdbc.execute("CREATE TRIGGER audit_events_no_delete BEFORE DELETE ON audit_events BEGIN SELECT RAISE(ABORT, 'append only'); END");
         jdbc.execute("CREATE TABLE flyway_schema_history (version TEXT PRIMARY KEY)");
