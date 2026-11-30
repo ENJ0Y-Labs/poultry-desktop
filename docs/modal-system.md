@@ -36,6 +36,11 @@ the existing page/context and Spring Boot layers.
 - Feed purchase and supplier forms
 - Supplier archiving confirmation
 
+- Worker report composition (Issue #355): report cards and submission history
+  remain on the Worker page, while the selected form opens in a large shared modal.
+  Existing page handlers continue to own validation, local recovery, idempotency,
+  evidence uploads and submission. Dirty form dismissal requires an explicit choice.
+
 Feed product configuration, opening-stock entry, feed conversion configuration,
 batch setup, and other longer workflows remain inline until their own interaction
 design is reviewed. Do not force a complex workflow into a modal merely to make
