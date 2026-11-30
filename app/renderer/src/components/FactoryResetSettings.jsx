@@ -53,7 +53,7 @@ export default function FactoryResetSettings({ userRole }) {
       }
       window.location.reload();
     } catch (cause) {
-      setError(cause.message || "Factory reset failed. Your farm data has not been intentionally cleared.");
+      setError(cause.message || "Pomas could not confirm the reset response. Reload the application to check whether first-run setup has started before retrying.");
       setLoading(false);
     }
   }
