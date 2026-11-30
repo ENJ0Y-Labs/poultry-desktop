@@ -30,8 +30,9 @@ public class UserRepository {
                 """, id, username, email, passwordHash, fullName, now, now);
         jdbc.update("""
                 INSERT INTO user_roles (user_id, role, created_at, updated_at, updated_by, is_primary)
-                VALUES (?, ?, ?, ?, ?, CASE WHEN (SELECT COUNT(*) FROM user_roles) = 0 THEN 1 ELSE 0 END)
-                """, id, role, now, now, actorId);
+                VALUES (?, ?, ?, ?, ?, CASE WHEN ? = 'ADMINISTRATOR'
+                    AND (SELECT COUNT(*) FROM user_roles WHERE is_primary = 1) = 0 THEN 1 ELSE 0 END)
+                """, id, role, now, now, actorId, role);
     }
 
     public Map<String, Object> findByIdentifier(String identifier) {
