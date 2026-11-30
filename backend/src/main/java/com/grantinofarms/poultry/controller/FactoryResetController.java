@@ -1,6 +1,5 @@
 package com.grantinofarms.poultry.controller;
 
-import com.grantinofarms.poultry.service.AuthService;
 import com.grantinofarms.poultry.service.FactoryResetService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,11 +29,11 @@ public class FactoryResetController {
 
     @PostMapping
     public ResponseEntity<Map<String, Object>> reset(@RequestBody Map<String, String> body,
-                                                       HttpServletResponse response) {
+                                                       HttpServletRequest request, HttpServletResponse response) {
         Map<String, Object> result = service.reset(
                 body.get("password"), body.get("pin"), body.get("confirmation"));
-        response.addHeader("Set-Cookie", AuthService.COOKIE
-                + "=; Path=/; HttpOnly; Max-Age=0; SameSite=Lax");
+        response.addHeader("Set-Cookie", AuthController.logoutCookieHeader(
+                AuthController.isSameOriginBrowserRequest(request), request.isSecure()));
         return ResponseEntity.ok(Map.of("ok", true, "data", result));
     }
 }
