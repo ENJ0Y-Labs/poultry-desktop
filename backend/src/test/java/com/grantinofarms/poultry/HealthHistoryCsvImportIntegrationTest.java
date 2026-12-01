@@ -64,6 +64,22 @@ class HealthHistoryCsvImportIntegrationTest {
 
 
     @Test
+    void zeroCostDrugImportKeepsHistoryWithoutCreatingAFictitiousExpense() {
+        var batch = setupBatch();
+        Map<String, Object> result = importer.importRecords(new CsvImportRequest("drugs", List.of(
+                Map.of("batch_code", batch.code(), "record_date", "2026-01-02", "drug", "Historical Drug",
+                        "quantity", "1000", "cost_minor", "0", "reason", "Historical cost not recorded"))));
+
+        assertThat(result.get("imported")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM drug_records WHERE batch_id = ? AND cost_minor = 0",
+                Integer.class, batch.id())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM expenses WHERE batch_id = ? AND category = 'DRUGS'",
+                Integer.class, batch.id())).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs WHERE entity_type = 'DRUG_RECORD'",
+                Integer.class)).isEqualTo(1);
+    }
+
+    @Test
     void failedDrugImportRollsBackDrugRowsExpensesAndAuditWrites() {
         var batch = setupBatch();
         jdbc.execute("""
