@@ -189,7 +189,7 @@ export async function inspectCsvFile(file, moduleKey) {
   if (new Set(normalizedHeaders).size !== normalizedHeaders.length) throw new Error("The CSV contains duplicate column headers.");
   const templateHeaders = template.headers.map(value => value.toLocaleLowerCase("en"));
   const missing = template.headers.filter(header => !normalizedHeaders.includes(header.toLocaleLowerCase("en")));
-  const unexpected = headers.filter(header => !templateHeaders.includes(header.toLocaleLowerCase("en")));
+  const unexpected = normalizedHeaders.filter(header => !templateHeaders.includes(header));
   if (missing.length || unexpected.length) {
     throw new Error([missing.length ? `Missing columns: ${missing.join(", ")}.` : "", unexpected.length ? `Unexpected columns: ${unexpected.join(", ")}.` : ""].filter(Boolean).join(" "));
   }
