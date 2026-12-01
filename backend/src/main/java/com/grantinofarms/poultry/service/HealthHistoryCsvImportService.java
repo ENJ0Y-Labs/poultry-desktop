@@ -31,9 +31,12 @@ public class HealthHistoryCsvImportService {
     public Map<String, Object> importRecords(CsvImportRequest request) {
         Validation v = validate(request);
         if (v.errors > 0) {
-            Row first = v.rows.stream().filter(row -> !row.errors.isEmpty()).findFirst().orElseThrow();
+            String rowErrors = v.rows.stream()
+                    .filter(row -> !row.errors.isEmpty())
+                    .map(row -> "Row " + row.rowNumber + ": " + String.join(" ", row.errors))
+                    .collect(java.util.stream.Collectors.joining(" "));
             throw new ApiException(HttpStatus.BAD_REQUEST, "CSV_IMPORT_ROW_INVALID",
-                    "CSV row " + first.rowNumber + ": " + String.join(" ", first.errors) + " No rows were imported.");
+                    "CSV import validation failed. " + rowErrors + " No rows were imported.");
         }
         int imported = 0;
         for (Row row : v.rows) {
