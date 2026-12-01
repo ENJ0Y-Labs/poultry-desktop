@@ -4,6 +4,7 @@ import com.grantinofarms.poultry.dto.CsvImportRequest;
 import com.grantinofarms.poultry.service.BatchCsvImportService;
 import com.grantinofarms.poultry.service.CsvImportService;
 import com.grantinofarms.poultry.service.FeedHistoryCsvImportService;
+import com.grantinofarms.poultry.service.HealthHistoryCsvImportService;
 import com.grantinofarms.poultry.service.OperationalCsvImportService;
 import com.grantinofarms.poultry.service.ProductionHistoryCsvImportService;
 import jakarta.validation.Valid;
@@ -18,16 +19,19 @@ public class CsvImportController {
     private final OperationalCsvImportService operationalService;
     private final ProductionHistoryCsvImportService productionHistoryService;
     private final BatchCsvImportService batchCsvImportService;
+    private final HealthHistoryCsvImportService healthHistoryCsvImportService;
 
     public CsvImportController(CsvImportService service, OperationalCsvImportService operationalService,
                                FeedHistoryCsvImportService feedHistoryService,
                                ProductionHistoryCsvImportService productionHistoryService,
-                               BatchCsvImportService batchCsvImportService) {
+                               BatchCsvImportService batchCsvImportService,
+                               HealthHistoryCsvImportService healthHistoryCsvImportService) {
         this.service = service;
         this.operationalService = operationalService;
         this.feedHistoryService = feedHistoryService;
         this.productionHistoryService = productionHistoryService;
         this.batchCsvImportService = batchCsvImportService;
+        this.healthHistoryCsvImportService = healthHistoryCsvImportService;
     }
 
     @PostMapping("/csv/batches/preview")
@@ -68,6 +72,16 @@ public class CsvImportController {
     @PostMapping("/csv/production")
     public Map<String, Object> importProductionCsv(@Valid @RequestBody CsvImportRequest request) {
         return Map.of("ok", true, "data", productionHistoryService.importRecords(request));
+    }
+
+    @PostMapping("/csv/health/preview")
+    public Map<String, Object> previewHealthCsv(@Valid @RequestBody CsvImportRequest request) {
+        return Map.of("ok", true, "data", healthHistoryCsvImportService.preview(request));
+    }
+
+    @PostMapping("/csv/health")
+    public Map<String, Object> importHealthCsv(@Valid @RequestBody CsvImportRequest request) {
+        return Map.of("ok", true, "data", healthHistoryCsvImportService.importRecords(request));
     }
 
     @PostMapping("/csv")

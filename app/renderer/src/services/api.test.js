@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { authApi, attentionApi, reportApi, settingsApi, expenseCategoryApi, accountApi, populationApi, eggApi, productionTrendApi, connectionApi } from "./api.js";
+import { authApi, attentionApi, reportApi, settingsApi, expenseCategoryApi, accountApi, populationApi, eggApi, productionTrendApi, connectionApi, csvImportApi } from "./api.js";
 
 describe("API client", () => {
   beforeEach(() => {
@@ -233,6 +233,52 @@ describe("API client", () => {
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/batches/batch-1/production-trends/layer-hdp?from=2026-10-01&to=2026-10-26"),
       expect.objectContaining({ credentials: "include" })
+    );
+  });
+
+  it("previews and imports historical health, drug, and vaccination records through the health CSV endpoints", async () => {
+    const records = [{
+      batch_code: "B-2026-001",
+      record_date: "2026-10-09",
+      vaccine: "Gumboro",
+      dose: "1000 doses / 8 L water",
+      quantity: "100",
+      notes: "Day 8",
+    }];
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: true,
+        data: { module: "vaccinations", valid: true, rows: [{ rowNumber: 2, valid: true, duplicate: false, errors: [] }] },
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: true,
+        data: { module: "vaccinations", imported: 1, duplicates: 0, rejected: 0 },
+      }), { status: 200 }));
+
+    await expect(csvImportApi.previewHealthRecords("vaccinations", records)).resolves.toMatchObject({
+      module: "vaccinations",
+      valid: true,
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(1,
+      expect.stringContaining("/imports/csv/health/preview"),
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ module: "vaccinations", records }),
+        credentials: "include",
+      }),
+    );
+
+    await expect(csvImportApi.importHealthRecords("vaccinations", records)).resolves.toMatchObject({
+      imported: 1,
+      duplicates: 0,
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(2,
+      expect.stringContaining("/imports/csv/health"),
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ module: "vaccinations", records }),
+        credentials: "include",
+      }),
     );
   });
 
