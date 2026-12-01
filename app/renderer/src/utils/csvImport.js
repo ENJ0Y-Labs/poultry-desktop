@@ -181,8 +181,10 @@ export async function inspectCsvFile(file, moduleKey) {
   if (!template) throw new Error("Choose a supported import module.");
   const rows = parseCsv(await readUtf8File(file));
   if (!rows.length) throw new Error("The CSV file is empty.");
-  const headers = rows[0].map(value => value.trim());
-  const normalizedHeaders = headers.map(value => value.toLocaleLowerCase("en"));
+  const headers = rows[0].map(value => value.replace(/^\\uFEFF/, "").trim());
+  // Treat harmless spreadsheet header formatting differences consistently:
+  // BOM, casing, surrounding whitespace, spaces, and hyphens.
+  const normalizedHeaders = headers.map(value => value.toLocaleLowerCase("en").replace(/[\\s-]+/g, "_"));
   if (normalizedHeaders.some(value => !value)) throw new Error("The CSV contains an empty column header.");
   if (new Set(normalizedHeaders).size !== normalizedHeaders.length) throw new Error("The CSV contains duplicate column headers.");
   const templateHeaders = template.headers.map(value => value.toLocaleLowerCase("en"));
