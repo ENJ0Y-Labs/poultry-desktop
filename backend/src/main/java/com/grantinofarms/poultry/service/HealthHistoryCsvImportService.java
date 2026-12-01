@@ -77,11 +77,9 @@ public class HealthHistoryCsvImportService {
         if (records.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "CSV_IMPORT_EMPTY", "The import contains no data rows.");
 
         for (int i = 0; i < records.size(); i++) {
-            Map<String, String> values = records.get(i);
             int rowNumber = i + 2;
             List<String> rowErrors = new ArrayList<>();
-            for (String key : values.keySet()) if (!headers.contains(key)) rowErrors.add("Unexpected column '" + key + "'.");
-            for (String header : headers) if (!values.containsKey(header)) rowErrors.add("Missing column '" + header + "'.");
+            Map<String, String> values = normalizeRecord(records.get(i), headers, rowErrors, rowNumber);
 
             String code = clean(values.get("batch_code"));
             BatchResponse batch = code == null ? null : batchByCode.get(code.toUpperCase(Locale.ROOT));
@@ -153,6 +151,44 @@ public class HealthHistoryCsvImportService {
             parsed.add(row);
         }
         return new Validation(module, parsed, rowResults, errors, duplicates);
+    }
+
+    private Map<String, String> normalizeRecord(Map<String, String> source, List<String> expectedHeaders,
+                                                   List<String> errors, int rowNumber) {
+        Map<String, String> normalized = new LinkedHashMap<>();
+        if (source == null) {
+            errors.add("CSV row " + rowNumber + " is empty or malformed.");
+            return normalized;
+        }
+        for (Map.Entry<String, String> entry : source.entrySet()) {
+            String original = entry.getKey();
+            if (original == null) {
+                errors.add("CSV row " + rowNumber + " contains a column without a header.");
+                continue;
+            }
+            String key = normalizeHeader(original);
+            if (key.isEmpty()) {
+                errors.add("CSV row " + rowNumber + " contains an empty column header.");
+                continue;
+            }
+            if (normalized.containsKey(key)) {
+                errors.add("CSV row " + rowNumber + " contains duplicate column '" + key + "'.");
+                continue;
+            }
+            normalized.put(key, entry.getValue());
+        }
+        for (String key : normalized.keySet()) {
+            if (!expectedHeaders.contains(key)) errors.add("Unexpected column '" + key + "'.");
+        }
+        for (String header : expectedHeaders) {
+            if (!normalized.containsKey(header)) errors.add("Missing column '" + header + "'.");
+        }
+        return normalized;
+    }
+
+    private String normalizeHeader(String header) {
+        return header.replace("\uFEFF", "").trim().toLowerCase(Locale.ROOT)
+                .replaceAll("[\\s-]+", "_");
     }
 
     private String required(Map<String, String> values, String field, List<String> errors) {
