@@ -52,7 +52,7 @@ class HealthHistoryCsvImportServiceTest {
         when(batches.list()).thenReturn(List.of(batch("B-2026-001", "ACTIVE")));
         when(health.health("batch-id")).thenReturn(List.of());
         Map<String, Object> result = importer.preview(new CsvImportRequest("health", List.of(
-                Map.of("\\uFEFF BATCH CODE ", "B-2026-001", " RECORD DATE ", "2026-01-02",
+                Map.of("\uFEFF BATCH CODE ", "B-2026-001", " RECORD DATE ", "2026-01-02",
                         "CONDITION PROBLEM", "Coughing", "Description", "Several birds coughing",
                         "Action", "Observe"))));
         assertEquals(true, result.get("valid"));
