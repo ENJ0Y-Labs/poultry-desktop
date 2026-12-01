@@ -35,6 +35,47 @@ class HealthHistoryCsvImportServiceTest {
     }
 
     @Test
+    void importsHealthRowsThroughTheExistingHealthService() {
+        when(batches.list()).thenReturn(List.of(batch("B-2026-001", "ACTIVE")));
+        when(health.health("batch-id")).thenReturn(List.of());
+        Map<String, Object> result = importer.importRecords(new CsvImportRequest("health", List.of(
+                Map.of("batch_code", "B-2026-001", "record_date", "2026-01-02",
+                        "condition_problem", "Respiratory signs", "description", "Several birds coughing",
+                        "action", "Isolated affected birds"))));
+        assertEquals(1, result.get("imported"));
+        verify(health).addHealth("batch-id", new HealthRecordRequest(LocalDate.parse("2026-01-02"),
+                "Respiratory signs", "Several birds coughing", "Isolated affected birds"));
+    }
+
+    @Test
+    void normalizesBomCaseAndWhitespaceInHealthHeaders() {
+        when(batches.list()).thenReturn(List.of(batch("B-2026-001", "ACTIVE")));
+        when(health.health("batch-id")).thenReturn(List.of());
+        Map<String, Object> result = importer.preview(new CsvImportRequest("health", List.of(
+                Map.of("\\uFEFF BATCH CODE ", "B-2026-001", " RECORD DATE ", "2026-01-02",
+                        "CONDITION PROBLEM", "Coughing", "Description", "Several birds coughing",
+                        "Action", "Observe"))));
+        assertEquals(true, result.get("valid"));
+        assertEquals(0, result.get("rejected"));
+    }
+
+    @Test
+    void reportsMalformedRowsAndDatesAsValidationErrorsInsteadOfThrowing() {
+        when(batches.list()).thenReturn(List.of(batch("B-2026-001", "ACTIVE")));
+        Map<String, Object> result = importer.preview(new CsvImportRequest("health", java.util.Arrays.asList(
+                null,
+                Map.of("batch_code", "B-2026-001", "record_date", "31/12/2025",
+                        "condition_problem", "Coughing", "description", "Several birds coughing",
+                        "action", "Observe"))));
+        assertEquals(false, result.get("valid"));
+        assertEquals(2, result.get("rejected"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> rows = (List<Map<String, Object>>) result.get("rows");
+        assertTrue(((List<?>) rows.get(0).get("errors")).toString().contains("empty or malformed"));
+        assertTrue(((List<?>) rows.get(1).get("errors")).toString().contains("YYYY-MM-DD"));
+    }
+
+    @Test
     void importsDrugThroughExistingServiceAndPreservesCostExpensePath() {
         when(batches.list()).thenReturn(List.of(batch("B-2026-001", "ACTIVE")));
         when(health.drugs("batch-id")).thenReturn(List.of());
