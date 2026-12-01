@@ -81,7 +81,7 @@ All fields are required. The current domain stores health/treatment history as o
 
 Headers: `batch_code,record_date,drug,quantity,cost_minor,reason`.
 
-All fields are required. `quantity` is a positive whole number in the existing model's quantity units. `cost_minor` is a positive whole number of currency minor units, not naira formatted as a decimal. Importing a drug record uses the existing service, which also creates the normal DRUGS expense and audit entry. The current drug record model stores a drug name as text and does not reference an inventory item ID or consume stock. Do not interpret the drug name as an inventory code; no inventory linkage is invented by this import.
+All fields are required. `quantity` is a positive whole number in the existing model's quantity units. `cost_minor` is a non-negative whole number of currency minor units, not naira formatted as a decimal. Use `0` when the historical cost is unknown or was not recorded; positive values represent recorded costs in minor units. Importing a drug record uses the existing service, which also creates the normal DRUGS expense and audit entry. The current drug record model stores a drug name as text and does not reference an inventory item ID or consume stock. Do not interpret the drug name as an inventory code; no inventory linkage is invented by this import.
 
 ### Vaccination records
 

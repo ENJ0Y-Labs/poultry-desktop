@@ -71,11 +71,23 @@ class HealthHistoryCsvImportServiceTest {
     }
 
     @Test
-    void rejectsZeroQuantityAndZeroCostForDrugRecords() {
+    void acceptsZeroCostButStillRejectsZeroQuantityForDrugRecords() {
+        when(batches.list()).thenReturn(List.of(batch("B-2026-001", "ACTIVE")));
+        when(health.drugs("batch-id")).thenReturn(List.of());
+        Map<String, Object> preview = importer.preview(new CsvImportRequest("drugs", List.of(
+                Map.of("batch_code", "B-2026-001", "record_date", "2026-01-02", "drug", "Drug A",
+                        "quantity", "1000", "cost_minor", "0", "reason", "Historical cost not recorded"))));
+        assertEquals(true, preview.get("valid"));
+        assertEquals(0, preview.get("rejected"));
+        verify(health, never()).addDrug(anyString(), any());
+    }
+
+    @Test
+    void rejectsNegativeDrugCost() {
         when(batches.list()).thenReturn(List.of(batch("B-2026-001", "ACTIVE")));
         Map<String, Object> preview = importer.preview(new CsvImportRequest("drugs", List.of(
                 Map.of("batch_code", "B-2026-001", "record_date", "2026-01-02", "drug", "Drug A",
-                        "quantity", "0", "cost_minor", "0", "reason", "Treatment"))));
+                        "quantity", "1000", "cost_minor", "-1", "reason", "Treatment"))));
         assertEquals(false, preview.get("valid"));
         assertEquals(1, preview.get("rejected"));
         verify(health, never()).addDrug(anyString(), any());

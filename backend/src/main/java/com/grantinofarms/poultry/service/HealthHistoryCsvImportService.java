@@ -177,10 +177,10 @@ public class HealthHistoryCsvImportService {
             String raw = clean(value);
             if (raw == null) throw new NumberFormatException();
             long number = Long.parseLong(raw);
-            if (number <= 0) throw new NumberFormatException();
+            if (number < 0) throw new NumberFormatException();
             return number;
         } catch (NumberFormatException ex) {
-            errors.add(field + " must be a positive whole number of minor currency units.");
+            errors.add(field + " must be a non-negative whole number of minor currency units.");
             return null;
         }
     }
