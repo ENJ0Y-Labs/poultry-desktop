@@ -129,6 +129,20 @@ describe("inspectCsvFile", () => {
     expect(result.rows[0].record).toEqual({ name: "Ada", phone: "1", notes: "ok" });
   });
 
+  it("normalizes BOM, spaces, hyphens, and casing in health CSV headers", async () => {
+    const result = await inspectCsvFile(csvFile(
+      "\uFEFFBATCH CODE,Record Date,Condition Problem,Description,Action\nB-2026-001,2026-01-15,Coughing,Several birds coughing,Observe\n",
+    ), "health");
+    expect(result.validRows).toBe(1);
+    expect(result.rows[0].record).toEqual({
+      batch_code: "B-2026-001",
+      record_date: "2026-01-15",
+      condition_problem: "Coughing",
+      description: "Several birds coughing",
+      action: "Observe",
+    });
+  });
+
   it("rejects duplicate headers regardless of case and rejects missing/unexpected headers", async () => {
     await expect(inspectCsvFile(csvFile("name,NAME,notes\nAda,Ada,ok\n"), "customers"))
       .rejects.toThrow(/duplicate column headers/i);

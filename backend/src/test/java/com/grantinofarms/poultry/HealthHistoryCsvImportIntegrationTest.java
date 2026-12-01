@@ -50,6 +50,21 @@ class HealthHistoryCsvImportIntegrationTest {
     }
 
     @Test
+    void healthImportPersistsRecordsAndAuditThroughTheNormalService() {
+        var batch = setupBatch();
+        Map<String, Object> result = importer.importRecords(new CsvImportRequest("health", List.of(
+                Map.of("batch_code", batch.code(), "record_date", "2026-01-02",
+                        "condition_problem", "Respiratory signs", "description", "Several birds coughing",
+                        "action", "Isolated affected birds"))));
+
+        assertThat(result.get("imported")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM health_records WHERE batch_id = ?",
+                Integer.class, batch.id())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs WHERE entity_type = 'HEALTH_RECORD'",
+                Integer.class)).isEqualTo(1);
+    }
+
+    @Test
     void drugImportCreatesTheSameExpenseAndAuditAsManualEntry() {
         var batch = setupBatch();
         Map<String, Object> result = importer.importRecords(new CsvImportRequest("drugs", List.of(
