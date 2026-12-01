@@ -1,6 +1,6 @@
 # Database schema
 
-SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V37.
+SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V40.
 
 ## Design rules
 
@@ -108,7 +108,7 @@ Batch health observations.
 
 ### `drug_records`
 
-Drug usage facts. Each recorded drug cost creates one DRUGS expense.
+Drug usage facts. `cost_minor` is non-negative; zero means the historical cost is unknown or was not recorded and does not create an expense. Positive recorded costs create one DRUGS expense.
 
 ### `vaccination_records`
 
@@ -276,7 +276,7 @@ farm
 
 ## Migration history
 
-The repository contains forward-only migrations through V39, including independent Turkey support, population confidence/adjustments, feed opening balances, multi-type feed applicability, idempotent batch creation, operational roles, report version history, review workflow, immutable checks, and merge provenance.
+The repository contains forward-only migrations through V40, including independent Turkey support, population confidence/adjustments, feed opening balances, multi-type feed applicability, idempotent batch creation, operational roles, report version history, review workflow, immutable checks, and merge provenance.
 
 Broad progression:
 
@@ -314,6 +314,7 @@ Broad progression:
 - V35: operational roles and immutable report submission versions/history
 - V36: review comments, assignments, decisions, check runs/results, warning overrides, submission idempotency, merge operation keys, and official-record provenance
 - V37: emergency incidents/events, Manager notifications, configurable report schedules/thresholds, and version-bound BLOB evidence attachments\n- V38: idempotent report submission and lifecycle hardening\n- V39: Main Administrator identity and hashed factory-reset PIN/lockout credentials
+- V40: Allow unknown historical drug costs without creating zero-value expenses
 - V31: append-only feed opening balances
 - V32: normalized multi-type feed applicability
 
