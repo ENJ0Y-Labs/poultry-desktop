@@ -626,6 +626,42 @@ describe("App", () => {
     });
   });
 
+  it("clears all three Health histories together while the shared batch changes", async () => {
+    mockFarmApis({ currentBatches: batches });
+    const pending = new Promise(() => {});
+    vi.spyOn(healthApi, "listHealth").mockImplementation(batchId => batchId === "layer-1"
+      ? Promise.resolve([{ id: "health-old", recordDate: "2026-10-02", conditionProblem: "Old batch health", description: "Old", action: "Old" }])
+      : pending);
+    vi.spyOn(healthApi, "listDrugs").mockImplementation(batchId => batchId === "layer-1"
+      ? Promise.resolve([{ id: "drug-old", recordDate: "2026-10-02", drug: "Old batch drug", quantity: 1, costMinor: 100, reason: "Old" }])
+      : pending);
+    vi.spyOn(healthApi, "listVaccinations").mockImplementation(batchId => batchId === "layer-1"
+      ? Promise.resolve([{ id: "vaccine-old", recordDate: "2026-10-02", vaccine: "Old batch vaccine", dose: "1", quantity: 1, notes: "" }])
+      : pending);
+    render(<App />);
+
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Farm dashboard" })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Health" }));
+    await waitFor(() => expect(screen.getByText("Old batch health")).toBeInTheDocument());
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Health history batch" }), {
+      target: { value: "broiler-1" },
+    });
+
+    await waitFor(() => expect(screen.getByText("Loading health history…")).toBeInTheDocument());
+    expect(screen.queryByText("Old batch health")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Drugs & treatments" }));
+    expect(screen.queryByText("Old batch drug")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Vaccination" }));
+    expect(screen.queryByText("Old batch vaccine")).not.toBeInTheDocument();
+
+    expect(healthApi.listHealth).toHaveBeenCalledWith("broiler-1");
+    expect(healthApi.listDrugs).toHaveBeenCalledWith("broiler-1");
+    expect(healthApi.listVaccinations).toHaveBeenCalledWith("broiler-1");
+  });
+
   it("loads fresh Health histories on the next navigation after a health CSV import while Health is closed", async () => {
     mockFarmApis({ currentBatches: batches });
     vi.spyOn(healthApi, "listHealth").mockResolvedValue([]);
