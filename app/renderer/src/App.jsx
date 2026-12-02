@@ -912,9 +912,6 @@ export default function App() {
 
     function refreshAfterMutation(event) {
       const path = event.detail?.path || "";
-      const affectsHealth = path === "/imports/csv/health"
-        || /^\/batches\/[^/]+\/(?:health|drugs|vaccinations)(?:\/|$)/.test(path);
-      if (affectsHealth && healthBatchId) void loadHealthForBatch(healthBatchId);
       const affectsDashboard = /^\/(?:farm(?:\/settings)?|farm\/houses|batches|feed|expenses|inventory|sales|pricing|settings|backup)(?:\/|$)/.test(path);
       if (!affectsDashboard) return;
 
@@ -928,7 +925,7 @@ export default function App() {
 
     window.addEventListener("pomas:data-mutated", refreshAfterMutation);
     return () => window.removeEventListener("pomas:data-mutated", refreshAfterMutation);
-  }, [farm, selectedBatchId, batches, healthBatchId, dateRange.from, dateRange.to, loadHealthForBatch]);
+  }, [farm, selectedBatchId, batches, dateRange.from, dateRange.to]);
   useEffect(() => {
     if (selectedBatchId && batches.some(batch => batch.id === selectedBatchId)) {
       loadBatchDashboard(selectedBatchId);

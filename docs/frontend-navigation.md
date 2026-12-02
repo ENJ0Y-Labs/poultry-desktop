@@ -209,3 +209,12 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 - Once a batch is resolved, load Health records, drug/treatment records, and vaccination records together for that batch. Changing the shared Health selector reloads all three collections.
 - Keep record-entry modal batch choices independent from the shared history selection. The modal batch determines where a new record is saved; it must not switch the histories being viewed.
 - Verify the initial selection with no Health batch selected, the app-wide selected batch preference, fallback to an ACTIVE batch, and reloading after a manual batch change.
+
+
+## Health CSV import refresh (Issue #371)
+
+- A successful import through `POST /imports/csv/health` invalidates all three Health history collections because the endpoint accepts health, drug, and vaccination modules.
+- If Health is currently active, reload Health records, drug/treatment records, and vaccination records for the selected history batch immediately after the successful mutation event.
+- Health content is unmounted while another top-level page is active. Do not fetch into an unmounted page or rely on cached arrays; the next navigation to Health must resolve the current batch selection and fetch all three collections again.
+- Failed imports must not emit a successful mutation event or trigger a success refresh. Preview requests are read-only and must not invalidate Health history.
+- Vitest covers successful import invalidation both while Health is active and while another page is active, including the next-navigation reload.
