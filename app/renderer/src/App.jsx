@@ -211,12 +211,12 @@ export default function App() {
   const [drugRecords, setDrugRecords] = useState([]);
   const [vaccinationRecords, setVaccinationRecords] = useState([]);
   const [healthBatchId, setHealthBatchId] = useState("");
-  const [healthRecordsLoading, setHealthRecordsLoading] = useState(false);
+  const [healthRecordsLoading, setHealthRecordsLoading] = useState(true);
   const [healthRecordsError, setHealthRecordsError] = useState("");
   const [expenseForm, setExpenseForm] = useState(emptyExpense);
   const [expenses, setExpenses] = useState([]);
   const [expensesLoading, setExpensesLoading] = useState(false);
-  const [expensesError, setExpensesError] = useState("");
+  const [expensesError, setExpensesError] = useState(null);
   const [expenseBatchFilter, setExpenseBatchFilter] = useState("");
   const [inventoryItems, setInventoryItems] = useState([]);
   const [inventoryItemForm, setInventoryItemForm] = useState(emptyInventoryItem);
