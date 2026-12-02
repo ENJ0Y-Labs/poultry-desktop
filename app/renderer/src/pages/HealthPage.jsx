@@ -31,6 +31,18 @@ export default function HealthPage() {
     void loadHealthForBatch(healthBatchId);
   }, [batches, healthBatchId, selectedBatchId, setHealthBatchId, loadHealthForBatch]);
 
+  useEffect(() => {
+    function refreshAfterHealthMutation(event) {
+      const path = event.detail?.path || "";
+      const affectsHealth = path === "/imports/csv/health"
+        || /^\/batches\/[^/]+\/(?:health|drugs|vaccinations)(?:\/|$)/.test(path);
+      if (affectsHealth && healthBatchId) void loadHealthForBatch(healthBatchId);
+    }
+
+    window.addEventListener("pomas:data-mutated", refreshAfterHealthMutation);
+    return () => window.removeEventListener("pomas:data-mutated", refreshAfterHealthMutation);
+  }, [healthBatchId, loadHealthForBatch]);
+
   return (
     <PageTemplate className="grid pomas-page page-health">
       {batches.length === 0 && <EmptyState className="empty-state" role="status">No batches yet. Create a batch in <a href="#flocks/flocks">Flocks → Batches</a> before recording health, treatment, or vaccination details.</EmptyState>}
