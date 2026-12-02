@@ -54,6 +54,7 @@ function renderHealth(context = createContext()) {
 }
 
 function renderHealthWithState(context) {
+  // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
   function Harness() {
     const [healthBatchId, setHealthBatchId] = useState(context.healthBatchId);
     return (
