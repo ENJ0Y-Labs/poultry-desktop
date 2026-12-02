@@ -877,6 +877,36 @@ export default function App() {
       setDateRange(next);
     }
   }, [farm?.timezone, dateRange.preset, dateRange.from, dateRange.to]);
+  const loadHealthForBatch = useCallback(async batchId => {
+    const requestId = ++healthLoadSequence.current;
+    if (!batchId) {
+      setHealthRecords([]);
+      setDrugRecords([]);
+      setVaccinationRecords([]);
+      setHealthRecordsLoading(false);
+      return;
+    }
+    setHealthRecordsLoading(true);
+    setDataLoadError("");
+    try {
+      const [health, drugs, vaccinations] = await Promise.all([
+        healthApi.listHealth(batchId),
+        healthApi.listDrugs(batchId),
+        healthApi.listVaccinations(batchId),
+      ]);
+      if (requestId !== healthLoadSequence.current) return;
+      setHealthRecords(health);
+      setDrugRecords(drugs);
+      setVaccinationRecords(vaccinations);
+    } catch (err) {
+      if (requestId !== healthLoadSequence.current) return;
+      setDataLoadError(displayApiError(err));
+      setError(displayApiError(err));
+    } finally {
+      if (requestId === healthLoadSequence.current) setHealthRecordsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!farm) return undefined;
 
@@ -1610,36 +1640,6 @@ export default function App() {
       setVaccinationForm(form => ({ ...emptyVaccination, batchId: form.batchId }));
     } catch (err) { setError(displayApiError(err)); } finally { setSaving(false); }
   }
-
-  const loadHealthForBatch = useCallback(async batchId => {
-    const requestId = ++healthLoadSequence.current;
-    if (!batchId) {
-      setHealthRecords([]);
-      setDrugRecords([]);
-      setVaccinationRecords([]);
-      setHealthRecordsLoading(false);
-      return;
-    }
-    setHealthRecordsLoading(true);
-    setDataLoadError("");
-    try {
-      const [health, drugs, vaccinations] = await Promise.all([
-        healthApi.listHealth(batchId),
-        healthApi.listDrugs(batchId),
-        healthApi.listVaccinations(batchId),
-      ]);
-      if (requestId !== healthLoadSequence.current) return;
-      setHealthRecords(health);
-      setDrugRecords(drugs);
-      setVaccinationRecords(vaccinations);
-    } catch (err) {
-      if (requestId !== healthLoadSequence.current) return;
-      setDataLoadError(displayApiError(err));
-      setError(displayApiError(err));
-    } finally {
-      if (requestId === healthLoadSequence.current) setHealthRecordsLoading(false);
-    }
-  }, []);
 
   function editBatchSetup(batch) {
     setEditingBatchId(batch.id);
