@@ -574,9 +574,16 @@ export default function App() {
         setExpenseForm(form => ({ ...form, batchId: form.batchId || preferredBatchId }));
         setFeedUsageForm(form => ({ ...form, batchId: form.batchId || preferredBatchId }));
       }
-      setExpenses(await expenseApi.list());
       setExpensesError("");
-      setExpensesLoading(false);
+      setExpensesLoading(true);
+      try {
+        setExpenses(await expenseApi.list());
+      } catch (err) {
+        setExpensesError(displayApiError(err));
+        throw err;
+      } finally {
+        setExpensesLoading(false);
+      }
       setCustomers(await customerApi.list());
       setSuppliers(await supplierApi.list());
       setSales(await salesApi.list());
