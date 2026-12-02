@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 // eslint-disable-next-line no-unused-vars
@@ -52,10 +53,24 @@ function renderHealth(context = createContext()) {
   );
 }
 
+function renderHealthWithState(context) {
+  function Harness() {
+    const [healthBatchId, setHealthBatchId] = useState(context.healthBatchId);
+    return (
+      <NavigationContext.Provider value={{ activePage: "health", activeTab: "drugs" }}>
+        <FarmManagerContext.Provider value={{ ...context, healthBatchId, setHealthBatchId }}>
+          <HealthPage />
+        </FarmManagerContext.Provider>
+      </NavigationContext.Provider>
+    );
+  }
+  return render(<Harness />);
+}
+
 describe("HealthPage batch context", () => {
   it("loads the selected batch when Health opens and when the shared batch changes", async () => {
     const context = createContext();
-    renderHealth(context);
+    renderHealthWithState(context);
 
     await waitFor(() => expect(context.loadHealthForBatch).toHaveBeenCalledWith("batch-1"));
 
@@ -63,7 +78,7 @@ describe("HealthPage batch context", () => {
       target: { value: "batch-2" },
     });
 
-    expect(context.setHealthBatchId).toHaveBeenCalledWith("batch-2");
+    await waitFor(() => expect(context.loadHealthForBatch).toHaveBeenCalledWith("batch-2"));
   });
 
   it("does not change the shared history context when a record-entry modal selects another batch", async () => {
