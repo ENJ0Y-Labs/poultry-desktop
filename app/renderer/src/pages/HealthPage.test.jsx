@@ -44,9 +44,9 @@ function createContext(overrides = {}) {
   };
 }
 
-function renderHealth(context = createContext()) {
+function renderHealth(context = createContext(), activeTab = "drugs") {
   return render(
-    <NavigationContext.Provider value={{ activePage: "health", activeTab: "drugs" }}>
+    <NavigationContext.Provider value={{ activePage: "health", activeTab }}>
       <FarmManagerContext.Provider value={context}>
         <HealthPage />
       </FarmManagerContext.Provider>
@@ -88,6 +88,25 @@ describe("HealthPage batch context", () => {
     renderHealthWithState(context);
 
     await waitFor(() => expect(context.loadHealthForBatch).toHaveBeenCalledWith("batch-2"));
+  });
+
+  it.each(["health", "drugs", "vaccination"])("shows a loading state for the %s history while its shared request is pending", tab => {
+    renderHealth(createContext({ healthRecordsLoading: true, healthRecordsError: "" }), tab);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading records");
+    expect(screen.queryByText("Nothing here yet")).not.toBeInTheDocument();
+  });
+
+  it("retries a failed shared history request instead of showing a successful empty table", () => {
+    const loadHealthForBatch = vi.fn();
+    renderHealth(createContext({
+      healthRecordsLoading: false,
+      healthRecordsError: "Health history could not be loaded.",
+      loadHealthForBatch,
+    }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(loadHealthForBatch).toHaveBeenCalledWith("batch-1");
+    expect(screen.getByRole("alert")).toHaveTextContent("Health history could not be loaded.");
   });
 
   it("does not change the shared history context when a record-entry modal selects another batch", async () => {
