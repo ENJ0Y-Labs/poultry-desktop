@@ -76,6 +76,30 @@ describe("DataTable", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Could not load records");
   });
 
+  it("shows loading instead of a false empty state while a failed table read is retried", () => {
+    const context = {
+      dataLoadError: "The local backend is unavailable.",
+      loading: false,
+      retryData: vi.fn(),
+    };
+    const { rerender } = render(
+      <FarmManagerContext.Provider value={context}>
+        <DataTable caption="Houses" columns={columns} rows={[]} />
+      </FarmManagerContext.Provider>
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("The local backend is unavailable.");
+
+    rerender(
+      <FarmManagerContext.Provider value={{ ...context, dataLoadError: "", loading: true }}>
+        <DataTable caption="Houses" columns={columns} rows={[]} />
+      </FarmManagerContext.Provider>
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading records");
+    expect(screen.queryByText("Nothing here yet")).not.toBeInTheDocument();
+  });
+
   it("shows retrieval failures from the farm context and retries through the app", () => {
     const retryData = vi.fn();
     render(
