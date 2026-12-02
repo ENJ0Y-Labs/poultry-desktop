@@ -13,7 +13,7 @@ import {
   authApi, farmApi, batchApi, expenseApi, customerApi, salesApi, inventoryApi,
   feedApi, pricingApi, dashboardApi, attentionApi, auditApi,
   eggApi, broilerApi, reportApi, expenseCategoryApi, accountApi, settingsApi, supplierApi,
-  reportSubmissionApi, reportReviewApi, incidentApi,
+  reportSubmissionApi, reportReviewApi, incidentApi, healthApi,
 } from "./services/api.js";
 
 function render(ui, options) {
@@ -593,6 +593,65 @@ describe("App", () => {
     await waitFor(() => {
       expect(dashboardApi.farm).toHaveBeenCalledTimes(dashboardCallsBeforeMutation + 1);
       expect(attentionApi.list).toHaveBeenCalledTimes(attentionCallsBeforeMutation + 1);
+    });
+  });
+
+  it("refreshes all Health histories after a health CSV import while Health is open", async () => {
+    mockFarmApis({ currentBatches: batches });
+    vi.spyOn(healthApi, "listHealth").mockResolvedValue([]);
+    vi.spyOn(healthApi, "listDrugs").mockResolvedValue([]);
+    vi.spyOn(healthApi, "listVaccinations").mockResolvedValue([]);
+    render(<App />);
+
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Farm dashboard" })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Health" }));
+    await waitFor(() => {
+      expect(healthApi.listHealth).toHaveBeenCalled();
+      expect(healthApi.listDrugs).toHaveBeenCalled();
+      expect(healthApi.listVaccinations).toHaveBeenCalled();
+    });
+
+    const healthCalls = vi.mocked(healthApi.listHealth).mock.calls.length;
+    const drugCalls = vi.mocked(healthApi.listDrugs).mock.calls.length;
+    const vaccinationCalls = vi.mocked(healthApi.listVaccinations).mock.calls.length;
+
+    window.dispatchEvent(new CustomEvent("pomas:data-mutated", {
+      detail: { path: "/imports/csv/health", method: "POST" },
+    }));
+
+    await waitFor(() => {
+      expect(healthApi.listHealth).toHaveBeenCalledTimes(healthCalls + 1);
+      expect(healthApi.listDrugs).toHaveBeenCalledTimes(drugCalls + 1);
+      expect(healthApi.listVaccinations).toHaveBeenCalledTimes(vaccinationCalls + 1);
+    });
+  });
+
+  it("loads fresh Health histories on the next navigation after a health CSV import while Health is closed", async () => {
+    mockFarmApis({ currentBatches: batches });
+    vi.spyOn(healthApi, "listHealth").mockResolvedValue([]);
+    vi.spyOn(healthApi, "listDrugs").mockResolvedValue([]);
+    vi.spyOn(healthApi, "listVaccinations").mockResolvedValue([]);
+    render(<App />);
+
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Farm dashboard" })).toBeInTheDocument());
+    expect(healthApi.listHealth).not.toHaveBeenCalled();
+    expect(healthApi.listDrugs).not.toHaveBeenCalled();
+    expect(healthApi.listVaccinations).not.toHaveBeenCalled();
+
+    window.dispatchEvent(new CustomEvent("pomas:data-mutated", {
+      detail: { path: "/imports/csv/health", method: "POST" },
+    }));
+
+    expect(healthApi.listHealth).not.toHaveBeenCalled();
+    expect(healthApi.listDrugs).not.toHaveBeenCalled();
+    expect(healthApi.listVaccinations).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Health" }));
+
+    await waitFor(() => {
+      expect(healthApi.listHealth).toHaveBeenCalledWith("layer-1");
+      expect(healthApi.listDrugs).toHaveBeenCalledWith("layer-1");
+      expect(healthApi.listVaccinations).toHaveBeenCalledWith("layer-1");
     });
   });
 
