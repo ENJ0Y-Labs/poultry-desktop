@@ -24,7 +24,7 @@ export default function SalesMoneyPage() {
   const { error } = useContext(FarmManagerContext);
   const [customerOpenSignal, setCustomerOpenSignal] = useState(0);
   const [drawerRecord, setDrawerRecord] = useState(null);
-  const { formatMoney, farm, batches, houses, dateRange, setDateRange, applicationSettings, expenseForm, setExpenseForm, expenses, expenseBatchFilter, setExpenseBatchFilter, customers, customerForm, setCustomerForm, emptyCustomer, emptyExpense, editingCustomerId, editCustomer, cancelCustomerEdit, sales, saving, expenseCategories, loadExpenses, saveCustomer, saveExpense } = useContext(FarmManagerContext);
+  const { formatMoney, farm, batches, houses, dateRange, setDateRange, applicationSettings, expenseForm, setExpenseForm, expenses, expensesLoading, expensesError, expenseBatchFilter, setExpenseBatchFilter, customers, customerForm, setCustomerForm, emptyCustomer, emptyExpense, editingCustomerId, editCustomer, cancelCustomerEdit, sales, saving, expenseCategories, loadExpenses, saveCustomer, saveExpense } = useContext(FarmManagerContext);
 
   function salesForCustomer(customer) {
     return sales
@@ -157,7 +157,7 @@ export default function SalesMoneyPage() {
             { key: "description", label: "Description" },
             { key: "amountMinor", label: "Amount", render: row => formatMoney(row.amountMinor, farm.currency) },
             { key: "details", label: "Details", render: row => <button type="button" className="secondary-button" onClick={() => openExpense(row)}>View</button> },
-          ]} rows={expenses} emptyMessage="No expenses recorded." />
+          ]} rows={expenses} emptyMessage="No expenses recorded." loading={expensesLoading} error={expensesError} onRetry={() => loadExpenses(expenseBatchFilter)} />
         </div>
       </section></PageSection>
 
