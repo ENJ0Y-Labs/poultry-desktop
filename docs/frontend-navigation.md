@@ -19,7 +19,7 @@
 - Back/forward and direct hash navigation are supported.
 - The saved start page is applied after application settings load, unless the app is opened with an explicit route hash. Import / Export is a routable destination but is intentionally not an available saved start page; the saved start-page allow-list remains aligned across Settings, backend validation, and the database constraint.
 - Daily Work has separate Daily record, Mortality, Culling, and Water tabs. The Daily record tab uses one selected batch/date for notes and feed usage; feed usage remains a separate transaction in the authoritative FIFO feed ledger.
-- Health has separate Health records, Drugs & treatments, and Vaccination tabs.
+- Health has separate Health records, Drugs & treatments, and Vaccination tabs. All three tabs share one Health-page selected batch, chosen outside the record-entry modals. Changing a form batch only changes the target of that new record; it must not change the history context. Opening Health or changing its selected batch loads all three histories for that batch. Successful health-history CSV imports invalidate the visible Health history, and returning to Health always loads current records.
 - Feed & Stock has separate Feed & usage, Purchases, Other stock, and Suppliers tabs. The Feed & usage tab manages feed types and stock visibility; daily consumption is recorded from Daily Work.
 - Supplier records are loaded and managed through the existing supplier API; feed purchases can reference a registered supplier.
 - The connection indicator probes the backend health endpoint and refreshes periodically. It reports healthy status only when the backend responds successfully and reports a valid database schema.
