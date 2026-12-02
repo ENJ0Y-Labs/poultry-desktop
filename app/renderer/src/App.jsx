@@ -529,6 +529,7 @@ export default function App() {
     if (showLoading) setLoading(true);
     setDataLoadError("");
     setError("");
+    setExpensesError(null);
     try {
       const currentFarm = await farmApi.get();
       setFarm(currentFarm);
