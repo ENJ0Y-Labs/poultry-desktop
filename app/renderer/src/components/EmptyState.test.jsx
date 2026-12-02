@@ -112,6 +112,17 @@ describe("DataTable", () => {
     expect(retryData).toHaveBeenCalledOnce();
   });
 
+  it("allows a table-specific healthy state to suppress an unrelated app-level retrieval error", () => {
+    render(
+      <FarmManagerContext.Provider value={{ dataLoadError: "Another module failed." }}>
+        <DataTable caption="Houses" columns={columns} rows={[]} error="" />
+      </FarmManagerContext.Provider>
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Nothing here yet");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("keeps previously loaded rows visible when a later read fails", () => {
     render(<DataTable caption="Houses" columns={columns} rows={[{ id: "h1", name: "House A" }]} error="Refresh failed." />);
     expect(screen.getByRole("alert")).toHaveTextContent("Refresh failed.");
