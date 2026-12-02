@@ -28,7 +28,7 @@ import { ProductionDistributionCharts } from "../components/AnalyticsCharts.jsx"
 export default function ProductionPage() {
   const { error } = useContext(FarmManagerContext);
 
-  const { formatMoney, farm, batches, customers, dateRange, setDateRange, applicationSettings, eggBatchId, setEggBatchId, broilerBatchId, setBroilerBatchId, broilerGrowth, broilerWeights, broilerSales, birdSalePopulation, loadBirdSalePopulation, weightForm, setWeightForm, birdSaleForm, setBirdSaleForm, emptyWeight, emptyBirdSale, pricing, pricingForm, setPricingForm, eggInventory, eggCollections, eggSales, eggCollectionForm, setEggCollectionForm, eggSaleForm, setEggSaleForm, crateSize, saving, loadPricingForBatch, loadBroilerForBatch, saveWeight, saveBirdSale, loadEggsForBatch, saveEggCollection, saveEggSale } = useContext(FarmManagerContext);
+  const { formatMoney, farm, batches, customers, dateRange, setDateRange, applicationSettings, eggBatchId, setEggBatchId, broilerBatchId, setBroilerBatchId, broilerGrowth, broilerWeights, broilerSales, broilerRecordsLoading, broilerRecordsError, eggRecordsLoading, eggRecordsError, birdSalePopulation, loadBirdSalePopulation, weightForm, setWeightForm, birdSaleForm, setBirdSaleForm, emptyWeight, emptyBirdSale, pricing, pricingForm, setPricingForm, eggInventory, eggCollections, eggSales, eggCollectionForm, setEggCollectionForm, eggSaleForm, setEggSaleForm, crateSize, saving, loadPricingForBatch, loadBroilerForBatch, saveWeight, saveBirdSale, loadEggsForBatch, saveEggCollection, saveEggSale } = useContext(FarmManagerContext);
   let birdSaleTotalMinor = null;
   try {
     birdSaleTotalMinor = calculateBirdSaleTotalMinor(
@@ -106,7 +106,7 @@ export default function ProductionPage() {
                 <DataTable caption="Egg collections" columns={[
                     { key: "recordDate", label: "Date" }, { key: "good", label: "Good" }, { key: "cracked", label: "Cracked" },
                     { key: "total", label: "Total" }, { key: "notes", label: "Notes", render: row => row.notes || "—" },
-                  ]} rows={periodEggCollections} emptyMessage="No egg collections recorded for this layer batch. Record the first collection above." />
+                  ]} rows={periodEggCollections} emptyMessage="No egg collections recorded for this layer batch. Record the first collection above." loading={eggRecordsLoading} error={eggRecordsError} onRetry={() => loadEggsForBatch(eggBatchId)} />
               </div>
 
               <div className="subsection">
@@ -130,7 +130,7 @@ export default function ProductionPage() {
                     { key: "crates", label: "Crates", render: row => row.crates.toString() }, { key: "soldEggs", label: "Eggs" },
                     { key: "pricePerCrateMinor", label: "Price / crate", render: row => formatMoney(row.pricePerCrateMinor, farm.currency) },
                     { key: "totalAmountMinor", label: "Total", render: row => formatMoney(row.totalAmountMinor, farm.currency) },
-                  ]} rows={periodEggSales} emptyMessage="No egg sales recorded for this layer batch yet." />
+                  ]} rows={periodEggSales} emptyMessage="No egg sales recorded for this layer batch yet." loading={eggRecordsLoading} error={eggRecordsError} onRetry={() => loadEggsForBatch(eggBatchId)} />
               </div>
             </>
           )}
@@ -181,7 +181,7 @@ export default function ProductionPage() {
                     { key: "weightGainKg", label: "Weight gain", render: row => row.weightGainKg == null ? "—" : `${row.weightGainKg} kg` },
                     { key: "feedConsumedKg", label: "Feed consumed (converted)", render: row => row.feedConsumedKg == null ? "—" : `${row.feedConsumedKg} kg` },
                     { key: "fcr", label: "FCR", render: row => row.fcr ?? "—" }, { key: "trend", label: "Trend records", render: row => row.trend?.length ?? 0 },
-                  ]} rows={broilerGrowth ? [{ id: "growth-summary", ...broilerGrowth }] : []} emptyMessage="No growth summary available until weight records have been entered." notApplicable={!broilerBatchId} />
+                  ]} rows={broilerGrowth ? [{ id: "growth-summary", ...broilerGrowth }] : []} emptyMessage="No growth summary available until weight records have been entered." notApplicable={!broilerBatchId} loading={broilerRecordsLoading} error={broilerRecordsError} onRetry={() => loadBroilerForBatch(broilerBatchId)} />
                 <p className="muted">FCR uses converted kilograms of all recorded feed divided by live-weight gain. Configure each non-kg feed type’s kg-per-unit factor in Feed management. If any consumed feed type has an unknown conversion, feed consumed and FCR display — until the factor is configured.</p>
               </div>
 
@@ -199,7 +199,7 @@ export default function ProductionPage() {
                 <DataTable caption="Meat-bird weight records" columns={[
                     { key: "recordDate", label: "Date" }, { key: "sampleQuantity", label: "Sample" }, { key: "totalWeightKg", label: "Total kg" },
                     { key: "averageWeightKg", label: "Average kg" }, { key: "weightGainKg", label: "Gain kg/bird" },
-                  ]} rows={periodBroilerWeights} emptyMessage="No weight records yet. Record a sample above to start the growth trend." />
+                  ]} rows={periodBroilerWeights} emptyMessage="No weight records yet. Record a sample above to start the growth trend." loading={broilerRecordsLoading} error={broilerRecordsError} onRetry={() => loadBroilerForBatch(broilerBatchId)} />
               </div>
 
               <div className="subsection">
@@ -241,7 +241,7 @@ export default function ProductionPage() {
                     { key: "pricePerBirdMinor", label: "Price / bird", render: row => formatMoney(row.pricePerBirdMinor, farm.currency) },
                     { key: "totalAmountMinor", label: "Total", render: row => formatMoney(row.totalAmountMinor, farm.currency) },
                     { key: "customer", label: "Customer" },
-                  ]} rows={periodBroilerSales} emptyMessage="No bird sales recorded for this meat-bird batch yet." />
+                  ]} rows={periodBroilerSales} emptyMessage="No bird sales recorded for this meat-bird batch yet." loading={broilerRecordsLoading} error={broilerRecordsError} onRetry={() => loadBroilerForBatch(broilerBatchId)} />
               </div>
             </>
           )}

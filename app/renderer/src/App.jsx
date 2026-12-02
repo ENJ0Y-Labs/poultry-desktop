@@ -211,9 +211,12 @@ export default function App() {
   const [drugRecords, setDrugRecords] = useState([]);
   const [vaccinationRecords, setVaccinationRecords] = useState([]);
   const [healthBatchId, setHealthBatchId] = useState("");
-  const [healthRecordsLoading, setHealthRecordsLoading] = useState(false);
+  const [healthRecordsLoading, setHealthRecordsLoading] = useState(true);
+  const [healthRecordsError, setHealthRecordsError] = useState("");
   const [expenseForm, setExpenseForm] = useState(emptyExpense);
   const [expenses, setExpenses] = useState([]);
+  const [expensesLoading, setExpensesLoading] = useState(false);
+  const [expensesError, setExpensesError] = useState(null);
   const [expenseBatchFilter, setExpenseBatchFilter] = useState("");
   const [inventoryItems, setInventoryItems] = useState([]);
   const [inventoryItemForm, setInventoryItemForm] = useState(emptyInventoryItem);
@@ -242,6 +245,10 @@ export default function App() {
   const [eggInventory, setEggInventory] = useState(null);
   const [eggCollections, setEggCollections] = useState([]);
   const [eggSales, setEggSales] = useState([]);
+  const [eggRecordsLoading, setEggRecordsLoading] = useState(false);
+  const [eggRecordsError, setEggRecordsError] = useState("");
+  const [broilerRecordsLoading, setBroilerRecordsLoading] = useState(false);
+  const [broilerRecordsError, setBroilerRecordsError] = useState("");
   const [eggCollectionForm, setEggCollectionForm] = useState({
     batchId: "", date: todayLocalDate(), good: "", cracked: "", notes: ""
   });
@@ -288,6 +295,9 @@ export default function App() {
   const [dateRange, setDateRange] = useState(() => createDateRange("LAST_30_DAYS", "Africa/Lagos"));
   const dashboardRequestSequence = useRef(0);
   const healthLoadSequence = useRef(0);
+  const expenseLoadSequence = useRef(0);
+  const eggLoadSequence = useRef(0);
+  const broilerLoadSequence = useRef(0);
   const farmReportRequestSequence = useRef(0);
   const batchReportRequestSequence = useRef(0);
   const [appInfo, setAppInfo] = useState({ version: null, architecture: null, isPackaged: !import.meta.env.DEV, customTitleBar: Boolean(window.poultryDesktop?.supportsCustomTitleBar) });
@@ -519,6 +529,7 @@ export default function App() {
     if (showLoading) setLoading(true);
     setDataLoadError("");
     setError("");
+    setExpensesError(null);
     try {
       const currentFarm = await farmApi.get();
       setFarm(currentFarm);
@@ -564,7 +575,16 @@ export default function App() {
         setExpenseForm(form => ({ ...form, batchId: form.batchId || preferredBatchId }));
         setFeedUsageForm(form => ({ ...form, batchId: form.batchId || preferredBatchId }));
       }
-      setExpenses(await expenseApi.list());
+      setExpensesError("");
+      setExpensesLoading(true);
+      try {
+        setExpenses(await expenseApi.list());
+      } catch (err) {
+        setExpensesError(displayApiError(err));
+        throw err;
+      } finally {
+        setExpensesLoading(false);
+      }
       setCustomers(await customerApi.list());
       setSuppliers(await supplierApi.list());
       setSales(await salesApi.list());
@@ -628,10 +648,17 @@ export default function App() {
     }
   }
   async function retryData() {
+    // Clearing the previous failure must not briefly turn an unqueried empty
+    // table into a successful "no records" state while the retry is in flight.
+    setLoading(true);
     setDataLoadError("");
     setError("");
     setDailyRecordReloadKey(value => value + 1);
-    return initialize({ preserveScreen: true });
+    try {
+      return await initialize({ preserveScreen: true });
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function signOut() {
@@ -883,6 +910,7 @@ export default function App() {
       setHealthRecords([]);
       setDrugRecords([]);
       setVaccinationRecords([]);
+      setHealthRecordsError("");
       setHealthRecordsLoading(false);
       return;
     }
@@ -891,8 +919,8 @@ export default function App() {
     setHealthRecords([]);
     setDrugRecords([]);
     setVaccinationRecords([]);
+    setHealthRecordsError("");
     setHealthRecordsLoading(true);
-    setDataLoadError("");
     try {
       const [health, drugs, vaccinations] = await Promise.all([
         healthApi.listHealth(batchId),
@@ -905,8 +933,7 @@ export default function App() {
       setVaccinationRecords(vaccinations);
     } catch (err) {
       if (requestId !== healthLoadSequence.current) return;
-      setDataLoadError(displayApiError(err));
-      setError(displayApiError(err));
+      setHealthRecordsError(displayApiError(err));
     } finally {
       if (requestId === healthLoadSequence.current) setHealthRecordsLoading(false);
     }
@@ -1098,9 +1125,18 @@ export default function App() {
   }
 
   async function loadExpenses(batchId = expenseBatchFilter) {
+    const requestId = ++expenseLoadSequence.current;
+    setExpenses([]);
+    setExpensesError("");
+    setExpensesLoading(true);
     try {
-      setExpenses(await expenseApi.list(batchId || null));
-    } catch (err) { setDataLoadError(displayApiError(err)); setError(displayApiError(err)); }
+      const records = await expenseApi.list(batchId || null);
+      if (requestId === expenseLoadSequence.current) setExpenses(records);
+    } catch (err) {
+      if (requestId === expenseLoadSequence.current) setExpensesError(displayApiError(err));
+    } finally {
+      if (requestId === expenseLoadSequence.current) setExpensesLoading(false);
+    }
   }
   async function loadSales() {
     try { setSales(await salesApi.list()); }
@@ -1464,20 +1500,36 @@ export default function App() {
   }
 
   async function loadBroilerForBatch(batchId) {
+    const requestId = ++broilerLoadSequence.current;
     if (!batchId) {
-      setBroilerGrowth(null); setBroilerWeights([]); setBroilerSales([]);
+      setBroilerGrowth(null);
+      setBroilerWeights([]);
+      setBroilerSales([]);
+      setBroilerRecordsError("");
+      setBroilerRecordsLoading(false);
       return;
     }
+    setBroilerGrowth(null);
+    setBroilerWeights([]);
+    setBroilerSales([]);
+    setBroilerRecordsError("");
+    setBroilerRecordsLoading(true);
     try {
       const [growth, weights, sales] = await Promise.all([
         broilerApi.growth(batchId),
         broilerApi.weights(batchId),
         broilerApi.sales(batchId),
       ]);
+      if (requestId !== broilerLoadSequence.current) return;
       setBroilerGrowth(growth);
       setBroilerWeights(weights);
       setBroilerSales(sales);
-    } catch (err) { setDataLoadError(displayApiError(err)); setError(displayApiError(err)); }
+    } catch (err) {
+      if (requestId !== broilerLoadSequence.current) return;
+      setBroilerRecordsError(displayApiError(err));
+    } finally {
+      if (requestId === broilerLoadSequence.current) setBroilerRecordsLoading(false);
+    }
   }
 
   async function saveWeight(event) {
@@ -1542,20 +1594,36 @@ export default function App() {
   }
 
   async function loadEggsForBatch(batchId) {
+    const requestId = ++eggLoadSequence.current;
     if (!batchId) {
-      setEggInventory(null); setEggCollections([]); setEggSales([]);
+      setEggInventory(null);
+      setEggCollections([]);
+      setEggSales([]);
+      setEggRecordsError("");
+      setEggRecordsLoading(false);
       return;
     }
+    setEggInventory(null);
+    setEggCollections([]);
+    setEggSales([]);
+    setEggRecordsError("");
+    setEggRecordsLoading(true);
     try {
       const [inventory, collections, sales] = await Promise.all([
         eggApi.inventory(batchId),
         eggApi.listCollections(batchId),
         eggApi.listSales(batchId),
       ]);
+      if (requestId !== eggLoadSequence.current) return;
       setEggInventory(inventory);
       setEggCollections(collections);
       setEggSales(sales);
-    } catch (err) { setDataLoadError(displayApiError(err)); setError(displayApiError(err)); }
+    } catch (err) {
+      if (requestId !== eggLoadSequence.current) return;
+      setEggRecordsError(displayApiError(err));
+    } finally {
+      if (requestId === eggLoadSequence.current) setEggRecordsLoading(false);
+    }
   }
 
   async function saveEggCollection(event) {
@@ -1936,7 +2004,7 @@ export default function App() {
     }
   }
 
-  const pageModel = { currentUser, batchCreateError, draftStatuses, discardDraft, markDraftReviewed, reportExporting,  signOut, themePreference, dataLoadError, retryData, dateRange, setDateRange: updateDateRange, batchDashboardLoading, reportLoading, batchReportLoading, changeThemePreference, dailyRecordLoading, suppliers, supplierForm, setSupplierForm, saveSupplier, archiveSupplier, editingSupplierId, editSupplier, cancelSupplierEdit, editingCustomerId, editCustomer, cancelCustomerEdit, editingInventoryItemId, editInventoryItem, cancelInventoryItemEdit, editingFeedTypeId, editFeedType, cancelFeedTypeEdit, editingBatchId, setEditingBatchId, batchSetupForm, setBatchSetupForm, saveBatchSetup, editBatchSetup, cancelBatchSetup, formatMoney, formatQuantity, formatPercent, formatKg, formatMetric, formatCount, displayApiError, notify, emptyWeight, emptyBirdSale, emptyPricing, emptyFarm, emptyHouse, emptyBatch, emptyCost, emptyFeedType, emptyFeedPurchase, emptyFeedUsage, emptyDaily, emptyPopulationEvent, emptyHealth, emptyDrug, emptyVaccination, emptyExpense, emptyCustomer, emptyInventoryItem, emptyInventoryMovement, farm, setFarm, farmForm, setFarmForm, houses, setHouses, batches, setBatches, batchForm, setBatchForm, costForm, setCostForm, feedTypes, setFeedTypes, feedInventory, setFeedInventory, feedTypeForm, setFeedTypeForm, feedPurchaseForm, setFeedPurchaseForm, feedUsageForm, setFeedUsageForm, dailyForm, setDailyForm, dailyRecord, setDailyRecord, mortalityForm, setMortalityForm, mortalityModalSignal, setMortalityModalSignal, feedUsageModalSignal, setFeedUsageModalSignal, feedPurchaseModalSignal, setFeedPurchaseModalSignal, cullingForm, setCullingForm, healthForm, setHealthForm, drugForm, setDrugForm, vaccinationForm, setVaccinationForm, healthBatchId, setHealthBatchId, healthRecordsLoading, healthRecords, setHealthRecords, drugRecords, setDrugRecords, vaccinationRecords, setVaccinationRecords, expenseForm, setExpenseForm, expenses, setExpenses, expenseBatchFilter, setExpenseBatchFilter, inventoryItems, setInventoryItems, inventoryItemForm, setInventoryItemForm, inventoryMovementForm, setInventoryMovementForm, inventoryMovements, setInventoryMovements, customers, setCustomers, customerForm, setCustomerForm, sales, setSales, eggBatchId, setEggBatchId, broilerBatchId, setBroilerBatchId, broilerGrowth, setBroilerGrowth, broilerWeights, setBroilerWeights, broilerSales, setBroilerSales, birdSalePopulation, loadBirdSalePopulation, weightForm, setWeightForm, birdSaleForm, setBirdSaleForm, pricingSettings, setPricingSettings, pricing, setPricing, pricingForm, setPricingForm, eggInventory, setEggInventory, eggCollections, setEggCollections, eggSales, setEggSales, eggCollectionForm, setEggCollectionForm, eggSaleForm, setEggSaleForm, houseForm, setHouseForm, crateSize, setCrateSize, defaultWater, setDefaultWater, waterSizes, setWaterSizes, waterUnitLabel, setWaterUnitLabel, loading, setLoading, saving, setSaving, error, setError, dashboard, setDashboard, attention, setAttention, auditRows, setAuditRows, expenseCategories, setExpenseCategories, expenseCategoryForm, setExpenseCategoryForm, account, setAccount, accountForm, setAccountForm, applicationSettings, setApplicationSettings, backupSettings, setBackupSettings, selectedBatchId, setSelectedBatchId, batchDashboard, setBatchDashboard, farmReport, setFarmReport, batchReport, setBatchReport, reportAsOf, setReportAsOf, load, loadReport, loadBatchReport, exportCsv, exportPdf, loadBatchDashboard, loadDashboard, submitFarm, saveFarm, createExpenseCategory, archiveExpenseCategory, saveAccount, saveApplicationSettings, chooseBackupSettingsDirectory, saveBackupSettings, createBackup, restoreBackup, saveSettings, loadExpenses, loadSales, saveCustomer, saveInventoryItem, loadInventoryMovements, saveInventoryMovement, saveExpense, createBatch, resetBatchCreateKey, cancelBatch, addBirdCost, purchaseFeed, useFeed, feedQuantity, parseWaterEntries, saveDailyRecord, recordPopulationEvent, loadPricingForBatch, savePricingSettings, loadBroilerForBatch, saveWeight, saveBirdSale, loadEggsForBatch, saveEggCollection, saveEggSale, saveHealth, saveDrug, saveVaccination, loadHealthForBatch, markBatchSold, reopenBatch, addHouse: saveHouse, editHouse, editingHouseId, cancelHouseEdit, populationAdjustmentForm, setPopulationAdjustmentForm, populationAdjustments, savePopulationAdjustment, markPopulationEstimated };
+  const pageModel = { currentUser, batchCreateError, draftStatuses, discardDraft, markDraftReviewed, reportExporting,  signOut, themePreference, dataLoadError, retryData, dateRange, setDateRange: updateDateRange, batchDashboardLoading, reportLoading, batchReportLoading, changeThemePreference, dailyRecordLoading, suppliers, supplierForm, setSupplierForm, saveSupplier, archiveSupplier, editingSupplierId, editSupplier, cancelSupplierEdit, editingCustomerId, editCustomer, cancelCustomerEdit, editingInventoryItemId, editInventoryItem, cancelInventoryItemEdit, editingFeedTypeId, editFeedType, cancelFeedTypeEdit, editingBatchId, setEditingBatchId, batchSetupForm, setBatchSetupForm, saveBatchSetup, editBatchSetup, cancelBatchSetup, formatMoney, formatQuantity, formatPercent, formatKg, formatMetric, formatCount, displayApiError, notify, emptyWeight, emptyBirdSale, emptyPricing, emptyFarm, emptyHouse, emptyBatch, emptyCost, emptyFeedType, emptyFeedPurchase, emptyFeedUsage, emptyDaily, emptyPopulationEvent, emptyHealth, emptyDrug, emptyVaccination, emptyExpense, emptyCustomer, emptyInventoryItem, emptyInventoryMovement, farm, setFarm, farmForm, setFarmForm, houses, setHouses, batches, setBatches, batchForm, setBatchForm, costForm, setCostForm, feedTypes, setFeedTypes, feedInventory, setFeedInventory, feedTypeForm, setFeedTypeForm, feedPurchaseForm, setFeedPurchaseForm, feedUsageForm, setFeedUsageForm, dailyForm, setDailyForm, dailyRecord, setDailyRecord, mortalityForm, setMortalityForm, mortalityModalSignal, setMortalityModalSignal, feedUsageModalSignal, setFeedUsageModalSignal, feedPurchaseModalSignal, setFeedPurchaseModalSignal, cullingForm, setCullingForm, healthForm, setHealthForm, drugForm, setDrugForm, vaccinationForm, setVaccinationForm, healthBatchId, setHealthBatchId, healthRecordsLoading, healthRecordsError, healthRecords, setHealthRecords, expensesLoading, expensesError, eggRecordsLoading, eggRecordsError, broilerRecordsLoading, broilerRecordsError, drugRecords, setDrugRecords, vaccinationRecords, setVaccinationRecords, expenseForm, setExpenseForm, expenses, setExpenses, expenseBatchFilter, setExpenseBatchFilter, inventoryItems, setInventoryItems, inventoryItemForm, setInventoryItemForm, inventoryMovementForm, setInventoryMovementForm, inventoryMovements, setInventoryMovements, customers, setCustomers, customerForm, setCustomerForm, sales, setSales, eggBatchId, setEggBatchId, broilerBatchId, setBroilerBatchId, broilerGrowth, setBroilerGrowth, broilerWeights, setBroilerWeights, broilerSales, setBroilerSales, birdSalePopulation, loadBirdSalePopulation, weightForm, setWeightForm, birdSaleForm, setBirdSaleForm, pricingSettings, setPricingSettings, pricing, setPricing, pricingForm, setPricingForm, eggInventory, setEggInventory, eggCollections, setEggCollections, eggSales, setEggSales, eggCollectionForm, setEggCollectionForm, eggSaleForm, setEggSaleForm, houseForm, setHouseForm, crateSize, setCrateSize, defaultWater, setDefaultWater, waterSizes, setWaterSizes, waterUnitLabel, setWaterUnitLabel, loading, setLoading, saving, setSaving, error, setError, dashboard, setDashboard, attention, setAttention, auditRows, setAuditRows, expenseCategories, setExpenseCategories, expenseCategoryForm, setExpenseCategoryForm, account, setAccount, accountForm, setAccountForm, applicationSettings, setApplicationSettings, backupSettings, setBackupSettings, selectedBatchId, setSelectedBatchId, batchDashboard, setBatchDashboard, farmReport, setFarmReport, batchReport, setBatchReport, reportAsOf, setReportAsOf, load, loadReport, loadBatchReport, exportCsv, exportPdf, loadBatchDashboard, loadDashboard, submitFarm, saveFarm, createExpenseCategory, archiveExpenseCategory, saveAccount, saveApplicationSettings, chooseBackupSettingsDirectory, saveBackupSettings, createBackup, restoreBackup, saveSettings, loadExpenses, loadSales, saveCustomer, saveInventoryItem, loadInventoryMovements, saveInventoryMovement, saveExpense, createBatch, resetBatchCreateKey, cancelBatch, addBirdCost, purchaseFeed, useFeed, feedQuantity, parseWaterEntries, saveDailyRecord, recordPopulationEvent, loadPricingForBatch, savePricingSettings, loadBroilerForBatch, saveWeight, saveBirdSale, loadEggsForBatch, saveEggCollection, saveEggSale, saveHealth, saveDrug, saveVaccination, loadHealthForBatch, markBatchSold, reopenBatch, addHouse: saveHouse, editHouse, editingHouseId, cancelHouseEdit, populationAdjustmentForm, setPopulationAdjustmentForm, populationAdjustments, savePopulationAdjustment, markPopulationEstimated };
 
   return (
     <AppShell farm={farm || { name: "Farm workspace", location: "", currency: "", timezone: "" }} userRole={currentUser?.role || "WORKER"} onSignOut={signOut} error={error} appInfo={appInfo} onRetry={retryData} onQuickAction={handleQuickAction} batches={batches} selectedBatchId={selectedBatchId} feedTypes={feedTypes} feedInventory={feedInventory} inventoryItems={inventoryItems} attention={attention} startPage={applicationSettings.startPage} startPageReady={settingsReady}>

@@ -78,15 +78,45 @@ const contextValue = {
   saveExpense: vi.fn(),
 };
 
-function renderCustomers() {
+function renderCustomers(activeTab = "customers", context = contextValue) {
   return render(
-    <NavigationContext.Provider value={{ activePage: "sales-money", activeTab: "customers" }}>
-      <FarmManagerContext.Provider value={contextValue}>
+    <NavigationContext.Provider value={{ activePage: "sales-money", activeTab }}>
+      <FarmManagerContext.Provider value={context}>
         <SalesMoneyPage />
       </FarmManagerContext.Provider>
     </NavigationContext.Provider>
   );
 }
+
+describe("SalesMoneyPage data retrieval states", () => {
+  it("shows loading instead of an empty expense ledger while the selected filter is queried", () => {
+    renderCustomers("expenses", {
+      ...contextValue,
+      expenses: [],
+      expensesLoading: true,
+      expensesError: "",
+    });
+
+    expect(screen.getByRole("table", { name: "Expenses ledger" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading records");
+    expect(screen.queryByText("Nothing here yet")).not.toBeInTheDocument();
+  });
+
+  it("shows a retry action when the expense query fails", () => {
+    const loadExpenses = vi.fn();
+    renderCustomers("expenses", {
+      ...contextValue,
+      expenses: [],
+      expensesLoading: false,
+      expensesError: "Expense history could not be loaded.",
+      loadExpenses,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(loadExpenses).toHaveBeenCalledWith("");
+    expect(screen.getByRole("alert")).toHaveTextContent("Expense history could not be loaded.");
+  });
+});
 
 describe("SalesMoneyPage contextual customer details", () => {
   it("shows customer purchase summaries and deeper sales history without repeating table notes", () => {
