@@ -628,10 +628,17 @@ export default function App() {
     }
   }
   async function retryData() {
+    // Clearing the previous failure must not briefly turn an unqueried empty
+    // table into a successful "no records" state while the retry is in flight.
+    setLoading(true);
     setDataLoadError("");
     setError("");
     setDailyRecordReloadKey(value => value + 1);
-    return initialize({ preserveScreen: true });
+    try {
+      return await initialize({ preserveScreen: true });
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function signOut() {
