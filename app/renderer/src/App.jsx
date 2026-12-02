@@ -912,9 +912,6 @@ export default function App() {
 
     function refreshAfterMutation(event) {
       const path = event.detail?.path || "";
-      const affectsHealth = path === "/imports/csv/health"
-        || /^\/batches\/[^/]+\/(?:health|drugs|vaccinations)(?:\/|$)/.test(path);
-      if (affectsHealth && healthBatchId) void loadHealthForBatch(healthBatchId);
       const affectsDashboard = /^\/(?:farm(?:\/settings)?|farm\/houses|batches|feed|expenses|inventory|sales|pricing|settings|backup)(?:\/|$)/.test(path);
       if (!affectsDashboard) return;
 
