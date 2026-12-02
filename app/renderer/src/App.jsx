@@ -1604,7 +1604,6 @@ export default function App() {
         action: healthForm.action.trim(),
       });
       await discardDraft("health", false);
-      setHealthRecords(await healthApi.listHealth(healthForm.batchId));
       setHealthForm(form => ({ ...emptyHealth, batchId: form.batchId }));
     } catch (err) { setError(displayApiError(err)); } finally { setSaving(false); }
   }
@@ -1620,7 +1619,6 @@ export default function App() {
         reason: drugForm.reason.trim(),
       });
       await discardDraft("drug", false);
-      setDrugRecords(await healthApi.listDrugs(drugForm.batchId));
       setDrugForm(form => ({ ...emptyDrug, batchId: form.batchId }));
     } catch (err) { setError(displayApiError(err)); } finally { setSaving(false); }
   }
@@ -1636,7 +1634,6 @@ export default function App() {
         notes: vaccinationForm.notes.trim() || null,
       });
       await discardDraft("vaccination", false);
-      setVaccinationRecords(await healthApi.listVaccinations(vaccinationForm.batchId));
       setVaccinationForm(form => ({ ...emptyVaccination, batchId: form.batchId }));
     } catch (err) { setError(displayApiError(err)); } finally { setSaving(false); }
   }
