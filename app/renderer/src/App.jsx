@@ -886,6 +886,11 @@ export default function App() {
       setHealthRecordsLoading(false);
       return;
     }
+    // Do not leave the previous batch's rows visible while the three histories reload.
+    // All Health tabs share this one batch context, so clear them as one unit.
+    setHealthRecords([]);
+    setDrugRecords([]);
+    setVaccinationRecords([]);
     setHealthRecordsLoading(true);
     setDataLoadError("");
     try {
