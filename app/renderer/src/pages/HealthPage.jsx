@@ -17,9 +17,19 @@ import DataTable from "../components/DataTable.jsx";
 
 export default function HealthPage() {
   const { error } = useContext(FarmManagerContext);
-  const { formatMoney, farm, batches, healthBatchId, setHealthBatchId, healthRecordsLoading, healthForm, setHealthForm, drugForm, setDrugForm, vaccinationForm, setVaccinationForm, emptyHealth, emptyDrug, emptyVaccination, healthRecords, drugRecords, vaccinationRecords, saving, saveHealth, saveDrug, saveVaccination, loadHealthForBatch } = useContext(FarmManagerContext);
+  const { formatMoney, farm, batches, selectedBatchId, healthBatchId, setHealthBatchId, healthRecordsLoading, healthForm, setHealthForm, drugForm, setDrugForm, vaccinationForm, setVaccinationForm, emptyHealth, emptyDrug, emptyVaccination, healthRecords, drugRecords, vaccinationRecords, saving, saveHealth, saveDrug, saveVaccination, loadHealthForBatch } = useContext(FarmManagerContext);
   const batchOptions = <><option value="">Batch</option>{batches.filter(batch => batch.status === "ACTIVE").map(batch => <option key={batch.id} value={batch.id}>{batch.code}</option>)}</>;
-  useEffect(() => { void loadHealthForBatch(healthBatchId); }, [healthBatchId, loadHealthForBatch]);
+  useEffect(() => {
+    const selectedBatchExists = batches.some(batch => batch.id === healthBatchId);
+    if (batches.length > 0 && !selectedBatchExists) {
+      const preferredBatch = batches.find(batch => batch.id === selectedBatchId)
+        || batches.find(batch => batch.status === "ACTIVE")
+        || batches[0];
+      setHealthBatchId(preferredBatch.id);
+      return;
+    }
+    void loadHealthForBatch(healthBatchId);
+  }, [batches, healthBatchId, selectedBatchId, setHealthBatchId, loadHealthForBatch]);
 
   return (
     <PageTemplate className="grid pomas-page page-health">
