@@ -1519,7 +1519,6 @@ export default function App() {
     } catch (err) {
       if (requestId !== broilerLoadSequence.current) return;
       setBroilerRecordsError(displayApiError(err));
-      setError(displayApiError(err));
     } finally {
       if (requestId === broilerLoadSequence.current) setBroilerRecordsLoading(false);
     }
@@ -1614,7 +1613,6 @@ export default function App() {
     } catch (err) {
       if (requestId !== eggLoadSequence.current) return;
       setEggRecordsError(displayApiError(err));
-      setError(displayApiError(err));
     } finally {
       if (requestId === eggLoadSequence.current) setEggRecordsLoading(false);
     }
