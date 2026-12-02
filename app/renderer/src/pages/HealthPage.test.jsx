@@ -19,6 +19,7 @@ function createContext(overrides = {}) {
     formatMoney: value => String(value ?? 0),
     farm: { currency: "NGN" },
     batches,
+    selectedBatchId: "batch-1",
     healthBatchId: "batch-1",
     setHealthBatchId: vi.fn(),
     healthRecordsLoading: false,
@@ -78,6 +79,13 @@ describe("HealthPage batch context", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Health history batch" }), {
       target: { value: "batch-2" },
     });
+
+    await waitFor(() => expect(context.loadHealthForBatch).toHaveBeenCalledWith("batch-2"));
+  });
+
+  it("chooses the preferred batch and loads all histories when no Health batch is selected", async () => {
+    const context = createContext({ healthBatchId: "", selectedBatchId: "batch-2" });
+    renderHealthWithState(context);
 
     await waitFor(() => expect(context.loadHealthForBatch).toHaveBeenCalledWith("batch-2"));
   });
