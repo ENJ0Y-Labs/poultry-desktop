@@ -13,6 +13,10 @@ Use `app/renderer/src/components/EmptyState.jsx` for page-level states and `Data
 
 The table component resolves states in this order: retrieval error, loading, not applicable, filtered no-results, then first-use no-records. Existing callers can keep using `emptyMessage`; it becomes the explanatory text for a first-use table state. Pass `filtered` and `onClearFilters` for a filtered empty result, and pass `loading`, `error`, and `onRetry` when the owning data loader exposes those states. The shared table also reads the app-level retrieval failure and retry callback from `FarmManagerContext`: it shows an error state when no rows are available, but keeps already-loaded rows visible with an error notice if a later refresh fails. Reports, the batch dashboard, Daily Work saved activity, Feed & Stock opening balances, and production trend charts expose their own loading/retry states.
 
+## Retry behavior
+
+A table-level retry clears the previous retrieval error and starts a visible app-level loading state before requesting farm data again. Keep that loading state active until the retry finishes, including authentication/status checks, so an empty table cannot briefly claim that no records exist while its replacement request is still pending. A failed retry returns to the error state; a successful empty response may then show the first-use no-records state.
+
 ## Product rules
 
 - A successful empty response is not an error.
