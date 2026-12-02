@@ -21,7 +21,9 @@ export default function DataTable({
   enableFilters = true, rowActions,
 }) {
   const context = useContext(FarmManagerContext);
-  const retrievalError = error || context?.dataLoadError;
+  // An explicit empty string means this table's own request is healthy; do not
+  // leak an unrelated module's app-level retrieval error into this table.
+  const retrievalError = error ?? context?.dataLoadError;
   const isLoading = loading || Boolean(context?.loading);
   const retry = onRetry || context?.retryData;
   const storageKey = `pomas:table-filters:${caption}`;
