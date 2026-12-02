@@ -925,7 +925,7 @@ export default function App() {
 
     window.addEventListener("pomas:data-mutated", refreshAfterMutation);
     return () => window.removeEventListener("pomas:data-mutated", refreshAfterMutation);
-  }, [farm, selectedBatchId, batches, healthBatchId, dateRange.from, dateRange.to, loadHealthForBatch]);
+  }, [farm, selectedBatchId, batches, dateRange.from, dateRange.to]);
   useEffect(() => {
     if (selectedBatchId && batches.some(batch => batch.id === selectedBatchId)) {
       loadBatchDashboard(selectedBatchId);
