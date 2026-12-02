@@ -90,7 +90,7 @@ describe("HealthPage batch context", () => {
     await waitFor(() => expect(context.loadHealthForBatch).toHaveBeenCalledWith("batch-2"));
   });
 
-  it.each(["health", "drugs", "vaccination"])("shows a loading state for the %s history while its shared request is pending", tab => {
+  it.each(["health-record", "drugs", "vaccination"])("shows a loading state for the %s history while its shared request is pending", tab => {
     renderHealth(createContext({ healthRecordsLoading: true, healthRecordsError: "" }), tab);
     expect(screen.getByRole("status")).toHaveTextContent("Loading records");
     expect(screen.queryByText("Nothing here yet")).not.toBeInTheDocument();
