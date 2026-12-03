@@ -258,6 +258,10 @@ public class FeedService {
                 quantityMilli, request.totalCostMinor(), type.brand());
     }
 
+    public List<FeedPurchaseHistoryResponse> purchaseHistory() {
+        return repository.findPurchaseHistory(repository.farmId());
+    }
+
     public List<FeedInventoryResponse> inventory(LocalDate asOf) {
         LocalDate effective = asOf == null ? LocalDate.now() : asOf;
         List<FeedInventoryResponse> result = new ArrayList<>();
