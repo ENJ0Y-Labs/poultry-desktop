@@ -503,6 +503,10 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
               ))}
             </nav>
           )}
+          {userRole === "VIEWER" && <div className="viewer-access-banner" role="status">
+            <strong>Read-only access</strong>
+            <span>You can explore farm records, dashboards and reports. Changes are disabled for this account.</span>
+          </div>}
           <NavigationContext.Provider value={{ activePage: active, activeTab, userRole }}>
             {children}
           </NavigationContext.Provider>
