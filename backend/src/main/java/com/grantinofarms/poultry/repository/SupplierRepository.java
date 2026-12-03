@@ -4,6 +4,7 @@ import com.grantinofarms.poultry.dto.SupplierResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public class SupplierRepository {
@@ -14,18 +15,32 @@ public class SupplierRepository {
         return jdbc.query("""
                 SELECT id,farm_id,name,supplier_type,phone,email,address,notes,status
                 FROM suppliers WHERE farm_id=? ORDER BY name
-                """,(rs,n)->new SupplierResponse(rs.getString("id"),rs.getString("farm_id"),rs.getString("name"),
-                rs.getString("supplier_type"),rs.getString("phone"),rs.getString("email"),rs.getString("address"),
-                rs.getString("notes"),rs.getString("status")),farmId);
+                """,(rs,n)->map(rs.getString("id"),rs.getString("farm_id"),rs.getString("name"),
+                rs.getString("supplier_type"),rs.getString("phone"),rs.getString("email"),
+                rs.getString("address"),rs.getString("notes"),rs.getString("status")),farmId);
     }
 
     public SupplierResponse find(String farmId,String id){
         return jdbc.query("""
                 SELECT id,farm_id,name,supplier_type,phone,email,address,notes,status
                 FROM suppliers WHERE farm_id=? AND id=?
-                """,(rs,n)->new SupplierResponse(rs.getString("id"),rs.getString("farm_id"),rs.getString("name"),
-                rs.getString("supplier_type"),rs.getString("phone"),rs.getString("email"),rs.getString("address"),
-                rs.getString("notes"),rs.getString("status")),farmId,id).stream().findFirst().orElse(null);
+                """,(rs,n)->map(rs.getString("id"),rs.getString("farm_id"),rs.getString("name"),
+                rs.getString("supplier_type"),rs.getString("phone"),rs.getString("email"),
+                rs.getString("address"),rs.getString("notes"),rs.getString("status")),farmId,id)
+                .stream().findFirst().orElse(null);
+    }
+
+    private SupplierResponse map(String id,String farmId,String name,String type,String legacyPhone,
+                                 String email,String address,String notes,String status) {
+        List<String> numbers = jdbc.query("""
+                SELECT phone_number FROM supplier_phone_numbers
+                WHERE supplier_id=? ORDER BY position
+                """,(rs,n)->rs.getString("phone_number"),id);
+        if (numbers.isEmpty() && legacyPhone != null && !legacyPhone.isBlank()) {
+            numbers = List.of(legacyPhone);
+        }
+        String primaryPhone = numbers.isEmpty() ? null : numbers.get(0);
+        return new SupplierResponse(id,farmId,name,type,primaryPhone,numbers,email,address,notes,status);
     }
 
     public void insert(String id,String farmId,String name,String phone,String email,String address,String notes,String now){
@@ -40,5 +55,15 @@ public class SupplierRepository {
                 UPDATE suppliers SET name=?,phone=?,email=?,address=?,notes=?,status=?,updated_at=?
                 WHERE id=? AND farm_id=?
                 """,name,phone,email,address,notes,status,now,id,farmId);
+    }
+
+    public void replacePhoneNumbers(String supplierId,List<String> phoneNumbers,String now) {
+        jdbc.update("DELETE FROM supplier_phone_numbers WHERE supplier_id=?",supplierId);
+        for (int index=0; index<phoneNumbers.size(); index++) {
+            jdbc.update("""
+                    INSERT INTO supplier_phone_numbers(id,supplier_id,phone_number,position,created_at)
+                    VALUES(?,?,?,?,?)
+                    """,UUID.randomUUID().toString(),supplierId,phoneNumbers.get(index),index,now);
+        }
     }
 }
