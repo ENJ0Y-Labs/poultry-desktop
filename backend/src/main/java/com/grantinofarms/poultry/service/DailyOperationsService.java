@@ -31,7 +31,13 @@ public class DailyOperationsService {
     @Transactional
     public DailyRecordResponse create(String batchId, DailyRecordRequest request) {
         String farmId = requireActiveBatch(batchId);
+        boolean worker = "WORKER".equals(CurrentUserContext.getRole());
+        String actorId = worker ? RoleAuthorization.requireAuthenticated() : CurrentUserContext.get();
         LocalDate placement = repository.placementDate(batchId);
+        if (worker && !WorkerDayPolicy.today(java.time.Clock.systemUTC()).equals(request.recordDate())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "WORKER_DAY_LOCKED",
+                    "Workers can only create or edit records for the current Africa/Lagos farm day.");
+        }
         if (request.recordDate().isBefore(placement)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_DAILY_RECORD_DATE",
                     "Daily records cannot be dated before the batch placement date.");
@@ -41,11 +47,15 @@ public class DailyOperationsService {
         String now = java.time.Instant.now().toString();
         boolean created = existingId == null;
         String id = created ? UUID.randomUUID().toString() : existingId;
+        if (worker && !created && !actorId.equals(repository.dailyRecordCreatedBy(existingId))) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "WORKER_RECORD_NOT_OWNED",
+                    "Workers can only edit daily records they created.");
+        }
 
         validateWaterEntries(request.waterContainers(), farmId);
         try {
             if (created) {
-                repository.insertDailyRecord(id, batchId, request.recordDate(), clean(request.notes()), now);
+                repository.insertDailyRecord(id, batchId, request.recordDate(), clean(request.notes()), now, worker ? actorId : null);
             } else {
                 // Null means that this form did not edit the field. Never erase another form's data.
                 if (request.notes() != null && !request.notes().isBlank()) {
@@ -87,11 +97,21 @@ public class DailyOperationsService {
 
     public DailyRecordResponse get(String batchId, LocalDate date) {
         requireBatch(batchId);
+        if ("WORKER".equals(CurrentUserContext.getRole())
+                && !WorkerDayPolicy.today(java.time.Clock.systemUTC()).equals(date)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "WORKER_HISTORY_FORBIDDEN",
+                    "Workers can only view records for the current Africa/Lagos farm day.");
+        }
         return build(batchId, date);
     }
 
     public List<DailyRecordResponse> list(String batchId, LocalDate from, LocalDate to) {
         requireBatch(batchId);
+        if ("WORKER".equals(CurrentUserContext.getRole())) {
+            LocalDate today = WorkerDayPolicy.today(java.time.Clock.systemUTC());
+            from = today;
+            to = today;
+        }
         String timezone = repository.farmTimezoneForBatch(batchId);
         if (timezone == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "BATCH_NOT_FOUND", "Batch not found.");
