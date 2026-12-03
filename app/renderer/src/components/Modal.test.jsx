@@ -3,6 +3,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import { ConfirmAction, Modal, ModalForm } from "./Modal.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import ValidatedForm from "./ValidatedForm.jsx";
 
 describe("Modal", () => {
@@ -79,6 +80,7 @@ describe("Modal", () => {
 
   it("shows a review before submitting a standard input modal and allows editing", async () => {
     const submit = vi.fn().mockResolvedValue(undefined);
+    // eslint-disable-next-line no-unused-vars -- rendered as a JSX component below
     function Harness() {
       const [name, setName] = useState("Starter feed");
       return (
@@ -111,7 +113,7 @@ describe("Modal", () => {
 
   it("does not add a duplicate review step to an existing multi-step workflow", () => {
     render(<ModalForm title="Batch" triggerLabel="Add batch">
-      <form>
+      <form onSubmit={event => event.preventDefault()}>
         <nav className="workflow-progress" aria-label="Form progress" />
         <button type="submit">Save batch</button>
       </form>
