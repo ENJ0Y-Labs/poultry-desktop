@@ -23,8 +23,15 @@ the existing page/context and Spring Boot layers.
   the available window height.
 - Loading prevents dismissal and duplicate form submission. Errors are exposed
   through an alert region.
-- Keep only one dialog active at a time. Do not put multi-step workflows,
-  import previews, or large data tables inside a modal.
+- Standard input forms opened through `ModalForm` first show a read-only review
+  of their entered values. **Edit details** returns to the original form without
+  clearing values; **Confirm and save** invokes the existing submit handler.
+  Password values are never displayed. Hidden, disabled, and non-data controls
+  are omitted from the summary.
+- Existing `MultiStepForm` workflows retain their own final review step and
+  must not receive a second generic review.
+- Keep only one dialog active at a time. Do not put import previews or large
+  data tables inside a modal.
 
 ## Forms migrated
 
