@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+// eslint-disable-next-line no-unused-vars
 import WorkerDailyOperationsPage from "./WorkerDailyOperationsPage.jsx";
 import { dailyApi, reportSubmissionApi } from "../services/api.js";
 
