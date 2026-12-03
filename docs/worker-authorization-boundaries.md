@@ -12,6 +12,10 @@ A Worker is allowed to use only their own report-submission workflow, their own 
 - Manager/Administrator capabilities must never be granted by a client-supplied role, route, query parameter, submission ID, or assignment.
 - Keep farm scope and authenticated identity sourced from the server-side session and database. Never trust user IDs supplied by the renderer for authorization.
 
+## Viewer authorization boundaries
+
+Viewer is a separate persisted role, not a frontend-only label. The request filter allows only GET/HEAD requests to the farm API and explicitly excludes settings, backup/restore, audit, account administration, incidents, report submissions and review workflows. Viewer navigation is limited to dashboards, operational modules, financial information and reports. The Viewer cannot use mutation endpoints even when calling them directly.
+
 ## Regression coverage
 
 SecurityAcceptanceIntegrationTest exercises the real Spring MVC filter/controller/service path with authentication required. It creates a submission as Worker A and attempts read, edit, submit, attachment listing, and comment access as Worker B. It also attempts direct Manager Review and Administrator endpoints as Worker B. Expected outcomes are 404 SUBMISSION_NOT_FOUND for another user's private submission and 403 ROLE_FORBIDDEN for privileged actions.
