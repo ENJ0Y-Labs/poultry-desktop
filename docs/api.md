@@ -145,6 +145,7 @@ Configurable expense categories:
 ## Inventory
 
 - GET `/inventory/items`
+- POST `/inventory/items/{id}/purchases` records a drug, vaccine or supply purchase atomically: one RECEIVE movement and one linked expense. The request accepts purchase date, positive quantity, total cost in minor units, optional active supplier, optional batch and notes. Feed purchases remain in the dedicated feed purchase workflow.
 - POST `/inventory/items`
 - POST `/inventory/items/{id}/archive`
 - GET `/inventory/movements`

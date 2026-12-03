@@ -1,6 +1,6 @@
 # Database schema
 
-SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V41.
+SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V42.
 
 ## Design rules
 
@@ -146,7 +146,7 @@ Append-only target/working margin changes.
 
 ### `expenses`
 
-Shared expense ledger. Expenses may be farm-level or batch-associated.
+Shared expense ledger. Expenses may be farm-level or batch-associated. V42 adds an optional supplier reference. Generic inventory purchases create one linked expense using reference type INVENTORY_PURCHASE and the inventory movement ID as reference ID.
 
 ### `expense_categories`
 
@@ -168,7 +168,7 @@ Farm-scoped non-feed stock definitions. Categories include DRUG, VACCINE and SUP
 
 ### `inventory_movements`
 
-Append-only inventory transactions. RECEIVE and ADJUST_IN increase stock; ISSUE, ADJUST_OUT and WASTE reduce it.
+Append-only inventory transactions. RECEIVE and ADJUST_IN increase stock; ISSUE, ADJUST_OUT and WASTE reduce it. V42 adds optional supplier and total purchase cost metadata to purchase receipts.
 
 Feed inventory remains on the dedicated feed/FIFO path rather than being duplicated in the generic inventory ledger.
 
@@ -316,6 +316,7 @@ Broad progression:
 - V37: emergency incidents/events, Manager notifications, configurable report schedules/thresholds, and version-bound BLOB evidence attachments\n- V38: idempotent report submission and lifecycle hardening\n- V39: Main Administrator identity and hashed factory-reset PIN/lockout credentials
 - V40: Allow unknown historical drug costs without creating zero-value expenses
 - V41: Multiple ordered supplier phone numbers, preserving existing supplier phone values
+- V42: Supplier-linked expenses and purchase cost/supplier metadata for generic inventory receipts
 - V31: append-only feed opening balances
 - V32: normalized multi-type feed applicability
 

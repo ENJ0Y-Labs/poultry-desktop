@@ -22,6 +22,7 @@ class InventoryManagementIntegrationTest {
     @Autowired HouseService houseService;
     @Autowired InventoryService inventoryService;
     @Autowired BatchService batchService;
+    @Autowired ExpenseService expenseService;
 
     @Test
     void recordsReceiptsIssuesAndShowsRemainingStock() {
@@ -48,6 +49,25 @@ class InventoryManagementIntegrationTest {
             assertThat(m.reason()).isNotBlank();
             assertThat(m.source()).isNotBlank();
         });
+    }
+
+    @Test
+    void inventoryPurchaseAddsStockAndCreatesExactlyOneExpense() {
+        setupFarm();
+        var item = inventoryService.createItem(new InventoryItemCreateRequest(
+                "Newcastle Vaccine", "VACCINE", "dose", BigDecimal.ZERO));
+        var purchase = inventoryService.recordPurchase(item.id(), new InventoryPurchaseRequest(
+                LocalDate.of(2026, 10, 3), new BigDecimal("250"), 125_000L, null, null, "Invoice INV-44"));
+        assertThat(purchase.movementType()).isEqualTo("RECEIVE");
+        assertThat(purchase.source()).isEqualTo("PURCHASE");
+        assertThat(purchase.totalCostMinor()).isEqualTo(125_000L);
+        assertThat(inventoryService.listItems().get(0).quantityOnHand()).isEqualByComparingTo("250");
+        var expenses = expenseService.list(null);
+        assertThat(expenses).hasSize(1);
+        assertThat(expenses.get(0).category()).isEqualTo("DRUGS");
+        assertThat(expenses.get(0).amountMinor()).isEqualTo(125_000L);
+        assertThat(expenses.get(0).referenceType()).isEqualTo("INVENTORY_PURCHASE");
+        assertThat(expenses.get(0).referenceId()).isEqualTo(purchase.id());
     }
 
     @Test

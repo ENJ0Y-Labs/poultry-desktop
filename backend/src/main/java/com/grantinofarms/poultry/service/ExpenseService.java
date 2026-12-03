@@ -53,6 +53,9 @@ public class ExpenseService {
             }
         }
 
+        String supplierId=cleanNullable(request.supplierId());
+        if(supplierId!=null && !expenseRepository.supplierBelongsToFarm(supplierId,farm.id()))
+            throw new ApiException(HttpStatus.BAD_REQUEST,"INVALID_SUPPLIER","Select an active supplier from this farm.");
         String description = request.description().trim();
         String category = request.category().trim();
         if (!categoryService.isActive(farm.id(), category)) {
@@ -62,10 +65,8 @@ public class ExpenseService {
         String id = UUID.randomUUID().toString();
         String now = Instant.now().toString();
 
-        expenseRepository.insert(
-                id, farm.id(), batchId, request.occurredDate(), description,
-                request.amountMinor(), category, now
-        );
+        expenseRepository.insertWithSupplier(id,farm.id(),batchId,request.occurredDate(),description,
+                request.amountMinor(),category,supplierId,now);
 
         auditRepository.append(
                 farm.id(), "CREATE", "EXPENSE", id, null, null,
@@ -74,7 +75,7 @@ public class ExpenseService {
 
         return new ExpenseResponse(
                 id, farm.id(), batchId, request.occurredDate(), description,
-                request.amountMinor(), category, null, null, now
+                request.amountMinor(), category, null, null, now, supplierId
         );
     }
 

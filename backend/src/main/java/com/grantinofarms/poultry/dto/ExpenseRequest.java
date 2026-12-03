@@ -12,5 +12,9 @@ public record ExpenseRequest(
         @NotBlank String description,
         @Positive long amountMinor,
         @NotBlank @Pattern(regexp = "FEED|DRUGS|OTHER") String category,
-        String batchId
-) {}
+        String batchId, String supplierId
+) {
+    public ExpenseRequest(LocalDate occurredDate,String description,long amountMinor,String category,String batchId) {
+        this(occurredDate,description,amountMinor,category,batchId,null);
+    }
+}

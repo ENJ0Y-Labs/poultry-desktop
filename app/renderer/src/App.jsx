@@ -165,6 +165,7 @@ const emptyExpense = {
   description: "",
   amountMinor: "",
   category: "OTHER",
+  supplierId: "",
 };
 const emptyCustomer = { name: "", phone: "", notes: "" };
 const emptySupplier = { name: "", phoneNumbers: [""], email: "", address: "", notes: "" };
@@ -1249,6 +1250,7 @@ export default function App() {
         amountMinor: parseNairaToKobo(expenseForm.amountMinor),
         category: expenseForm.category,
         batchId: expenseForm.batchId || null,
+        supplierId: expenseForm.supplierId || null,
       });
       await discardDraft("expense", false);
       setExpenses(current => [created, ...current]);

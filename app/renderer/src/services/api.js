@@ -309,6 +309,7 @@ export const inventoryApi = {
     return request("/inventory/movements" + (query.toString() ? "?" + query.toString() : ""));
   },
   recordMovement: (itemId, data) => request("/inventory/items/" + itemId + "/movements", { method: "POST", body: JSON.stringify(data) }),
+  purchaseItem: (itemId, data) => request("/inventory/items/" + itemId + "/purchases", { method: "POST", body: JSON.stringify(data) }),
 };
 
 export const supplierApi = {

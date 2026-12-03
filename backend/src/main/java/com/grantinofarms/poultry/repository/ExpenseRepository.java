@@ -27,10 +27,19 @@ public class ExpenseRepository {
                 description, now);
     }
 
+    public void insertWithSupplier(String id,String farmId,String batchId,LocalDate date,String description,
+            long amountMinor,String category,String supplierId,String now) {
+        jdbc.update("INSERT INTO expenses (id,farm_id,batch_id,category,amount_minor,occurred_date,reference_type,reference_id,description,supplier_id,created_at) VALUES (?,?,?,?,?,?,NULL,NULL,?,?,?)",
+                id,farmId,batchId,category,amountMinor,date.toString(),description,supplierId,now);
+    }
+    public boolean supplierBelongsToFarm(String supplierId,String farmId) {
+        Integer count=jdbc.queryForObject("SELECT COUNT(*) FROM suppliers WHERE id=? AND farm_id=? AND status='ACTIVE'",Integer.class,supplierId,farmId);
+        return count!=null && count>0;
+    }
     public List<ExpenseResponse> findByFarm(String farmId, String batchId, LocalDate asOf) {
         String sql = """
                 SELECT id, farm_id, batch_id, occurred_date, description, amount_minor,
-                       category, reference_type, reference_id, created_at
+                       category, reference_type, reference_id, created_at, supplier_id
                 FROM expenses
                 WHERE farm_id = ?
                 """ + (batchId == null ? "" : " AND batch_id = ? ")
@@ -61,7 +70,7 @@ public class ExpenseRepository {
                 rs.getString("category"),
                 rs.getString("reference_type"),
                 rs.getString("reference_id"),
-                rs.getString("created_at")
+                rs.getString("created_at"), rs.getString("supplier_id")
         );
     }
 }

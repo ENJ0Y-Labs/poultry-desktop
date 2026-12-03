@@ -112,18 +112,34 @@ public class InventoryRepository {
     public void insertMovement(String id, String farmId, String itemId, LocalDate date,
                                String type, BigDecimal quantity, String reason, String source,
                                String batchId, String now) {
+        insertMovement(id, farmId, itemId, date, type, quantity, reason, source, batchId, null, null, now);
+    }
+    public void insertMovement(String id, String farmId, String itemId, LocalDate date,
+                               String type, BigDecimal quantity, String reason, String source,
+                               String batchId, String supplierId, Long costMinor, String now) {
         jdbc.update("""
                 INSERT INTO inventory_movements
-                    (id, farm_id, inventory_item_id, movement_date, movement_type,
-                     quantity, reason, source, batch_id, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, id, farmId, itemId, date.toString(), type, quantity, reason, source, batchId, now);
+                    (id, farm_id, inventory_item_id, movement_date, movement_type, quantity,
+                     reason, source, batch_id, supplier_id, total_cost_minor, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, id, farmId, itemId, date.toString(), type, quantity, reason, source, batchId, supplierId, costMinor, now);
+    }
+    public boolean supplierBelongsToFarm(String supplierId, String farmId) {
+        Integer count=jdbc.queryForObject("SELECT COUNT(*) FROM suppliers WHERE id=? AND farm_id=? AND status='ACTIVE'",Integer.class,supplierId,farmId);
+        return count!=null && count>0;
+    }
+    public void insertPurchaseExpense(String id,String farmId,String batchId,String supplierId,String category,
+            long amountMinor,String description,String movementId,LocalDate date,String now) {
+        jdbc.update("""
+                INSERT INTO expenses (id,farm_id,batch_id,category,amount_minor,occurred_date,reference_type,reference_id,description,supplier_id,created_at)
+                VALUES (?,?,?,?,?,?,'INVENTORY_PURCHASE',?,?,?,?)
+                """,id,farmId,batchId,category,amountMinor,date.toString(),movementId,description,supplierId,now);
     }
 
     public List<InventoryMovementResponse> findMovements(String farmId, String itemId, LocalDate asOf) {
         StringBuilder sql = new StringBuilder("""
                 SELECT m.id, m.inventory_item_id, i.name, i.category, m.movement_date,
-                       m.movement_type, m.quantity, m.reason, m.source, m.batch_id, m.created_at
+                       m.movement_type, m.quantity, m.reason, m.source, m.batch_id, m.created_at, m.supplier_id, m.total_cost_minor
                 FROM inventory_movements m
                 JOIN inventory_items i ON i.id = m.inventory_item_id
                 WHERE m.farm_id = ?
@@ -155,8 +171,8 @@ public class InventoryRepository {
                 rs.getBigDecimal("quantity"),
                 rs.getString("reason"),
                 rs.getString("source"),
-                rs.getString("batch_id"),
-                rs.getString("created_at")
+                rs.getString("batch_id"), rs.getString("created_at"),
+                rs.getString("supplier_id"), (rs.getObject("total_cost_minor") == null ? null : ((Number) rs.getObject("total_cost_minor")).longValue())
         ), args);
     }
 

@@ -5,7 +5,7 @@ import ValidatedForm from "../components/ValidatedForm.jsx";
 import OptionalFields from "../components/OptionalFields.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import MultiStepForm from "../components/MultiStepForm.jsx";
-import { feedApi } from "../services/api.js";
+import { feedApi, inventoryApi } from "../services/api.js";
 import { FarmManagerContext } from "../components/FarmManagerContext.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import { ConfirmAction, ModalForm } from "../components/Modal.jsx";
@@ -24,7 +24,8 @@ export default function FeedStockPage() {
   const { error } = useContext(FarmManagerContext);
   const [inventoryItemOpenSignal, setInventoryItemOpenSignal] = useState(0);
   const [supplierOpenSignal, setSupplierOpenSignal] = useState(0);
-  const { dataLoadError, retryData, setDataLoadError, formatMoney, farm, dateRange, setDateRange, applicationSettings, batches, feedTypes, setFeedTypes, feedInventory, feedTypeForm, setFeedTypeForm, setError, setSaving, feedPurchaseForm, setFeedPurchaseForm, inventoryItems, inventoryItemForm, setInventoryItemForm, emptyInventoryItem, emptyInventoryMovement, emptyFeedPurchase, emptySupplier, feedPurchaseModalSignal, editingInventoryItemId, editInventoryItem, cancelInventoryItemEdit, inventoryMovementForm, setInventoryMovementForm, inventoryMovements, suppliers, supplierForm, setSupplierForm, editingSupplierId, editSupplier, cancelSupplierEdit, saveSupplier, archiveSupplier, saving, saveInventoryItem, loadInventoryMovements, saveInventoryMovement, createFeedType, purchaseFeed, feedQuantity } = useContext(FarmManagerContext);
+  const { dataLoadError, retryData, setDataLoadError, formatMoney, farm, dateRange, setDateRange, applicationSettings, batches, feedTypes, setFeedTypes, feedInventory, feedTypeForm, setFeedTypeForm, setError, setSaving, feedPurchaseForm, setFeedPurchaseForm, inventoryItems, setInventoryItems, inventoryItemForm, setInventoryItemForm, emptyInventoryItem, emptyInventoryMovement, emptyFeedPurchase, emptySupplier, feedPurchaseModalSignal, editingInventoryItemId, editInventoryItem, cancelInventoryItemEdit, inventoryMovementForm, setInventoryMovementForm, inventoryMovements, suppliers, supplierForm, setSupplierForm, editingSupplierId, editSupplier, cancelSupplierEdit, saveSupplier, archiveSupplier, saving, saveInventoryItem, loadInventoryMovements, saveInventoryMovement, createFeedType, purchaseFeed, feedQuantity } = useContext(FarmManagerContext);
+  const [purchaseForm, setPurchaseForm] = useState({ itemId: "", purchaseDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), quantity: "", totalCost: "", supplierId: "", batchId: "", notes: "" });
   const [openingStockForm, setOpeningStockForm] = useState({
     feedTypeId: "", effectiveDate: "", quantity: "", reason: "",
   });
@@ -347,6 +348,34 @@ export default function FeedStockPage() {
               { key: "consumedQuantityMilli", label: "Used", render: item => `${feedQuantity(item.consumedQuantityMilli)} ${item.unit}` },
               { key: "remainingCostMinor", label: "Remaining cost", render: item => item.remainingCostMinor == null ? "Unknown" : formatMoney(item.remainingCostMinor, farm.currency) },
             ]} rows={feedInventory} emptyMessage="No feed stock yet. Record a purchase or an opening balance for an existing feed type." />
+          </div>
+
+          <div className="subsection">
+            <h3>Record inventory purchase</h3>
+            <p className="muted">Purchasing a drug, vaccine or farm supply adds stock and records one linked expense. Feed purchases stay in Feed management.</p>
+            <ModalForm title="Inventory purchase" description="Record a purchase and its supplier details." triggerLabel="Record purchase" loading={saving} error={error} onDiscard={() => setPurchaseForm({ itemId: "", purchaseDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), quantity: "", totalCost: "", supplierId: "", batchId: "", notes: "" })}>
+              <ValidatedForm className="inline-form" onSubmit={async event => {
+                event.preventDefault();
+                const item = inventoryItems.find(row => row.id === purchaseForm.itemId && row.status === "ACTIVE");
+                if (!item) { setError("Select an active inventory item."); return; }
+                setSaving(true); setError("");
+                try {
+                  await inventoryApi.purchaseItem(item.id, { purchaseDate: purchaseForm.purchaseDate, quantity: Number(purchaseForm.quantity), totalCostMinor: Math.round(Number(purchaseForm.totalCost) * 100), supplierId: purchaseForm.supplierId || null, batchId: purchaseForm.batchId || null, notes: purchaseForm.notes.trim() || null });
+                  setInventoryItems(await inventoryApi.listItems());
+                  await loadInventoryMovements(item.id);
+                  setPurchaseForm(current => ({ ...current, quantity: "", totalCost: "", notes: "" }));
+                } catch (err) { setError(err.message || "Could not record inventory purchase."); }
+                finally { setSaving(false); }
+              }}>
+                <label className="field"><span>Inventory item</span><select required value={purchaseForm.itemId} onChange={e => setPurchaseForm({ ...purchaseForm, itemId: e.target.value })}><option value="">Select item</option>{inventoryItems.filter(i => i.status === "ACTIVE").map(i => <option key={i.id} value={i.id}>{i.name} · {i.category}</option>)}</select></label>
+                <label className="field"><span>Purchase date</span><input required type="date" value={purchaseForm.purchaseDate} onChange={e => setPurchaseForm({ ...purchaseForm, purchaseDate: e.target.value })}/></label>
+                <label className="field"><span>Quantity ({inventoryItems.find(i => i.id === purchaseForm.itemId)?.unit || "unit"})</span><input required type="number" min="0.001" step="0.001" value={purchaseForm.quantity} onChange={e => setPurchaseForm({ ...purchaseForm, quantity: e.target.value })}/></label>
+                <label className="field"><span>Total cost (₦)</span><input required type="number" min="0.01" step="0.01" value={purchaseForm.totalCost} onChange={e => setPurchaseForm({ ...purchaseForm, totalCost: e.target.value })}/></label>
+                <label className="field"><span>Supplier (optional)</span><select value={purchaseForm.supplierId} onChange={e => setPurchaseForm({ ...purchaseForm, supplierId: e.target.value })}><option value="">No supplier</option>{suppliers.filter(s => s.status === "ACTIVE").map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+                <OptionalFields title="Additional details" description="Optional batch allocation and purchase notes."><label className="field"><span>Batch allocation</span><select value={purchaseForm.batchId} onChange={e => setPurchaseForm({ ...purchaseForm, batchId: e.target.value })}><option value="">Farm-level</option>{batches.filter(b => b.status === "ACTIVE").map(b => <option key={b.id} value={b.id}>{b.code}</option>)}</select></label><label className="field"><span>Notes</span><input value={purchaseForm.notes} onChange={e => setPurchaseForm({ ...purchaseForm, notes: e.target.value })}/></label></OptionalFields>
+                <button disabled={saving}>Record purchase</button>
+              </ValidatedForm>
+            </ModalForm>
           </div>
 
           <div className="subsection">
