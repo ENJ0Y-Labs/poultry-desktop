@@ -1,6 +1,8 @@
 package com.grantinofarms.poultry.service;
 
 import com.grantinofarms.poultry.dto.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.grantinofarms.poultry.exception.ApiException;
 import com.grantinofarms.poultry.repository.AuditRepository;
 import com.grantinofarms.poultry.repository.DailyOperationsRepository;
@@ -13,6 +15,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -20,6 +24,7 @@ public class DailyOperationsService {
     private final DailyOperationsRepository repository;
     private final BirdPopulationService populationService;
     private final AuditRepository auditRepository;
+    private final ObjectMapper auditMapper = new ObjectMapper();
 
     public DailyOperationsService(DailyOperationsRepository repository, BirdPopulationService populationService,
                                   AuditRepository auditRepository) {
@@ -78,23 +83,25 @@ public class DailyOperationsService {
                     "Another save created or changed this day's record at the same time. Reload the day sheet and retry.");
         }
 
+        String afterNotes = repository.dailyRecordNotes(id);
         auditRepository.append(
                 farmId, created ? "CREATE" : "UPDATE", "DAILY_RECORD", id,
-                clean(request.notes()), created ? null : "{\"batchId\":\"" + batchId + "\",\"recordDate\":\"" + request.recordDate() + "\"}",
-                "{\"batchId\":\"" + batchId + "\",\"recordDate\":\"" + request.recordDate() + "\"}", now
+                clean(request.notes()), created ? null : auditSnapshot(batchId, request.recordDate(), beforeNotes),
+                auditSnapshot(batchId, request.recordDate(), afterNotes), now
         );
         return get(batchId, request.recordDate());
     }
 
     private String auditSnapshot(String batchId, LocalDate date, String notes) {
-        String safeNotes = notes == null ? "null" : "\"" + notes
-                .replace("\\\\", "\\\\\\\\")
-                .replace("\\"", "\\\\\"")
-                .replace("\\n", "\\\\n")
-                .replace("\\r", "\\\\r")
-                .replace("\\t", "\\\\t") + "\"";
-        return "{\\"batchId\\":\\"" + batchId + "\\",\\"recordDate\\":\\"" + date
-                + "\\",\\"notes\\":" + safeNotes + "}";
+        Map<String, Object> snapshot = new LinkedHashMap<>();
+        snapshot.put("batchId", batchId);
+        snapshot.put("recordDate", date.toString());
+        snapshot.put("notes", notes);
+        try {
+            return auditMapper.writeValueAsString(snapshot);
+        } catch (JsonProcessingException exception) {
+            throw new IllegalStateException("Could not serialize daily record audit snapshot.", exception);
+        }
     }
 
     private void validateWaterEntries(List<WaterContainerEntryRequest> entries, String farmId) {
