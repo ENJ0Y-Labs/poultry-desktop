@@ -40,7 +40,7 @@ export function Modal({
       }
       if (event.key !== "Tab") return;
       const items = [...(dialogRef.current?.querySelectorAll(FOCUSABLE) || [])]
-        .filter(item => !item.hasAttribute("hidden") && item.getAttribute("aria-hidden") !== "true");
+        .filter(item => !item.closest("[hidden]") && item.getAttribute("aria-hidden") !== "true");
       if (!items.length) {
         event.preventDefault();
         dialogRef.current?.focus();
@@ -142,7 +142,7 @@ function summarizeForm(form) {
       const labelCopy = label?.cloneNode(true);
       labelCopy?.querySelectorAll(".field-error, .required-indicator, small").forEach(node => node.remove());
       const name = (labelCopy?.textContent || control.getAttribute("aria-label") || control.name || control.id || "Field")
-        .replace(/\\s+/g, " ").replace(/\\*/g, "").trim();
+        .replace(/\s+/g, " ").replace(/\*/g, "").trim();
       let value;
       if (control.type === "password") {
         value = control.value ? "Provided (hidden)" : "Not provided";
@@ -167,6 +167,7 @@ export function ModalForm({
   const [reviewing, setReviewing] = useState(false);
   const [reviewRows, setReviewRows] = useState([]);
   const formRootRef = useRef(null);
+  const reviewEditRef = useRef(null);
   const bypassReviewRef = useRef(false);
   const sawLoadingRef = useRef(false);
 
@@ -179,6 +180,10 @@ export function ModalForm({
       setOpen(true);
     }
   }, [openSignal]);
+
+  useEffect(() => {
+    if (reviewing) reviewEditRef.current?.focus();
+  }, [reviewing]);
 
   useEffect(() => {
     if (loading) sawLoadingRef.current = true;
@@ -258,7 +263,7 @@ export function ModalForm({
                 </dl>
               ) : <p className="muted">No form values were found. You can still edit the form or confirm to continue.</p>}
               <div className="pomas-modal-actions">
-                <button type="button" className="secondary-button" disabled={loading} onClick={() => setReviewing(false)}>Edit details</button>
+                <button ref={reviewEditRef} type="button" className="secondary-button" disabled={loading} onClick={() => setReviewing(false)}>Edit details</button>
                 <button type="button" disabled={loading} onClick={confirmSave}>Confirm and save</button>
               </div>
             </section>
