@@ -234,6 +234,7 @@ export const feedApi = {
   openingBalances: (feedTypeId) => request("/feed/types/" + feedTypeId + "/opening-balances"),
   createOpeningBalance: (data) => request("/feed/opening-balances", { method: "POST", body: JSON.stringify(data) }),
   purchase: (data) => request("/feed/purchases", { method: "POST", body: JSON.stringify(data) }),
+  purchases: () => request("/feed/purchases"),
   inventory: (asOf) => request("/feed/inventory" + (asOf ? "?asOf=" + asOf : "")),
   use: (batchId, data) => request("/feed/batches/" + batchId + "/usage", { method: "POST", body: JSON.stringify(data) }),
   batchCost: (batchId, asOf) => request("/feed/batches/" + batchId + "/cost" + (asOf ? "?asOf=" + asOf : "")),

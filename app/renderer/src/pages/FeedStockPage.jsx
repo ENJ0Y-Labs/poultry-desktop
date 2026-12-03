@@ -30,10 +30,41 @@ export default function FeedStockPage() {
   });
   const [openingBalances, setOpeningBalances] = useState([]);
   const [openingBalancesLoading, setOpeningBalancesLoading] = useState(false);
+  const [purchaseHistory, setPurchaseHistory] = useState([]);
+  const [purchaseHistoryLoading, setPurchaseHistoryLoading] = useState(true);
+  const [purchaseHistoryError, setPurchaseHistoryError] = useState("");
   const [editingFeedType, setEditingFeedType] = useState(null);
   const [drawerRecord, setDrawerRecord] = useState(null);
   const [drawerMovementItemId, setDrawerMovementItemId] = useState("");
   const drawerMovementRequestRef = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    const loadPurchaseHistory = async () => {
+      if (active) setPurchaseHistoryLoading(true);
+      try {
+        const rows = await feedApi.purchases();
+        if (active) {
+          setPurchaseHistory(Array.isArray(rows) ? rows : []);
+          setPurchaseHistoryError("");
+        }
+      } catch (loadError) {
+        if (active) setPurchaseHistoryError(loadError.message || "Could not load feed purchase history.");
+      } finally {
+        if (active) setPurchaseHistoryLoading(false);
+      }
+    };
+    const handleMutation = event => {
+      if (String(event?.detail?.path || "").includes("/feed/purchases")) loadPurchaseHistory();
+    };
+
+    loadPurchaseHistory();
+    window.addEventListener("pomas:data-mutated", handleMutation);
+    return () => {
+      active = false;
+      window.removeEventListener("pomas:data-mutated", handleMutation);
+    };
+  }, []);
 
   function feedProductLabel(type) {
     const brand = type.brand ? ` · ${type.brand}` : "";
@@ -403,6 +434,21 @@ export default function FeedStockPage() {
               ]}
             />
 </ModalForm>
+          </div>
+
+          <div className="subsection">
+            <h3>Purchase history</h3>
+            <p className="muted">Recorded feed purchases, newest first. Opening stock is tracked separately and does not appear as a purchase.</p>
+            {purchaseHistoryError && <p className="error-message" role="alert">{purchaseHistoryError}</p>}
+            {purchaseHistoryLoading
+              ? <p className="muted" role="status">Loading purchase history…</p>
+              : <DataTable caption="Feed purchase history" columns={[
+                { key: "purchaseDate", label: "Purchase date" },
+                { key: "feedTypeName", label: "Feed product", render: row => row.brand ? `${row.feedTypeName} · ${row.brand}` : row.feedTypeName },
+                { key: "supplierName", label: "Supplier", render: row => row.supplierName || "Not recorded" },
+                { key: "quantityMilli", label: "Quantity", render: row => `${feedQuantity(row.quantityMilli)} ${row.unit}` },
+                { key: "totalCostMinor", label: "Total cost", render: row => formatMoney(row.totalCostMinor) },
+              ]} rows={purchaseHistory} emptyMessage="No feed purchases recorded yet. Record a purchase above to start the history." />}
           </div>
 
       </section></PageSection>

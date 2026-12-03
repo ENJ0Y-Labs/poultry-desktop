@@ -4,6 +4,7 @@ import com.grantinofarms.poultry.domain.FeedPurchaseLot;
 import com.grantinofarms.poultry.domain.FeedOpeningStockLot;
 import com.grantinofarms.poultry.domain.FeedUsageEvent;
 import com.grantinofarms.poultry.dto.FeedTypeResponse;
+import com.grantinofarms.poultry.dto.FeedPurchaseHistoryResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -153,6 +154,31 @@ public class FeedRepository {
 
     public void archiveType(String id, String now) {
         jdbc.update("UPDATE feed_types SET status = 'ARCHIVED', updated_at = ? WHERE id = ?", now, id);
+    }
+
+    public List<FeedPurchaseHistoryResponse> findPurchaseHistory(String farmId) {
+        return jdbc.query("""
+                SELECT p.id, p.feed_type_id, t.name AS feed_type_name, t.brand,
+                       s.name AS supplier_name, p.purchase_date, p.quantity_milli,
+                       p.unit, p.total_cost_minor, p.created_at
+                FROM feed_purchases p
+                JOIN feed_types t ON t.id = p.feed_type_id AND t.farm_id = p.farm_id
+                LEFT JOIN suppliers s ON s.id = p.supplier_id AND s.farm_id = p.farm_id
+                WHERE p.farm_id = ?
+                ORDER BY p.purchase_date DESC, p.created_at DESC, p.id DESC
+                """,
+                (rs, n) -> new FeedPurchaseHistoryResponse(
+                        rs.getString("id"),
+                        rs.getString("feed_type_id"),
+                        rs.getString("feed_type_name"),
+                        rs.getString("brand"),
+                        rs.getString("supplier_name"),
+                        LocalDate.parse(rs.getString("purchase_date")),
+                        rs.getLong("quantity_milli"),
+                        rs.getString("unit"),
+                        rs.getLong("total_cost_minor"),
+                        rs.getString("created_at")
+                ), farmId);
     }
 
     public List<FeedPurchaseLot> findPurchases(String feedTypeId, LocalDate asOf) {
