@@ -24,7 +24,7 @@ export default function SalesMoneyPage() {
   const { error } = useContext(FarmManagerContext);
   const [customerOpenSignal, setCustomerOpenSignal] = useState(0);
   const [drawerRecord, setDrawerRecord] = useState(null);
-  const { formatMoney, farm, batches, houses, dateRange, setDateRange, applicationSettings, expenseForm, setExpenseForm, expenses, expensesLoading, expensesError, expenseBatchFilter, setExpenseBatchFilter, customers, customerForm, setCustomerForm, emptyCustomer, emptyExpense, editingCustomerId, editCustomer, cancelCustomerEdit, sales, saving, expenseCategories, loadExpenses, saveCustomer, saveExpense } = useContext(FarmManagerContext);
+  const { formatMoney, farm, batches, houses, dateRange, setDateRange, applicationSettings, expenseForm, setExpenseForm, expenses, expensesLoading, expensesError, expenseBatchFilter, setExpenseBatchFilter, customers, customerForm, setCustomerForm, emptyCustomer, emptyExpense, editingCustomerId, editCustomer, cancelCustomerEdit, sales, saving, expenseCategories, suppliers, loadExpenses, saveCustomer, saveExpense } = useContext(FarmManagerContext);
 
   function salesForCustomer(customer) {
     return sales
@@ -72,6 +72,7 @@ export default function SalesMoneyPage() {
       description: "Posted expense context. Posted transactions are not edited or deleted.",
       fields: [
         ["Category", expense.category],
+        ["Supplier", suppliers.find(s => s.id === expense.supplierId)?.name || "Not recorded"],
         ["Association", batch?.code || (expense.batchId ? expense.batchId : "Farm-level")],
       ],
     });
@@ -137,6 +138,7 @@ export default function SalesMoneyPage() {
             <label className="field"><span>Category</span><select required value={expenseForm.category} onChange={e => setExpenseForm({ ...expenseForm, category: e.target.value })}>
               {expenseCategories.map(category => <option key={category.id} value={category.name}>{category.name}</option>)}
             </select></label>
+            <label className="field"><span>Supplier (optional)</span><select value={expenseForm.supplierId || ""} onChange={e => setExpenseForm({ ...expenseForm, supplierId: e.target.value })}><option value="">No supplier</option>{suppliers.filter(s => s.status === "ACTIVE").map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
             <OptionalFields title="Batch allocation" description="Keep this expense at farm level unless it belongs to a specific batch."><label className="field"><span>Batch association (optional)</span><select value={expenseForm.batchId} onChange={e => setExpenseForm({ ...expenseForm, batchId: e.target.value })}>
               <option value="">Farm-level</option>
               {batches.filter(batch => batch.status === "ACTIVE").map(batch => <option key={batch.id} value={batch.id}>{batch.code}</option>)}
