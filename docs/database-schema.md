@@ -1,6 +1,6 @@
 # Database schema
 
-SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V40.
+SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V41.
 
 ## Design rules
 
@@ -32,7 +32,7 @@ Farm houses/pens. Each house has an explicit `house_type` (`PERMANENT` or `TEMPO
 
 ### `suppliers`
 
-Suppliers and traceable sources used for purchases.
+Suppliers and traceable sources used for purchases. The legacy `phone` column remains as the primary-number compatibility field. V41 adds the normalized `supplier_phone_numbers` child table, preserving each existing phone number as position zero and supporting up to ten ordered numbers per supplier. Supplier API responses expose `phoneNumbers`; `phone` continues to return the first number for older clients.
 
 ### `batches`
 
@@ -315,6 +315,7 @@ Broad progression:
 - V36: review comments, assignments, decisions, check runs/results, warning overrides, submission idempotency, merge operation keys, and official-record provenance
 - V37: emergency incidents/events, Manager notifications, configurable report schedules/thresholds, and version-bound BLOB evidence attachments\n- V38: idempotent report submission and lifecycle hardening\n- V39: Main Administrator identity and hashed factory-reset PIN/lockout credentials
 - V40: Allow unknown historical drug costs without creating zero-value expenses
+- V41: Multiple ordered supplier phone numbers, preserving existing supplier phone values
 - V31: append-only feed opening balances
 - V32: normalized multi-type feed applicability
 
