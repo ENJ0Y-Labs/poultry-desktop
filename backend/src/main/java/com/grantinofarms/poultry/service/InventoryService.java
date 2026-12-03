@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -179,7 +180,7 @@ public class InventoryService {
         repository.insertPurchaseExpense(UUID.randomUUID().toString(),farmId,batchId,supplierId,category,
                 request.totalCostMinor(),"Inventory purchase: "+item.name(),movementId,request.purchaseDate(),now);
         auditRepository.append(farmId,"CREATE","INVENTORY_PURCHASE",movementId,reason,null,
-                String.format("{\\\"itemId\\\":\\\"%s\\\",\\\"amountMinor\\\":%d}", itemId, request.totalCostMinor()),now);
+                json(Map.of("itemId", itemId, "amountMinor", request.totalCostMinor())),now);
         return repository.findMovements(farmId,itemId,null).stream().filter(m->m.id().equals(movementId)).findFirst()
                 .orElseThrow(()->new IllegalStateException("Inventory purchase could not be read."));
     }
