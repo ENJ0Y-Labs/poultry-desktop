@@ -52,6 +52,7 @@ public class DailyOperationsService {
         String now = java.time.Instant.now().toString();
         boolean created = existingId == null;
         String beforeNotes = created ? null : repository.dailyRecordNotes(existingId);
+        List<WaterUsageResponse> beforeWater = created ? List.of() : repository.findWater(existingId);
         String id = created ? UUID.randomUUID().toString() : existingId;
         if (worker && !created && !actorId.equals(repository.dailyRecordCreatedBy(existingId))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "WORKER_RECORD_NOT_OWNED",
@@ -86,17 +87,18 @@ public class DailyOperationsService {
         String afterNotes = repository.dailyRecordNotes(id);
         auditRepository.append(
                 farmId, created ? "CREATE" : "UPDATE", "DAILY_RECORD", id,
-                clean(request.notes()), created ? null : auditSnapshot(batchId, request.recordDate(), beforeNotes),
-                auditSnapshot(batchId, request.recordDate(), afterNotes), now
+                clean(request.notes()), created ? null : auditSnapshot(batchId, request.recordDate(), beforeNotes, beforeWater),
+                auditSnapshot(batchId, request.recordDate(), afterNotes, repository.findWater(id)), now
         );
         return get(batchId, request.recordDate());
     }
 
-    private String auditSnapshot(String batchId, LocalDate date, String notes) {
+    private String auditSnapshot(String batchId, LocalDate date, String notes, List<WaterUsageResponse> water) {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("batchId", batchId);
         snapshot.put("recordDate", date.toString());
         snapshot.put("notes", notes);
+        snapshot.put("waterUsage", water);
         try {
             return auditMapper.writeValueAsString(snapshot);
         } catch (JsonProcessingException exception) {
