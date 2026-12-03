@@ -63,6 +63,27 @@ describe("AppShell", () => {
     expect(screen.getByText("Emergency alerts")).toBeInTheDocument();
   });
 
+  it("limits Farm Viewer navigation to read-only farm information", async () => {
+    window.location.hash = "#settings/application";
+    render(
+      <AppShell userRole="VIEWER" farm={{ name: "Grantino", location: "", currency: "NGN", timezone: "Africa/Lagos" }}>
+        <PageSection page="dashboard"><section>Viewer dashboard</section></PageSection>
+        <PageSection page="reports"><section>Viewer reports</section></PageSection>
+        <PageSection page="settings"><section>Private settings</section></PageSection>
+      </AppShell>
+    );
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    for (const label of ["Dashboard", "Flocks", "Daily Work", "Feed & Stock", "Health", "Production", "Sales & Money", "Reports"]) {
+      expect(within(navigation).getByRole("button", { name: label })).toBeInTheDocument();
+    }
+    for (const label of ["Settings", "Import / Export", "Review Centre", "User Management", "My Reports"]) {
+      expect(within(navigation).queryByRole("button", { name: label })).not.toBeInTheDocument();
+    }
+    expect(screen.getByText("Viewer dashboard")).toBeInTheDocument();
+    expect(screen.queryByText("Private settings")).not.toBeInTheDocument();
+    await waitFor(() => expect(window.location.hash).toBe("#dashboard/overview"));
+  });
+
   it("provides a compact phone navigation only to Worker browser sessions", () => {
     const onSignOut = vi.fn();
     render(
