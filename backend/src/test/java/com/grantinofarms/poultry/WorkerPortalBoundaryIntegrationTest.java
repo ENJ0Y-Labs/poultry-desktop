@@ -91,6 +91,17 @@ class WorkerPortalBoundaryIntegrationTest {
     }
 
     @Test
+    void workerDailyRecordRouteIsReachableButDeleteIsRejectedAtTheRequestBoundary() throws Exception {
+        mvc.perform(get("/api/v1/batches/missing-batch/daily-records").cookie(workerCookie))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/batches/missing-batch/daily-records")
+                        .cookie(workerCookie)
+                        .header("X-Requested-With", "XMLHttpRequest"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("ROLE_FORBIDDEN"));
+    }
+
+    @Test
     void viewerCanReadFarmDashboardsAndReportsButCannotMutateOrAdminister() throws Exception {
         mvc.perform(get("/api/v1/dashboard").cookie(viewerCookie))
                 .andExpect(status().isOk());
