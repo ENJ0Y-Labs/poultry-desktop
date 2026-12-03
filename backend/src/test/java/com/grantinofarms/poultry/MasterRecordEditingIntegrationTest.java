@@ -10,6 +10,7 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -74,6 +75,29 @@ class MasterRecordEditingIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM audit_logs WHERE entity_type='SUPPLIER' AND entity_id=? AND action='UPDATE'",
                 Integer.class, supplier.id())).isEqualTo(1);
+    }
+
+    @Test
+    void supplierSupportsMultipleOrderedPhoneNumbersAndKeepsPrimaryCompatibilityField() {
+        setupFarm();
+        var supplier = supplierService.create(new SupplierCreateRequest(
+                "Multi Contact Supplier", null, null, null, null,
+                List.of("+2348010000000", "+2348020000000")));
+
+        assertThat(supplier.phone()).isEqualTo("+2348010000000");
+        assertThat(supplier.phoneNumbers()).containsExactly("+2348010000000", "+2348020000000");
+
+        var updated = supplierService.update(supplier.id(), new SupplierUpdateRequest(
+                "Multi Contact Supplier", null, null, null, null,
+                List.of("+2348030000000", "+2348040000000", "+2348050000000")));
+
+        assertThat(updated.phone()).isEqualTo("+2348030000000");
+        assertThat(updated.phoneNumbers()).containsExactly(
+                "+2348030000000", "+2348040000000", "+2348050000000");
+        assertThat(supplierService.list()).filteredOn(item -> item.id().equals(supplier.id()))
+                .singleElement().satisfies(item ->
+                        assertThat(item.phoneNumbers()).containsExactly(
+                                "+2348030000000", "+2348040000000", "+2348050000000"));
     }
 
     @Test

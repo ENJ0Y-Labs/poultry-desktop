@@ -167,7 +167,7 @@ const emptyExpense = {
   category: "OTHER",
 };
 const emptyCustomer = { name: "", phone: "", notes: "" };
-const emptySupplier = { name: "", phone: "", email: "", address: "", notes: "" };
+const emptySupplier = { name: "", phoneNumbers: [""], email: "", address: "", notes: "" };
 const emptyInventoryItem = { name: "", category: "SUPPLY", unit: "piece", reorderLevel: "" };
 const emptyInventoryMovement = {
   itemId: "", date: todayLocalDate(), movementType: "RECEIVE",
@@ -1146,7 +1146,8 @@ export default function App() {
   async function saveSupplier(event) {
     event.preventDefault(); setSaving(true); setError("");
     try {
-      const payload = { name: supplierForm.name.trim(), phone: supplierForm.phone.trim() || null,
+      const phoneNumbers = (supplierForm.phoneNumbers || []).map(value => value.trim()).filter(Boolean);
+      const payload = { name: supplierForm.name.trim(), phoneNumbers,
         email: supplierForm.email.trim() || null, address: supplierForm.address.trim() || null, notes: supplierForm.notes.trim() || null };
       const saved = editingSupplierId
         ? await supplierApi.update(editingSupplierId, payload)
@@ -1160,7 +1161,7 @@ export default function App() {
 
   function editSupplier(supplier) {
     setEditingSupplierId(supplier.id);
-    setSupplierForm({ name: supplier.name || "", phone: supplier.phone || "", email: supplier.email || "", address: supplier.address || "", notes: supplier.notes || "" });
+    setSupplierForm({ name: supplier.name || "", phoneNumbers: supplier.phoneNumbers?.length ? supplier.phoneNumbers : (supplier.phone ? [supplier.phone] : [""]), email: supplier.email || "", address: supplier.address || "", notes: supplier.notes || "" });
   }
   function cancelSupplierEdit() { setEditingSupplierId(""); setSupplierForm(emptySupplier); }
 

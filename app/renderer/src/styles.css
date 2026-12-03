@@ -1888,3 +1888,27 @@ body { min-width: 1100px; }
 .attention-item-row .attention-item{flex:1;min-width:0}
 .attention-dismiss{display:grid;place-items:center;flex:0 0 30px;align-self:stretch;padding:0;border:1px solid var(--border-soft);border-radius:7px;background:var(--pomas-panel-raised);color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
 .attention-dismiss:hover,.attention-dismiss:focus-visible{border-color:var(--pomas-focus-ring);background:var(--pomas-panel-bg);color:var(--a11y-text);outline-offset:2px}
+
+
+/* Repeatable supplier contact numbers */
+.supplier-phone-list {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.supplier-phone-list > .field-label {
+  font-weight: 600;
+}
+.supplier-phone-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.supplier-phone-row input {
+  flex: 1;
+  min-width: 0;
+}
+.supplier-phone-row button,
+.supplier-phone-list > button {
+  flex: 0 0 auto;
+}

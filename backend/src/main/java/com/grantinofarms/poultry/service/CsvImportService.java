@@ -111,7 +111,7 @@ public class CsvImportService {
                     throw rowError(i + 2, "name", "A supplier with this name already exists. No rows were imported.");
                 }
                 suppliers.create(new SupplierCreateRequest(clean(row.get("name")), clean(row.get("phone")),
-                        clean(row.get("email")), clean(row.get("address")), clean(row.get("notes"))));
+                        clean(row.get("email")), clean(row.get("address")), clean(row.get("notes")), null));
             }
             imported++;
         }

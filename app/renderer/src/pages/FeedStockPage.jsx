@@ -98,7 +98,7 @@ export default function FeedStockPage() {
       title: supplier.name,
       description: "Supplier contact profile and batches that reference this supplier as their source.",
       fields: [
-        ["Phone", supplier.phone],
+        ["Phone numbers", (supplier.phoneNumbers?.length ? supplier.phoneNumbers : (supplier.phone ? [supplier.phone] : [])).join(", ")],
         ["Email", supplier.email],
         ["Address", supplier.address],
         ["Notes", supplier.notes],
@@ -461,7 +461,19 @@ export default function FeedStockPage() {
           return duplicate ? { supplier_name: "A supplier with this name already exists." } : {};
         }}>
           <label>Supplier name<input required maxLength="120" value={supplierForm.name} onChange={event=>setSupplierForm({...supplierForm,name:event.target.value})}/></label>
-          <label>Phone<input maxLength="40" value={supplierForm.phone} onChange={event=>setSupplierForm({...supplierForm,phone:event.target.value})}/></label>
+          <div className="full supplier-phone-list">
+            <span className="field-label">Phone numbers</span>
+            {(supplierForm.phoneNumbers || [""]).map((phone, index) => (
+              <div className="supplier-phone-row" key={index}>
+                <input type="tel" aria-label={`Supplier phone number ${index + 1}`} maxLength="40" value={phone}
+                  onChange={event => setSupplierForm(current => ({ ...current, phoneNumbers: (current.phoneNumbers || [""]).map((value, itemIndex) => itemIndex === index ? event.target.value : value) }))}/>
+                {index > 0 && <button type="button" className="secondary-button" aria-label={`Remove phone number ${index + 1}`}
+                  onClick={() => setSupplierForm(current => ({ ...current, phoneNumbers: (current.phoneNumbers || [""]).filter((_, itemIndex) => itemIndex !== index) }))}>Remove</button>}
+              </div>
+            ))}
+            {(supplierForm.phoneNumbers || [""]).length < 10 && <button type="button" className="secondary-button"
+              onClick={() => setSupplierForm(current => ({ ...current, phoneNumbers: [...(current.phoneNumbers || [""]), ""] }))}>+ Add another number</button>}
+          </div>
           <label>Email<input type="email" maxLength="160" value={supplierForm.email} onChange={event=>setSupplierForm({...supplierForm,email:event.target.value})}/></label>
           <label>Address<input maxLength="240" value={supplierForm.address} onChange={event=>setSupplierForm({...supplierForm,address:event.target.value})}/></label>
           <label className="full">Notes<input value={supplierForm.notes} onChange={event=>setSupplierForm({...supplierForm,notes:event.target.value})}/></label>

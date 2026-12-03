@@ -46,7 +46,7 @@ The installer ID (`appId`), repository name, Java packages, and database file na
 9. Backups use SQLite `backup` functionality or `VACUUM INTO`, never a raw copy of a live DB.
 10. The application must remain fully usable without internet access.
 11. No telemetry, cloud dependency, CDN assets, or third-party network service in normal operation.
-12. Never edit a shipped migration. Add a new migration.
+12. Never edit a shipped migration. Add a new migration. Supplier contact numbers use the ordered `supplier_phone_numbers` table; preserve the legacy `suppliers.phone` primary-number field for API compatibility and migrate existing values without loss.
 13. Keep the saved start-page allow-list aligned across Settings UI, backend request validation, SQLite CHECK constraints, and start-page fallback routing: `dashboard`, `flocks`, `daily-work`, `feed-stock`, `health`, `production`, `sales-money`, `reports`, `settings`. Import / Export is a routable top-level destination but is intentionally not selectable as the saved start page.
 14. Never weaken/delete a test to make it pass.
 15. Do not introduce TypeScript into the frontend. The frontend is React + JavaScript.
