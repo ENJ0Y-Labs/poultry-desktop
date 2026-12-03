@@ -224,6 +224,15 @@ kbd{font-size:11px;font-weight:800;color:var(--muted-2);border:1px solid var(--p
 .analytics-chart-panel .section-head h3{margin:0;font-size:14px}
 .analytics-chart-panel .section-head p{margin:4px 0 0;font-size:11px}
 .analytics-range-filter{display:flex;justify-content:flex-end;margin:8px 0}
+.date-range-filter{display:grid;grid-template-columns:minmax(170px,.72fr) minmax(320px,1.28fr);align-items:end;gap:8px 12px;width:min(100%,680px);min-width:0;padding:12px;border:1px solid var(--border-soft);border-radius:8px;background:var(--panel)}
+.date-range-preset-label{grid-column:1;grid-row:1;margin:0}
+.date-range-filter>select{grid-column:1;grid-row:2;min-width:0;min-height:38px}
+.date-range-fields{grid-column:2;grid-row:1 / span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.date-range-fields label{min-width:0}
+.date-range-fields input{min-width:0;min-height:38px}
+.date-range-summary,.date-range-error{grid-column:1 / -1;margin:0;padding-top:2px;font-size:11px;line-height:1.4}
+.date-range-error{color:var(--error-text)}
+@media(max-width:760px){.date-range-filter{grid-template-columns:minmax(0,1fr);gap:8px}.date-range-preset-label,.date-range-filter>select,.date-range-fields,.date-range-summary,.date-range-error{grid-column:1;grid-row:auto}.date-range-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .analytics-chart{width:100%;height:260px;min-width:0;min-height:0}
 .analytics-chart-filter-row{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin:8px 0}
 .analytics-chart-filter{display:grid;gap:4px;min-width:120px;color:var(--muted);font-size:10px;font-weight:700}

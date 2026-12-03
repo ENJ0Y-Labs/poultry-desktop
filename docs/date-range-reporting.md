@@ -8,6 +8,10 @@ The default is **Last 30 days**. Supported presets are Today, Yesterday, Last 7 
 
 Custom ranges require both dates and from <= to. An invalid range is shown inline, clears the affected period views, and is not sent to the API. The active range is shown in the control and report/chart context.
 
+## Shared control layout
+
+The reporting date-range control keeps the preset selector and both custom date inputs in one aligned panel. The preset occupies the first column; From and To share the second column; the inclusive range summary or validation message spans the full panel below. At narrower available widths, the control stacks into one column while keeping From and To side by side. Keep all controls labelled and keyboard-operable.
+
 ## Farm-local calendar rules
 
 Preset boundaries are derived from the farm's IANA timezone, not the computer's timezone. Date-only values remain YYYY-MM-DD calendar dates through the API; they are not parsed as UTC instants in the renderer.
