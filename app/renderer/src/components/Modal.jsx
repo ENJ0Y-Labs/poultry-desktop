@@ -128,6 +128,35 @@ export function Modal({
   );
 }
 
+function summarizeForm(form) {
+  return [...form.elements]
+    .filter(control => {
+      if (!control.name && !control.id && !control.getAttribute("aria-label") && !control.labels?.length) return false;
+      if (control.disabled || control.closest("[hidden]")) return false;
+      if (["button", "submit", "reset", "hidden", "file", "image"].includes(control.type)) return false;
+      if (control.type === "radio" && !control.checked) return false;
+      return ["INPUT", "SELECT", "TEXTAREA"].includes(control.tagName);
+    })
+    .map(control => {
+      const label = control.labels?.[0] || control.closest("label");
+      const labelCopy = label?.cloneNode(true);
+      labelCopy?.querySelectorAll(".field-error, .required-indicator, small").forEach(node => node.remove());
+      const name = (labelCopy?.textContent || control.getAttribute("aria-label") || control.name || control.id || "Field")
+        .replace(/\\s+/g, " ").replace(/\\*/g, "").trim();
+      let value;
+      if (control.type === "password") {
+        value = control.value ? "Provided (hidden)" : "Not provided";
+      } else if (control.type === "checkbox") {
+        value = control.checked ? (control.value && control.value !== "on" ? control.value : "Yes") : "No";
+      } else if (control.tagName === "SELECT") {
+        value = [...control.selectedOptions].map(option => option.textContent.trim()).join(", ") || "Not selected";
+      } else {
+        value = String(control.value || "").trim() || "Not provided";
+      }
+      return { name, value };
+    });
+}
+
 export function ModalForm({
   title, description, triggerLabel, triggerClassName = "primary-button",
   size = "medium", loading = false, error = "", openSignal = 0, onDiscard, children,
@@ -135,12 +164,17 @@ export function ModalForm({
   const [open, setOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewRows, setReviewRows] = useState([]);
+  const formRootRef = useRef(null);
+  const bypassReviewRef = useRef(false);
   const sawLoadingRef = useRef(false);
 
   useEffect(() => {
     if (openSignal) {
       setDirty(false);
       setSubmitted(false);
+      setReviewing(false);
       sawLoadingRef.current = false;
       setOpen(true);
     }
@@ -158,6 +192,7 @@ export function ModalForm({
   function show() {
     setDirty(false);
     setSubmitted(false);
+    setReviewing(false);
     sawLoadingRef.current = false;
     setOpen(true);
   }
@@ -166,6 +201,28 @@ export function ModalForm({
     if (loading) return;
     setOpen(false);
     setDirty(false);
+    setReviewing(false);
+  }
+
+  function interceptSubmit(event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.querySelector(".workflow-progress")) return;
+    if (bypassReviewRef.current) {
+      bypassReviewRef.current = false;
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    setReviewRows(summarizeForm(form));
+    setReviewing(true);
+  }
+
+  function confirmSave() {
+    const form = formRootRef.current?.querySelector("form");
+    if (!form || loading) return;
+    bypassReviewRef.current = true;
+    setReviewing(false);
+    form.requestSubmit();
   }
 
   return (
@@ -182,8 +239,25 @@ export function ModalForm({
         isDirty={dirty}
         onDiscard={onDiscard}
       >
-        <div onInputCapture={() => setDirty(true)} onChangeCapture={() => setDirty(true)} onSubmitCapture={event => { if (loading) { event.preventDefault(); event.stopPropagation(); return; } setSubmitted(true); }}>
-          <fieldset className="pomas-modal-form-fieldset" disabled={loading}>{children}</fieldset>
+        <div ref={formRootRef} onInputCapture={() => setDirty(true)} onChangeCapture={() => setDirty(true)} onSubmitCapture={interceptSubmit}>
+          <div hidden={reviewing}>
+            <fieldset className="pomas-modal-form-fieldset" disabled={loading}>{children}</fieldset>
+          </div>
+          {reviewing && (
+            <section className="pomas-modal-review" aria-labelledby="pomas-modal-review-title">
+              <h3 id="pomas-modal-review-title">Review your entry</h3>
+              <p className="muted">Check the details before saving. Choose Edit to make changes.</p>
+              {reviewRows.length ? (
+                <dl className="workflow-review">
+                  {reviewRows.map((row, index) => <div key={`${row.name}-${index}`}><dt>{row.name}</dt><dd>{row.value}</dd></div>)}
+                </dl>
+              ) : <p className="muted">No form values were found. You can still edit the form or confirm to continue.</p>}
+              <div className="pomas-modal-actions">
+                <button type="button" className="secondary-button" disabled={loading} onClick={() => setReviewing(false)}>Edit details</button>
+                <button type="button" disabled={loading} onClick={confirmSave}>Confirm and save</button>
+              </div>
+            </section>
+          )}
         </div>
       </Modal>
     </>
