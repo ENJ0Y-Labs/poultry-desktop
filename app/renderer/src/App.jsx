@@ -39,6 +39,7 @@ import SalesMoneyPage from "./pages/SalesMoneyPage.jsx";
 import ReportsPage from "./pages/ReportsPage.jsx";
 // eslint-disable-next-line no-unused-vars
 import MyReportsPage from "./pages/MyReportsPage.jsx";
+// eslint-disable-next-line no-unused-vars
 import WorkerDailyOperationsPage from "./pages/WorkerDailyOperationsPage.jsx";
 // eslint-disable-next-line no-unused-vars
 import ReviewCentrePage from "./pages/ReviewCentrePage.jsx";
