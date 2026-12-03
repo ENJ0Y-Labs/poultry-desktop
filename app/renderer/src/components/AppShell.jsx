@@ -429,7 +429,7 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
             className="nav-item"
             aria-label="Account"
             title="Account"
-            onClick={() => navigate(userRole === "ADMINISTRATOR" ? "user-management" : userRole === "WORKER" ? "my-reports" : "settings")}
+            onClick={() => navigate(userRole === "ADMINISTRATOR" ? "user-management" : userRole === "WORKER" ? "my-reports" : userRole === "VIEWER" ? "dashboard" : "settings")}
           >
             <span className="nav-icon-wrap"><span className="activity-avatar" aria-hidden="true">{farmInitials(farm.name)}</span></span>
             <span className="nav-label">Account</span>
@@ -471,7 +471,7 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
             </div>
             <div className="topbar-actions">
               <button type="button" className="secondary-button attention-mobile-toggle" onClick={() => setAttentionMobileOpen(true)} aria-label={`Open attention panel, ${attentionCount} actionable alerts`} aria-expanded={attentionMobileOpen}>Attention <span>{attentionCount}</span></button>
-              {userRole !== "WORKER" && <QuickActionsMenu activeBatch={activeBatch} layerBatch={activeLayerBatch} hasFeedTypes={hasActiveFeedTypes} hasApplicableFeed={hasApplicableFeed} hasInventoryItems={hasActiveInventoryItems} onAction={onQuickAction} onNavigate={navigateQuickAction} />}
+              {userRole !== "WORKER" && userRole !== "VIEWER" && <QuickActionsMenu activeBatch={activeBatch} layerBatch={activeLayerBatch} hasFeedTypes={hasActiveFeedTypes} hasApplicableFeed={hasApplicableFeed} hasInventoryItems={hasActiveInventoryItems} onAction={onQuickAction} onNavigate={navigateQuickAction} />}
               <button type="button" className="secondary-button keyboard-shortcuts-trigger" onClick={() => setShortcutsOpen(true)} aria-haspopup="dialog">Keyboard shortcuts</button>
               <div className="date-chip">{today}</div>
             </div>
@@ -488,9 +488,9 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
             </div>
           )}
           <PageHelp page={active} tab={activeTab} onStartTour={() => { setActiveTutorial(""); setTourOpen(true); }} onBrowseTutorials={() => setTutorialLibraryOpen(true)} />
-          {(pageTabs[active] || []).length > 0 && (
+          {(userRole === "WORKER" && active === "daily-work" ? (pageTabs[active] || []).filter(tab => tab.id === "daily-record") : (pageTabs[active] || [])).length > 0 && (
             <nav className="page-tabs" aria-label={`${active} sections`} data-tour="page-tabs">
-              {pageTabs[active].map(tab => (
+              {(userRole === "WORKER" && active === "daily-work" ? pageTabs[active].filter(tab => tab.id === "daily-record") : pageTabs[active]).map(tab => (
                 <button
                   key={tab.id}
                   type="button"
