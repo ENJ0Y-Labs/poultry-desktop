@@ -6,6 +6,7 @@ import com.grantinofarms.poultry.dto.InventoryItemCreateRequest;
 import com.grantinofarms.poultry.dto.InventoryItemUpdateRequest;
 import com.grantinofarms.poultry.dto.InventoryItemResponse;
 import com.grantinofarms.poultry.dto.InventoryMovementRequest;
+import com.grantinofarms.poultry.dto.InventoryPurchaseRequest;
 import com.grantinofarms.poultry.dto.InventoryMovementResponse;
 import com.grantinofarms.poultry.exception.ApiException;
 import com.grantinofarms.poultry.repository.AuditRepository;
@@ -156,6 +157,31 @@ public class InventoryService {
                 .filter(m -> m.id().equals(id))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Inventory movement was created but could not be read."));
+    }
+
+    @Transactional
+    public InventoryMovementResponse recordPurchase(String itemId, InventoryPurchaseRequest request) {
+        String farmId=repository.farmId();
+        InventoryItemResponse item=requireActiveItem(itemId,farmId);
+        BigDecimal quantity=normalizeQuantity(request.quantity());
+        if(request.totalCostMinor()<=0) throw new ApiException(HttpStatus.BAD_REQUEST,"INVALID_PURCHASE_COST","Purchase cost must be greater than zero.");
+        String supplierId=cleanNullable(request.supplierId());
+        if(supplierId!=null && !repository.supplierBelongsToFarm(supplierId,farmId))
+            throw new ApiException(HttpStatus.BAD_REQUEST,"INVALID_SUPPLIER","Select an active supplier from this farm.");
+        String batchId=cleanNullable(request.batchId());
+        if(batchId!=null && !batchRepository.belongsToFarm(batchId,farmId))
+            throw new ApiException(HttpStatus.BAD_REQUEST,"INVALID_BATCH","Batch does not belong to the active farm.");
+        String movementId=UUID.randomUUID().toString(), now=Instant.now().toString();
+        String reason=cleanNullable(request.notes()); if(reason==null) reason="Inventory purchase";
+        repository.insertMovement(movementId,farmId,itemId,request.purchaseDate(),"RECEIVE",quantity,reason,"PURCHASE",
+                batchId,supplierId,request.totalCostMinor(),now);
+        String category=("DRUG".equals(item.category())||"VACCINE".equals(item.category()))?"DRUGS":"OTHER";
+        repository.insertPurchaseExpense(UUID.randomUUID().toString(),farmId,batchId,supplierId,category,
+                request.totalCostMinor(),"Inventory purchase: "+item.name(),movementId,request.purchaseDate(),now);
+        auditRepository.append(farmId,"CREATE","INVENTORY_PURCHASE",movementId,reason,null,
+                "{\\"itemId\\":\\""+itemId+"\\",\\"amountMinor\\":"+request.totalCostMinor()+"}",now);
+        return repository.findMovements(farmId,itemId,null).stream().filter(m->m.id().equals(movementId)).findFirst()
+                .orElseThrow(()->new IllegalStateException("Inventory purchase could not be read."));
     }
 
     public List<InventoryMovementResponse> movements(String itemId, LocalDate asOf) {

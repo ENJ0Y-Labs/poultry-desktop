@@ -16,5 +16,6 @@ public class InventoryController {
  @PostMapping("/items/{id}/archive") public Map<String,Object> archiveItem(@PathVariable String id){return ok(service.archiveItem(id));}
  @GetMapping("/movements") public Map<String,Object> movements(@RequestParam(required=false) String itemId,@RequestParam(required=false) LocalDate asOf){return ok(service.movements(itemId,asOf));}
  @PostMapping("/items/{id}/movements") public Map<String,Object> movement(@PathVariable String id,@Valid @RequestBody InventoryMovementRequest r){return ok(service.recordMovement(id,r));}
+ @PostMapping("/items/{id}/purchases") public Map<String,Object> purchase(@PathVariable String id,@Valid @RequestBody InventoryPurchaseRequest r){return ok(service.recordPurchase(id,r));}
  private Map<String,Object> ok(Object data){return Map.of("ok",true,"data",data);}
 }
