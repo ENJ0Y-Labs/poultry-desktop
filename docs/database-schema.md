@@ -1,6 +1,6 @@
 # Database schema
 
-SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V42.
+SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V43.
 
 ## Design rules
 
@@ -24,7 +24,7 @@ Key data includes name, location, timezone, currency, status and timestamps.
 
 ### `users`
 
-Farm users and authentication data. Passwords are stored only as password hashes. The legacy `users.role` column remains OWNER for upgrade compatibility; `user_roles` is authoritative for WORKER, ADMINISTRATOR, and MANAGER permissions. Existing OWNER accounts migrate to ADMINISTRATOR. Account status remains ACTIVE/SUSPENDED.
+Farm users and authentication data. Passwords are stored only as password hashes. The legacy `users.role` column remains OWNER for upgrade compatibility; `user_roles` is authoritative for WORKER, ADMINISTRATOR, MANAGER (legacy reviewer), and VIEWER permissions. VIEWER is read-only. Existing OWNER accounts migrate to ADMINISTRATOR. Account status remains ACTIVE/SUSPENDED.
 
 ### `houses`
 
@@ -317,6 +317,7 @@ Broad progression:
 - V40: Allow unknown historical drug costs without creating zero-value expenses
 - V41: Multiple ordered supplier phone numbers, preserving existing supplier phone values
 - V42: Supplier-linked expenses and purchase cost/supplier metadata for generic inventory receipts
+- V43: Farm Viewer role and creator attribution for daily operational records
 - V31: append-only feed opening balances
 - V32: normalized multi-type feed applicability
 
