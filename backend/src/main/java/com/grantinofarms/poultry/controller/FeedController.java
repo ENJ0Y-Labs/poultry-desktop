@@ -18,6 +18,7 @@ public class FeedController {
  @PostMapping("/opening-balances") public Map<String,Object> openingBalance(@Valid @RequestBody FeedOpeningBalanceRequest r){return ok(service.createOpeningBalance(r));}
  @GetMapping("/types/{feedTypeId}/opening-balances") public Map<String,Object> openingBalances(@PathVariable String feedTypeId){return ok(service.openingBalances(feedTypeId));}
  @PostMapping("/purchases") public Map<String,Object> purchase(@Valid @RequestBody FeedPurchaseRequest r){return ok(service.purchase(r));}
+ @GetMapping("/purchases") public Map<String,Object> purchaseHistory(){return ok(service.purchaseHistory());}
  @GetMapping("/inventory") public Map<String,Object> inventory(@RequestParam(required=false) LocalDate asOf){return ok(service.inventory(asOf));}
  @PostMapping("/batches/{batchId}/usage") public Map<String,Object> use(@PathVariable String batchId,@Valid @RequestBody FeedUsageRequest r){return ok(service.use(batchId,r));}
  @GetMapping("/batches/{batchId}/cost") public Map<String,Object> batchCost(@PathVariable String batchId,@RequestParam(required=false) LocalDate asOf){return ok(service.batchCost(batchId,asOf));}
