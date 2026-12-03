@@ -40,6 +40,7 @@ class WorkerDailyRecordAuthorizationIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        CurrentUserContext.clear();
         farms.create(new FarmCreateRequest("Grantino Farms", "Port Harcourt", "Africa/Lagos", "NGN"));
         var house = houses.create(new HouseCreateRequest("Layer House", "LH1", null));
         var batch = batches.create(new BatchCreateRequest(
