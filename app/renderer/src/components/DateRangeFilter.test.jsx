@@ -30,6 +30,14 @@ describe("DateRangeFilter", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("start date is on or before the end date");
   });
 
+  it("keeps the preset, date fields, and range summary in the shared layout", () => {
+    const { container } = render(<DateRangeFilter value={{ preset: "CUSTOM", from: "2024-02-29", to: "2024-03-01" }} timezone="UTC" onChange={() => {}} />);
+    expect(container.querySelector(".date-range-filter > select")).toBeInTheDocument();
+    expect(container.querySelector(".date-range-fields")).toContainElement(screen.getByLabelText("Range start date"));
+    expect(container.querySelector(".date-range-fields")).toContainElement(screen.getByLabelText("Range end date"));
+    expect(container.querySelector(".date-range-summary")).toBeInTheDocument();
+  });
+
   it("shows the selected inclusive range", () => {
     render(<DateRangeFilter value={{ preset: "CUSTOM", from: "2024-02-29", to: "2024-03-01" }} timezone="UTC" onChange={() => {}} />);
     expect(screen.getByText("Showing 2024-02-29 – 2024-03-01 (inclusive)")).toBeInTheDocument();
