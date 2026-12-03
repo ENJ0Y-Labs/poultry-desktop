@@ -26,6 +26,7 @@ class DatabaseSchemaTest {
                 "users",
                 "houses",
                 "suppliers",
+                "supplier_phone_numbers",
                 "batches",
                 "bird_purchases",
                 "audit_logs",
@@ -72,6 +73,40 @@ class DatabaseSchemaTest {
         assertThat(flywaySuccess).isGreaterThanOrEqualTo(29);
     }
 
+
+    @Test
+    void suppliersSupportOrderedPhoneNumbersAndRejectDuplicateNumbers() {
+        String farmId = UUID.randomUUID().toString();
+        String supplierId = UUID.randomUUID().toString();
+        String now = "2026-12-03T00:00:00Z";
+        jdbcTemplate.update(
+                "INSERT INTO farms (id, name, timezone, currency, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                farmId, "Supplier Phone Test Farm", "Africa/Lagos", "NGN", "ACTIVE", now, now);
+        jdbcTemplate.update("""
+                INSERT INTO suppliers(id,farm_id,name,supplier_type,phone,email,address,notes,status,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?)
+                """, supplierId, farmId, "Test Supplier", "SUPPLIER", "+2348000000000",
+                null, null, null, "ACTIVE", now, now);
+        jdbcTemplate.update("""
+                INSERT INTO supplier_phone_numbers(id,supplier_id,phone_number,position,created_at)
+                VALUES(?,?,?,?,?)
+                """, UUID.randomUUID().toString(), supplierId, "+2348000000000", 0, now);
+        jdbcTemplate.update("""
+                INSERT INTO supplier_phone_numbers(id,supplier_id,phone_number,position,created_at)
+                VALUES(?,?,?,?,?)
+                """, UUID.randomUUID().toString(), supplierId, "+2348111111111", 1, now);
+
+        assertThat(jdbcTemplate.query(
+                "SELECT phone_number FROM supplier_phone_numbers WHERE supplier_id=? ORDER BY position",
+                (rs, rowNum) -> rs.getString("phone_number"), supplierId))
+                .containsExactly("+2348000000000", "+2348111111111");
+
+        assertThatThrownBy(() -> jdbcTemplate.update("""
+                INSERT INTO supplier_phone_numbers(id,supplier_id,phone_number,position,created_at)
+                VALUES(?,?,?,?,?)
+                """, UUID.randomUUID().toString(), supplierId, "+2348000000000", 2, now))
+                .isInstanceOf(Exception.class);
+    }
 
     @Test
     void applicationSettingsCheckConstraintAcceptsAllSupportedStartPagesAndRejectsUnknownValues() {
