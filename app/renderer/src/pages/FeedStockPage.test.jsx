@@ -56,7 +56,8 @@ const contextValue = {
   saveInventoryMovement: vi.fn(),
   createFeedType: vi.fn(),
   purchaseFeed: vi.fn(),
-  feedQuantity: value => String(value),
+  // Feed API quantities are stored in thousandths; mirror App.jsx display formatting.
+  feedQuantity: value => (Number(value || 0) / 1000).toString(),
 };
 
 describe("FeedStockPage", () => {
