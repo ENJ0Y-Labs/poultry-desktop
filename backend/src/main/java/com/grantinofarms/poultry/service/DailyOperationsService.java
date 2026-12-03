@@ -1,6 +1,8 @@
 package com.grantinofarms.poultry.service;
 
 import com.grantinofarms.poultry.dto.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.grantinofarms.poultry.exception.ApiException;
 import com.grantinofarms.poultry.repository.AuditRepository;
 import com.grantinofarms.poultry.repository.DailyOperationsRepository;
@@ -13,6 +15,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -20,6 +24,7 @@ public class DailyOperationsService {
     private final DailyOperationsRepository repository;
     private final BirdPopulationService populationService;
     private final AuditRepository auditRepository;
+    private final ObjectMapper auditMapper = new ObjectMapper();
 
     public DailyOperationsService(DailyOperationsRepository repository, BirdPopulationService populationService,
                                   AuditRepository auditRepository) {
@@ -31,7 +36,13 @@ public class DailyOperationsService {
     @Transactional
     public DailyRecordResponse create(String batchId, DailyRecordRequest request) {
         String farmId = requireActiveBatch(batchId);
+        boolean worker = "WORKER".equals(CurrentUserContext.getRole());
+        String actorId = worker ? RoleAuthorization.requireAuthenticated() : CurrentUserContext.get();
         LocalDate placement = repository.placementDate(batchId);
+        if (worker && !WorkerDayPolicy.today(java.time.Clock.systemUTC()).equals(request.recordDate())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "WORKER_DAY_LOCKED",
+                    "Workers can only create or edit records for the current Africa/Lagos farm day.");
+        }
         if (request.recordDate().isBefore(placement)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_DAILY_RECORD_DATE",
                     "Daily records cannot be dated before the batch placement date.");
@@ -40,12 +51,18 @@ public class DailyOperationsService {
         String existingId = repository.dailyRecordId(batchId, request.recordDate());
         String now = java.time.Instant.now().toString();
         boolean created = existingId == null;
+        String beforeNotes = created ? null : repository.dailyRecordNotes(existingId);
+        List<WaterUsageResponse> beforeWater = created ? List.of() : repository.findWater(existingId);
         String id = created ? UUID.randomUUID().toString() : existingId;
+        if (worker && !created && !actorId.equals(repository.dailyRecordCreatedBy(existingId))) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "WORKER_RECORD_NOT_OWNED",
+                    "Workers can only edit daily records they created.");
+        }
 
         validateWaterEntries(request.waterContainers(), farmId);
         try {
             if (created) {
-                repository.insertDailyRecord(id, batchId, request.recordDate(), clean(request.notes()), now);
+                repository.insertDailyRecord(id, batchId, request.recordDate(), clean(request.notes()), now, worker ? actorId : null);
             } else {
                 // Null means that this form did not edit the field. Never erase another form's data.
                 if (request.notes() != null && !request.notes().isBlank()) {
@@ -67,12 +84,26 @@ public class DailyOperationsService {
                     "Another save created or changed this day's record at the same time. Reload the day sheet and retry.");
         }
 
+        String afterNotes = repository.dailyRecordNotes(id);
         auditRepository.append(
                 farmId, created ? "CREATE" : "UPDATE", "DAILY_RECORD", id,
-                clean(request.notes()), created ? null : "{\"batchId\":\"" + batchId + "\",\"recordDate\":\"" + request.recordDate() + "\"}",
-                "{\"batchId\":\"" + batchId + "\",\"recordDate\":\"" + request.recordDate() + "\"}", now
+                clean(request.notes()), created ? null : auditSnapshot(batchId, request.recordDate(), beforeNotes, beforeWater),
+                auditSnapshot(batchId, request.recordDate(), afterNotes, repository.findWater(id)), now
         );
         return get(batchId, request.recordDate());
+    }
+
+    private String auditSnapshot(String batchId, LocalDate date, String notes, List<WaterUsageResponse> water) {
+        Map<String, Object> snapshot = new LinkedHashMap<>();
+        snapshot.put("batchId", batchId);
+        snapshot.put("recordDate", date.toString());
+        snapshot.put("notes", notes);
+        snapshot.put("waterUsage", water);
+        try {
+            return auditMapper.writeValueAsString(snapshot);
+        } catch (JsonProcessingException exception) {
+            throw new IllegalStateException("Could not serialize daily record audit snapshot.", exception);
+        }
     }
 
     private void validateWaterEntries(List<WaterContainerEntryRequest> entries, String farmId) {
@@ -87,11 +118,21 @@ public class DailyOperationsService {
 
     public DailyRecordResponse get(String batchId, LocalDate date) {
         requireBatch(batchId);
+        if ("WORKER".equals(CurrentUserContext.getRole())
+                && !WorkerDayPolicy.today(java.time.Clock.systemUTC()).equals(date)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "WORKER_HISTORY_FORBIDDEN",
+                    "Workers can only view records for the current Africa/Lagos farm day.");
+        }
         return build(batchId, date);
     }
 
     public List<DailyRecordResponse> list(String batchId, LocalDate from, LocalDate to) {
         requireBatch(batchId);
+        if ("WORKER".equals(CurrentUserContext.getRole())) {
+            LocalDate today = WorkerDayPolicy.today(java.time.Clock.systemUTC());
+            from = today;
+            to = today;
+        }
         String timezone = repository.farmTimezoneForBatch(batchId);
         if (timezone == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "BATCH_NOT_FOUND", "Batch not found.");

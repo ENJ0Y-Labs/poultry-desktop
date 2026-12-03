@@ -58,6 +58,7 @@ class WorkerPortalBoundaryIntegrationTest {
 
     private MockCookie workerCookie;
     private MockCookie managerCookie;
+    private MockCookie viewerCookie;
 
     @BeforeEach
     void setUp() {
@@ -67,8 +68,11 @@ class WorkerPortalBoundaryIntegrationTest {
                 passwords.hash("Worker-password-123!"), "Portal Worker", "WORKER", now, null);
         users.insertWithRole(UUID.randomUUID().toString(), "portal-manager", "portal-manager@example.test",
                 passwords.hash("Manager-password-123!"), "Portal Manager", "MANAGER", now, null);
+        users.insertWithRole(UUID.randomUUID().toString(), "portal-viewer", "portal-viewer@example.test",
+                passwords.hash("Viewer-password-123!"), "Portal Viewer", "VIEWER", now, null);
         workerCookie = cookieFor("portal-worker", "Worker-password-123!", "worker-client");
         managerCookie = cookieFor("portal-manager", "Manager-password-123!", "manager-client");
+        viewerCookie = cookieFor("portal-viewer", "Viewer-password-123!", "viewer-client");
         farms.create(new FarmCreateRequest("Portal Farm", "Port Harcourt", "Africa/Lagos", "NGN"));
     }
 
@@ -84,6 +88,39 @@ class WorkerPortalBoundaryIntegrationTest {
         }
         mvc.perform(get("/api/v1/submissions/references"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void workerDailyRecordRouteIsReachableButDeleteIsRejectedAtTheRequestBoundary() throws Exception {
+        mvc.perform(get("/api/v1/batches/missing-batch/daily-records").cookie(workerCookie))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/batches/missing-batch/daily-records")
+                        .cookie(workerCookie)
+                        .header("X-Requested-With", "XMLHttpRequest"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("ROLE_FORBIDDEN"));
+    }
+
+    @Test
+    void viewerCanReadFarmDashboardsAndReportsButCannotMutateOrAdminister() throws Exception {
+        mvc.perform(get("/api/v1/dashboard").cookie(viewerCookie))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/reports/farm").cookie(viewerCookie))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/settings/application").cookie(viewerCookie))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("ROLE_FORBIDDEN"));
+        mvc.perform(get("/api/v1/admin/users").cookie(viewerCookie))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/submissions")
+                        .cookie(viewerCookie)
+                        .header("X-Requested-With", "XMLHttpRequest")
+                        .header("Idempotency-Key", "viewer-mutation-001")
+                        .contentType("application/json")
+                        .content("""
+                                {"reportType":"DAILY_OPERATIONS","title":"Forbidden","payload":{}}
+                                """))
+                .andExpect(status().isForbidden());
     }
 
     @Test

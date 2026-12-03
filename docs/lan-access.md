@@ -2,6 +2,10 @@
 
 Pomas can optionally let other devices on the same trusted private network use the farm workspace through a browser. LAN access is **off by default**. The Windows computer running Pomas remains the host and keeps the SQLite farm database.
 
+## Role-specific LAN access
+
+LAN browser sessions are intended for **Farm Worker** and **Farm Viewer** accounts. Workers can enter only permitted current-day operational information. Viewers can read farm operations, dashboards, financial summaries and reports but cannot change records. Administrator and legacy Manager sessions are rejected from remote LAN addresses while LAN mode is enabled; use the desktop application on the host for administration.
+
 ## Before enabling LAN access
 
 - Keep the Pomas host computer and the other devices on the same trusted private Wi-Fi or wired network.

@@ -1921,3 +1921,31 @@ body { min-width: 1100px; }
 .supplier-phone-list > button {
   flex: 0 0 auto;
 }
+
+
+/* Farm Viewer: retain navigation and filter controls while removing mutation affordances. */
+.viewer-access-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle, var(--surface));
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.viewer-access-banner strong { white-space: nowrap; }
+[data-role="VIEWER"] .attention-sidebar,
+[data-role="VIEWER"] .attention-mobile-toggle,
+[data-role="VIEWER"] form button[type="submit"],
+[data-role="VIEWER"] form button:not([type]),
+[data-role="VIEWER"] .row-actions,
+[data-role="VIEWER"] .row-action-menu,
+[data-role="VIEWER"] button[class*="edit"],
+[data-role="VIEWER"] button[class*="delete"],
+[data-role="VIEWER"] button[class*="remove"],
+[data-role="VIEWER"] button[class*="create"] {
+  display: none !important;
+}

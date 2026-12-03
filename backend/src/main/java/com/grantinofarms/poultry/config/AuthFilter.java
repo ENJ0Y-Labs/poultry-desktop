@@ -80,9 +80,26 @@ public class AuthFilter extends OncePerRequestFilter {
 
         boolean required = environment.getProperty("poultry.auth-required", Boolean.class, false);
         try {
-            if (user != null && "WORKER".equals(user.get("role")) && !workerEndpoint(path) && !browserAsset) {
-                denyRole(response);
-                return;
+            if (user != null) {
+                String role = String.valueOf(user.get("role"));
+                if ("WORKER".equals(role) && path.matches("^/api/v1/batches/[^/]+/daily-records(?:/[^/]+)?$")
+                        && !("GET".equalsIgnoreCase(request.getMethod()) || "POST".equalsIgnoreCase(request.getMethod()))) {
+                    denyRole(response);
+                    return;
+                }
+                if ("WORKER".equals(role) && !workerEndpoint(path) && !browserAsset) {
+                    denyRole(response);
+                    return;
+                }
+                if ("VIEWER".equals(role) && !viewerEndpoint(request.getMethod(), path) && !browserAsset) {
+                    denyRole(response);
+                    return;
+                }
+                if (("ADMINISTRATOR".equals(role) || "MANAGER".equals(role))
+                        && lanEnabled && !isLoopback(request.getRemoteAddr())) {
+                    denyRole(response);
+                    return;
+                }
             }
             if (required && !publicEndpoint && !browserAsset) {
                 boolean bootstrap = users.count() == 0;
@@ -158,12 +175,29 @@ public class AuthFilter extends OncePerRequestFilter {
     private boolean workerEndpoint(String path) {
         return (path.equals("/api/v1/submissions") || path.startsWith("/api/v1/submissions/"))
                 || (path.equals("/api/v1/incidents") || path.startsWith("/api/v1/incidents/"))
+                || path.matches("^/api/v1/batches/[^/]+/daily-records(?:/[^/]+)?$")
                 || (path.equals("/api/v1/account") || path.startsWith("/api/v1/account/"))
                 || path.equals("/api/v1/auth/me")
                 || path.equals("/api/v1/health")
                 || path.equals("/api/v1/review/notifications")
                 || path.startsWith("/api/v1/review/notifications/")
                 || path.matches("^/api/v1/review/submissions/[^/]+/comments$");
+    }
+
+    private boolean viewerEndpoint(String method, String path) {
+        if (!"GET".equalsIgnoreCase(method) && !"HEAD".equalsIgnoreCase(method)) return false;
+        if (path.equals("/api/v1/auth/me")) return true;
+        if (path.startsWith("/api/v1/admin/") || path.startsWith("/api/v1/settings/")
+                || path.startsWith("/api/v1/backup") || path.startsWith("/api/v1/audit")
+                || path.startsWith("/api/v1/review/") || path.startsWith("/api/v1/submissions")
+                || path.startsWith("/api/v1/incidents") || path.startsWith("/api/v1/account")
+                || path.startsWith("/api/v1/auth/")) return false;
+        return path.startsWith("/api/v1/");
+    }
+
+    private boolean isLoopback(String address) {
+        return address != null && (address.equals("127.0.0.1") || address.equals("::1")
+                || address.equals("0:0:0:0:0:0:0:1"));
     }
 
     private String token(HttpServletRequest request) {

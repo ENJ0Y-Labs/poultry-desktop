@@ -49,9 +49,10 @@ const legacyRoutes = {
   "batch-reports": "reports",
 };
 function allowedPagesForRole(role) {
-  if (role === "MANAGER") return validPages;
-  if (role === "ADMINISTRATOR") return validPages;
-  return ["my-reports", "incidents"];
+  if (role === "MANAGER" || role === "ADMINISTRATOR") return validPages;
+  if (role === "VIEWER") return ["dashboard", "flocks", "daily-work", "feed-stock", "health", "production", "sales-money", "reports"];
+  if (role === "WORKER") return ["daily-work", "my-reports", "incidents"];
+  return [];
 }
 function resolvePage(hash, startPage = "dashboard") {
   const candidate = String(hash || "").replace(/^#\/?/, "").split("/")[0];
@@ -186,7 +187,7 @@ function SidebarToggleIcon({ expanded }) {
 export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction, onSignOut, children, batches = [], selectedBatchId = "", feedTypes = [], feedInventory = [], inventoryItems = [], attention = [], startPage = "dashboard", startPageReady = true, userRole = "MANAGER" }) {
   const [active, setActive] = useState(() => {
     const requested = resolvePage(window.location.hash, startPage);
-    return allowedPagesForRole(userRole).includes(requested) ? requested : "my-reports";
+    return allowedPagesForRole(userRole).includes(requested) ? requested : userRole === "VIEWER" ? "dashboard" : "my-reports";
   });
   const [activeTab, setActiveTab] = useState(() => resolveTab(window.location.hash, resolvePage(window.location.hash, startPage)));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("pomas:sidebar-collapsed") === "true");
@@ -205,7 +206,7 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
   const allowedPages = useMemo(() => allowedPagesForRole(userRole), [userRole]);
   const visibleGroups = groups.map(group => ({ ...group, items: group.items.filter(item => allowedPages.includes(item.target)) }))
     .filter(group => group.items.length > 0);
-  const safePage = useCallback(page => allowedPages.includes(page) ? page : "my-reports", [allowedPages]);
+  const safePage = useCallback(page => allowedPages.includes(page) ? page : userRole === "VIEWER" ? "dashboard" : "my-reports", [allowedPages, userRole]);
 
   async function retryBackend() {
     if (!onRetry || retrying) return;
@@ -428,7 +429,7 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
             className="nav-item"
             aria-label="Account"
             title="Account"
-            onClick={() => navigate(userRole === "ADMINISTRATOR" ? "user-management" : userRole === "WORKER" ? "my-reports" : "settings")}
+            onClick={() => navigate(userRole === "ADMINISTRATOR" ? "user-management" : userRole === "WORKER" ? "my-reports" : userRole === "VIEWER" ? "dashboard" : "settings")}
           >
             <span className="nav-icon-wrap"><span className="activity-avatar" aria-hidden="true">{farmInitials(farm.name)}</span></span>
             <span className="nav-label">Account</span>
@@ -470,7 +471,7 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
             </div>
             <div className="topbar-actions">
               <button type="button" className="secondary-button attention-mobile-toggle" onClick={() => setAttentionMobileOpen(true)} aria-label={`Open attention panel, ${attentionCount} actionable alerts`} aria-expanded={attentionMobileOpen}>Attention <span>{attentionCount}</span></button>
-              {userRole !== "WORKER" && <QuickActionsMenu activeBatch={activeBatch} layerBatch={activeLayerBatch} hasFeedTypes={hasActiveFeedTypes} hasApplicableFeed={hasApplicableFeed} hasInventoryItems={hasActiveInventoryItems} onAction={onQuickAction} onNavigate={navigateQuickAction} />}
+              {userRole !== "WORKER" && userRole !== "VIEWER" && <QuickActionsMenu activeBatch={activeBatch} layerBatch={activeLayerBatch} hasFeedTypes={hasActiveFeedTypes} hasApplicableFeed={hasApplicableFeed} hasInventoryItems={hasActiveInventoryItems} onAction={onQuickAction} onNavigate={navigateQuickAction} />}
               <button type="button" className="secondary-button keyboard-shortcuts-trigger" onClick={() => setShortcutsOpen(true)} aria-haspopup="dialog">Keyboard shortcuts</button>
               <div className="date-chip">{today}</div>
             </div>
@@ -487,9 +488,9 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
             </div>
           )}
           <PageHelp page={active} tab={activeTab} onStartTour={() => { setActiveTutorial(""); setTourOpen(true); }} onBrowseTutorials={() => setTutorialLibraryOpen(true)} />
-          {(pageTabs[active] || []).length > 0 && (
+          {(userRole === "WORKER" && active === "daily-work" ? (pageTabs[active] || []).filter(tab => tab.id === "daily-record") : (pageTabs[active] || [])).length > 0 && (
             <nav className="page-tabs" aria-label={`${active} sections`} data-tour="page-tabs">
-              {pageTabs[active].map(tab => (
+              {(userRole === "WORKER" && active === "daily-work" ? pageTabs[active].filter(tab => tab.id === "daily-record") : pageTabs[active]).map(tab => (
                 <button
                   key={tab.id}
                   type="button"
@@ -503,6 +504,10 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
               ))}
             </nav>
           )}
+          {userRole === "VIEWER" && <div className="viewer-access-banner" role="status">
+            <strong>Read-only access</strong>
+            <span>You can explore farm records, dashboards and reports. Changes are disabled for this account.</span>
+          </div>}
           <NavigationContext.Provider value={{ activePage: active, activeTab, userRole }}>
             {children}
           </NavigationContext.Provider>
