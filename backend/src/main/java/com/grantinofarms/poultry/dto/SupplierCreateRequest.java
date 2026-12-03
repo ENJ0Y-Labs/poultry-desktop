@@ -11,4 +11,8 @@ public record SupplierCreateRequest(
         @Size(max=250) String address,
         @Size(max=500) String notes,
         @Size(max=10) List<@NotBlank @Size(max=40) String> phoneNumbers
-) {}
+) {
+    public SupplierCreateRequest(String name, String phone, String email, String address, String notes) {
+        this(name, phone, email, address, notes, null);
+    }
+}
