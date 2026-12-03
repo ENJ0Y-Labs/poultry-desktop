@@ -95,7 +95,8 @@ public class AuthFilter extends OncePerRequestFilter {
                     denyRole(response);
                     return;
                 }
-                if ("ADMINISTRATOR".equals(role) && lanEnabled && !isLoopback(request.getRemoteAddr())) {
+                if (("ADMINISTRATOR".equals(role) || "MANAGER".equals(role))
+                        && lanEnabled && !isLoopback(request.getRemoteAddr())) {
                     denyRole(response);
                     return;
                 }
