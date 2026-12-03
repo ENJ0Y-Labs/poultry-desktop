@@ -206,9 +206,14 @@ export function ModalForm({
 
   function interceptSubmit(event) {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || form.querySelector(".workflow-progress")) return;
+    if (!(form instanceof HTMLFormElement)) return;
     if (bypassReviewRef.current) {
       bypassReviewRef.current = false;
+      setSubmitted(true);
+      return;
+    }
+    if (form.querySelector(".workflow-progress")) {
+      setSubmitted(true);
       return;
     }
     event.preventDefault();
