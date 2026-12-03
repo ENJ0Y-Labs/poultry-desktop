@@ -106,7 +106,9 @@ class WorkerPortalBoundaryIntegrationTest {
                         .header("X-Requested-With", "XMLHttpRequest")
                         .header("Idempotency-Key", "viewer-mutation-001")
                         .contentType("application/json")
-                        .content("{\\"reportType\\":\\"DAILY_OPERATIONS\\",\\"title\\":\\"Forbidden\\",\\"payload\\":{}}"))
+                        .content("""
+                                {"reportType":"DAILY_OPERATIONS","title":"Forbidden","payload":{}}
+                                """))
                 .andExpect(status().isForbidden());
     }
 
