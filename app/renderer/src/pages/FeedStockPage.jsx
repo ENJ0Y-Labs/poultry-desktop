@@ -5,7 +5,7 @@ import ValidatedForm from "../components/ValidatedForm.jsx";
 import OptionalFields from "../components/OptionalFields.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import MultiStepForm from "../components/MultiStepForm.jsx";
-import { feedApi } from "../services/api.js";
+import { feedApi, inventoryApi } from "../services/api.js";
 import { FarmManagerContext } from "../components/FarmManagerContext.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import { ConfirmAction, ModalForm } from "../components/Modal.jsx";
@@ -24,8 +24,8 @@ export default function FeedStockPage() {
   const { error } = useContext(FarmManagerContext);
   const [inventoryItemOpenSignal, setInventoryItemOpenSignal] = useState(0);
   const [supplierOpenSignal, setSupplierOpenSignal] = useState(0);
-  const { dataLoadError, retryData, setDataLoadError, formatMoney, farm, dateRange, setDateRange, applicationSettings, batches, feedTypes, setFeedTypes, feedInventory, feedTypeForm, setFeedTypeForm, setError, setSaving, feedPurchaseForm, setFeedPurchaseForm, inventoryItems, inventoryItemForm, setInventoryItemForm, emptyInventoryItem, emptyInventoryMovement, emptyFeedPurchase, emptySupplier, feedPurchaseModalSignal, editingInventoryItemId, editInventoryItem, cancelInventoryItemEdit, inventoryMovementForm, setInventoryMovementForm, inventoryMovements, suppliers, supplierForm, setSupplierForm, editingSupplierId, editSupplier, cancelSupplierEdit, saveSupplier, archiveSupplier, saving, saveInventoryItem, loadInventoryMovements, saveInventoryMovement, createFeedType, purchaseFeed, feedQuantity } = useContext(FarmManagerContext);
-  const [purchaseForm, setPurchaseForm] = useState({ itemId: "", purchaseDate: new Date().toISOString().slice(0, 10), quantity: "", totalCost: "", supplierId: "", batchId: "", notes: "" });
+  const { dataLoadError, retryData, setDataLoadError, formatMoney, farm, dateRange, setDateRange, applicationSettings, batches, feedTypes, setFeedTypes, feedInventory, feedTypeForm, setFeedTypeForm, setError, setSaving, feedPurchaseForm, setFeedPurchaseForm, inventoryItems, setInventoryItems, inventoryItemForm, setInventoryItemForm, emptyInventoryItem, emptyInventoryMovement, emptyFeedPurchase, emptySupplier, feedPurchaseModalSignal, editingInventoryItemId, editInventoryItem, cancelInventoryItemEdit, inventoryMovementForm, setInventoryMovementForm, inventoryMovements, suppliers, supplierForm, setSupplierForm, editingSupplierId, editSupplier, cancelSupplierEdit, saveSupplier, archiveSupplier, saving, saveInventoryItem, loadInventoryMovements, saveInventoryMovement, createFeedType, purchaseFeed, feedQuantity } = useContext(FarmManagerContext);
+  const [purchaseForm, setPurchaseForm] = useState({ itemId: "", purchaseDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), quantity: "", totalCost: "", supplierId: "", batchId: "", notes: "" });
   const [openingStockForm, setOpeningStockForm] = useState({
     feedTypeId: "", effectiveDate: "", quantity: "", reason: "",
   });
@@ -353,7 +353,7 @@ export default function FeedStockPage() {
           <div className="subsection">
             <h3>Record inventory purchase</h3>
             <p className="muted">Purchasing a drug, vaccine or farm supply adds stock and records one linked expense. Feed purchases stay in Feed management.</p>
-            <ModalForm title="Inventory purchase" description="Record a purchase and its supplier details." triggerLabel="Record purchase" loading={saving} error={error} onDiscard={() => setPurchaseForm({ itemId: "", purchaseDate: new Date().toISOString().slice(0, 10), quantity: "", totalCost: "", supplierId: "", batchId: "", notes: "" })}>
+            <ModalForm title="Inventory purchase" description="Record a purchase and its supplier details." triggerLabel="Record purchase" loading={saving} error={error} onDiscard={() => setPurchaseForm({ itemId: "", purchaseDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), quantity: "", totalCost: "", supplierId: "", batchId: "", notes: "" })}>
               <ValidatedForm className="inline-form" onSubmit={async event => {
                 event.preventDefault();
                 const item = inventoryItems.find(row => row.id === purchaseForm.itemId && row.status === "ACTIVE");
