@@ -83,7 +83,8 @@ export default function WorkerDailyOperationsPage() {
     <section className="worker-daily-page">
       <div className="section-head">
         <div><p className="eyebrow">DAILY OPERATIONS</p><h2>Today's farm record</h2>
-          <p className="muted">Records are dated using the farm timezone (Africa/Lagos): {today}.</p></div>
+          <p className="muted">Records are dated using the farm timezone (Africa/Lagos): {today}.</p>
+          <p className="muted">Use My Reports for mortality, feed, health, production and other submissions that require administrator review.</p></div>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="form-success" role="status">{notice}</p>}
@@ -94,7 +95,17 @@ export default function WorkerDailyOperationsPage() {
               {batches.map(batch => <option key={batch.id} value={batch.id}>{batch.code}</option>)}
             </select>
           </label>
-          {record && <div className="notice-panel"><strong>Today's record exists</strong><p>{record.notes || "No notes have been recorded."}</p></div>}
+          {record && <div className="notice-panel">
+            <strong>Today's record exists</strong>
+            <p>{record.notes || "No notes have been recorded."}</p>
+            <div className="record-summary-grid">
+              <span>Birds: {record.birds ?? "—"}</span>
+              <span>Mortality: {record.mortality ?? 0}</span>
+              <span>Culling: {record.culling ?? 0}</span>
+              <span>Feed entries: {record.feed?.length ?? 0}</span>
+              <span>Water units: {record.totalWaterUnits ?? 0}</span>
+            </div>
+          </div>}
           <form className="form-grid" onSubmit={save}>
             <label className="field"><span>Daily notes</span>
               <textarea rows="5" maxLength="4000" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Record what happened on the farm today…" />
