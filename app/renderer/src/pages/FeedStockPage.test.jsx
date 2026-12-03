@@ -217,6 +217,35 @@ describe("FeedStockPage", () => {
     expect(screen.getByText("25 bag")).toBeInTheDocument();
   });
 
+  it("loads and displays purchase history with supplier and product details", async () => {
+    feedApi.purchases.mockResolvedValue([{
+      id: "purchase-1",
+      feedTypeId: "feed-1",
+      feedTypeName: "Layer Mash",
+      brand: "Happy Chicken",
+      supplierName: "Farm Supplies Ltd",
+      purchaseDate: "2026-12-01",
+      quantityMilli: 25000,
+      unit: "bag",
+      totalCostMinor: 12500000,
+      createdAt: "2026-12-01T09:00:00Z",
+    }]);
+    render(
+      <NavigationContext.Provider value={{ activePage: "feed-stock", activeTab: "purchases" }}>
+        <FarmManagerContext.Provider value={contextValue}>
+          <FeedStockPage />
+        </FarmManagerContext.Provider>
+      </NavigationContext.Provider>
+    );
+
+    await waitFor(() => expect(feedApi.purchases).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("table", { name: "Feed purchase history" })).toBeInTheDocument();
+    expect(screen.getByText("Layer Mash · Happy Chicken")).toBeInTheDocument();
+    expect(screen.getByText("Farm Supplies Ltd")).toBeInTheDocument();
+    expect(screen.getByText("2026-12-01")).toBeInTheDocument();
+    expect(screen.getByText("25 bag")).toBeInTheDocument();
+  });
+
   it("opens inventory item details without leaving the inventory list", () => {
     const context = {
       ...contextValue,
