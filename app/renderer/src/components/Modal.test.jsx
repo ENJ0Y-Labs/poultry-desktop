@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
-import { ConfirmAction, Modal } from "./Modal.jsx";
+import { ConfirmAction, Modal, ModalForm } from "./Modal.jsx";
+import ValidatedForm from "./ValidatedForm.jsx";
 
 describe("Modal", () => {
   it("moves focus into the dialog and restores focus to the opener", async () => {
@@ -74,6 +75,50 @@ describe("Modal", () => {
     fireEvent.mouseDown(document.querySelector(".pomas-modal-backdrop"));
     fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("shows a review before submitting a standard input modal and allows editing", async () => {
+    const submit = vi.fn().mockResolvedValue(undefined);
+    function Harness() {
+      const [name, setName] = useState("Starter feed");
+      return (
+        <ModalForm title="Feed record" triggerLabel="Add feed">
+          <ValidatedForm onSubmit={submit}>
+            <label>Feed name<input name="feedName" required value={name} onChange={event => setName(event.target.value)} /></label>
+            <label>Quantity<input name="quantity" type="number" value="25" readOnly /></label>
+            <button type="submit">Save feed</button>
+          </ValidatedForm>
+        </ModalForm>
+      );
+    }
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Add feed" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save feed" }));
+
+    expect(submit).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Review your entry" })).toBeInTheDocument();
+    expect(screen.getByText("Starter feed")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
+    fireEvent.change(screen.getByLabelText("Feed name"), { target: { value: "Grower feed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save feed" }));
+    expect(screen.getByText("Grower feed")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+  });
+
+  it("does not add a duplicate review step to an existing multi-step workflow", () => {
+    render(<ModalForm title="Batch" triggerLabel="Add batch">
+      <form>
+        <nav className="workflow-progress" aria-label="Form progress" />
+        <button type="submit">Save batch</button>
+      </form>
+    </ModalForm>);
+    fireEvent.click(screen.getByRole("button", { name: "Add batch" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save batch" }));
+    expect(screen.queryByRole("heading", { name: "Review your entry" })).not.toBeInTheDocument();
   });
 
   it("requires confirmation before running a destructive action", async () => {
