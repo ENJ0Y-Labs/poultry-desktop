@@ -187,7 +187,7 @@ function SidebarToggleIcon({ expanded }) {
 export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction, onSignOut, children, batches = [], selectedBatchId = "", feedTypes = [], feedInventory = [], inventoryItems = [], attention = [], startPage = "dashboard", startPageReady = true, userRole = "MANAGER" }) {
   const [active, setActive] = useState(() => {
     const requested = resolvePage(window.location.hash, startPage);
-    return allowedPagesForRole(userRole).includes(requested) ? requested : "my-reports";
+    return allowedPagesForRole(userRole).includes(requested) ? requested : userRole === "VIEWER" ? "dashboard" : "my-reports";
   });
   const [activeTab, setActiveTab] = useState(() => resolveTab(window.location.hash, resolvePage(window.location.hash, startPage)));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("pomas:sidebar-collapsed") === "true");
