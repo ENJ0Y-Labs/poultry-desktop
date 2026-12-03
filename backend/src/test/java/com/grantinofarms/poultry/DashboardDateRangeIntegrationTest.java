@@ -5,10 +5,16 @@ import com.grantinofarms.poultry.repository.AuditRepository;
 import com.grantinofarms.poultry.repository.FarmRepository;
 import com.grantinofarms.poultry.repository.UserRepository;
 import com.grantinofarms.poultry.dto.BatchCreateRequest;
+import com.grantinofarms.poultry.dto.CsvImportRequest;
+import com.grantinofarms.poultry.dto.FeedPurchaseRequest;
+import com.grantinofarms.poultry.dto.FeedTypeCreateRequest;
 import com.grantinofarms.poultry.dto.FarmCreateRequest;
 import com.grantinofarms.poultry.dto.HouseCreateRequest;
 import com.grantinofarms.poultry.service.BatchService;
 import com.grantinofarms.poultry.service.DashboardService;
+import com.grantinofarms.poultry.service.FeedHistoryCsvImportService;
+import com.grantinofarms.poultry.service.FeedService;
+import com.grantinofarms.poultry.service.ReportService;
 import com.grantinofarms.poultry.service.FarmService;
 import com.grantinofarms.poultry.service.HouseService;
 import com.grantinofarms.poultry.service.CurrentUserContext;
@@ -36,6 +42,9 @@ class DashboardDateRangeIntegrationTest {
     @Autowired HouseService houseService;
     @Autowired BatchService batchService;
     @Autowired DashboardService dashboard;
+    @Autowired FeedService feedService;
+    @Autowired FeedHistoryCsvImportService feedHistoryImport;
+    @Autowired ReportService reportService;
     @Autowired AuditRepository auditRepository;
     @Autowired FarmRepository farmRepository;
     @Autowired UserRepository userRepository;
@@ -96,6 +105,35 @@ class DashboardDateRangeIntegrationTest {
         assertThat(batchPeriod.get("mortality")).isEqualTo(3L);
         assertThat(batchPeriod.get("revenueMinor")).isEqualTo(3_000L);
         assertThat(batchPeriod.get("expensesMinor")).isEqualTo(1_000L);
+    }
+
+    @Test
+    void farmReportAggregatesImportedFeedUsageWithoutRequiringABatchId() {
+        var batch = batchService.create(new BatchCreateRequest(
+                "LAYER", LocalDate.of(2026, 2, 1), firstHouseId(), 100, null, 100_000L));
+        var feedType = feedService.createType(new FeedTypeCreateRequest(
+                "Imported Report Feed", "kg", "LAYER"));
+        feedService.purchase(new FeedPurchaseRequest(feedType.id(), null,
+                LocalDate.of(2026, 2, 1), new java.math.BigDecimal("10"), "kg", 10_000L));
+
+        var imported = feedHistoryImport.importRecords(new CsvImportRequest("feed-usage", java.util.List.of(
+                Map.of("feed_type_name", "Imported Report Feed", "batch_code", batch.code(),
+                        "usage_date", "2026-02-28", "quantity", "2", "unit", "kg",
+                        "reason", "Historical feed usage"))));
+        assertThat(imported.get("importedUsage")).isEqualTo(1);
+
+        Map<String, Object> report = reportService.farm(
+                LocalDate.of(2026, 2, 28), LocalDate.of(2026, 3, 1));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> period = (Map<String, Object>) report.get("period");
+
+        assertThat(period)
+                .containsEntry("feedUsageCount", 1L)
+                .containsEntry("feedQuantityMilli", 2_000L)
+                .containsEntry("feedCostMinor", 2_000L)
+                .containsEntry("feedKnownCostMinor", 2_000L)
+                .containsEntry("feedQuantityUnit", "kg")
+                .containsEntry("feedQuantityComparable", true);
     }
 
     @Test

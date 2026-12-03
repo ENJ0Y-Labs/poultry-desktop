@@ -347,6 +347,50 @@ public class FeedService {
                 request.usageDate(), quantityMilli, feedCost, knownFeedCost);
     }
 
+    /**
+     * Calculates FIFO feed consumption for the whole farm over an inclusive date range.
+     * FIFO is evaluated against the complete history through {@code to}; only usage events
+     * inside the requested range contribute to the returned period totals.
+     */
+    public FarmFeedUsageSummary farmUsageSummary(LocalDate from, LocalDate to) {
+        if (from == null || to == null || from.isAfter(to)) {
+            throw new IllegalArgumentException("A valid farm feed usage date range is required.");
+        }
+
+        long consumedQuantity = 0L;
+        long knownCost = 0L;
+        boolean unknownCost = false;
+        java.util.Set<String> units = new java.util.TreeSet<>();
+
+        for (FeedTypeResponse type : types()) {
+            List<FeedUsageEvent> usages = repository.findUsages(type.id(), to);
+            List<FeedUsageEvent> periodUsages = usages.stream()
+                    .filter(usage -> !usage.usageDate().isBefore(from))
+                    .toList();
+            if (periodUsages.isEmpty()) continue;
+
+            units.add(type.unit());
+            FeedCostCalculator.FifoSnapshot snapshot = FeedCostCalculator.calculate(
+                    repository.findPurchases(type.id(), to),
+                    repository.findOpeningLots(type.id(), to),
+                    usages,
+                    to
+            );
+            for (FeedUsageEvent usage : periodUsages) {
+                consumedQuantity = Math.addExact(consumedQuantity, usage.quantityMilli());
+                if (!snapshot.usageCostsMinor().containsKey(usage.id())
+                        || snapshot.usageCostsMinor().get(usage.id()) == null) {
+                    unknownCost = true;
+                }
+                knownCost = Math.addExact(knownCost,
+                        snapshot.usageKnownCostsMinor().getOrDefault(usage.id(), 0L));
+            }
+        }
+
+        return new FarmFeedUsageSummary(consumedQuantity,
+                unknownCost ? null : knownCost, knownCost, List.copyOf(units));
+    }
+
     public BatchFeedCostResponse batchCost(String batchId, LocalDate asOf) {
         requireBatch(batchId);
         LocalDate effective = asOf == null ? LocalDate.now() : asOf;

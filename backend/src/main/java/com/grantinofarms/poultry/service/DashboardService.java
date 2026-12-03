@@ -166,15 +166,27 @@ public class DashboardService {
                 """, farmId, range, batchId));
         long feedUsageCount = ((Number) period.get("feedUsageCount")).longValue();
         if (feedUsageCount > 0) {
-            BatchFeedCostResponse feedPeriod = feed.batchCost(batchId, range.from(), range.to());
-            List<String> feedUnits = feed.batchUsageUnits(batchId, range.from(), range.to());
-            boolean feedQuantityComparable = feedUnits.size() == 1;
-            period.put("feedQuantityMilli", feedQuantityComparable ? feedPeriod.consumedQuantityMilli() : null);
-            period.put("feedCostMinor", feedPeriod.feedCostMinor());
-            period.put("feedKnownCostMinor", feedPeriod.knownFeedCostMinor());
-            period.put("feedQuantityUnit", feedUnits.isEmpty() ? "Unknown feed unit"
-                    : feedUnits.size() == 1 ? feedUnits.get(0) : "Mixed units: " + String.join(", ", feedUnits));
-            period.put("feedQuantityComparable", feedQuantityComparable);
+            if (batchId == null) {
+                var feedPeriod = feed.farmUsageSummary(range.from(), range.to());
+                List<String> feedUnits = feedPeriod.units();
+                boolean feedQuantityComparable = feedUnits.size() == 1;
+                period.put("feedQuantityMilli", feedQuantityComparable ? feedPeriod.consumedQuantityMilli() : null);
+                period.put("feedCostMinor", feedPeriod.feedCostMinor());
+                period.put("feedKnownCostMinor", feedPeriod.knownFeedCostMinor());
+                period.put("feedQuantityUnit", feedUnits.isEmpty() ? "No feed usage records in this period"
+                        : feedUnits.size() == 1 ? feedUnits.get(0) : "Mixed units: " + String.join(", ", feedUnits));
+                period.put("feedQuantityComparable", feedQuantityComparable);
+            } else {
+                BatchFeedCostResponse feedPeriod = feed.batchCost(batchId, range.from(), range.to());
+                List<String> feedUnits = feed.batchUsageUnits(batchId, range.from(), range.to());
+                boolean feedQuantityComparable = feedUnits.size() == 1;
+                period.put("feedQuantityMilli", feedQuantityComparable ? feedPeriod.consumedQuantityMilli() : null);
+                period.put("feedCostMinor", feedPeriod.feedCostMinor());
+                period.put("feedKnownCostMinor", feedPeriod.knownFeedCostMinor());
+                period.put("feedQuantityUnit", feedUnits.isEmpty() ? "Unknown feed unit"
+                        : feedUnits.size() == 1 ? feedUnits.get(0) : "Mixed units: " + String.join(", ", feedUnits));
+                period.put("feedQuantityComparable", feedQuantityComparable);
+            }
         } else {
             period.put("feedQuantityMilli", null);
             period.put("feedCostMinor", null);

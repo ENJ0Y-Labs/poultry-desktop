@@ -18,7 +18,7 @@ Audit timestamps are instants, so the backend converts the selected farm-local s
 
 ## What the range filters
 
-The backend returns raw period aggregates and range-filtered records. The selected period applies to activity values such as mortality, good/cracked egg collections, sales, expenses, health/drug/vaccination records, production records, and audit activity.
+The backend returns raw period aggregates and range-filtered records. The selected period applies to activity values such as mortality, good/cracked egg collections, sales, expenses, health/drug/vaccination records, production records, feed usage quantity/cost, and audit activity. Farm-wide feed usage cost is aggregated across every batch using the shared FIFO calculator; batch-only cost lookups must never be called without a batch ID.
 
 React derives presentation-only period profit from the returned integer minor-unit revenue and expense totals. The derived value is not persisted. CSV/PDF export requests may pass that renderer-derived value to the export formatter so the exported period profit matches the screen; the backend formatter only serializes it.
 
