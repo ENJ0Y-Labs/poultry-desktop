@@ -141,7 +141,7 @@ public class AdminUserService {
     }
 
     private void requireRole(String role) {
-        if (role == null || !java.util.Set.of("WORKER", "ADMINISTRATOR", "MANAGER").contains(role))
+        if (role == null || !java.util.Set.of("WORKER", "ADMINISTRATOR", "MANAGER", "VIEWER").contains(role))
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ROLE", "Account role is invalid.");
     }
 
