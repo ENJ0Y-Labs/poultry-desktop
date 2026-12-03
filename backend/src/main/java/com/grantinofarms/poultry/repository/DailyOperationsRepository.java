@@ -53,6 +53,11 @@ public class DailyOperationsRepository {
         ).stream().findFirst().orElse(null);
     }
 
+    public String dailyRecordCreatedBy(String id) {
+        return jdbc.query("SELECT created_by FROM daily_records WHERE id = ?",
+                (rs, n) -> rs.getString("created_by"), id).stream().findFirst().orElse(null);
+    }
+
     public void updateNotes(String id, String notes, String now) {
         jdbc.update("UPDATE daily_records SET notes = ?, updated_at = ? WHERE id = ?", notes, now, id);
     }
@@ -62,11 +67,15 @@ public class DailyOperationsRepository {
     }
 
     public void insertDailyRecord(String id, String batchId, LocalDate date, String notes, String now) {
+        insertDailyRecord(id, batchId, date, notes, now, null);
+    }
+
+    public void insertDailyRecord(String id, String batchId, LocalDate date, String notes, String now, String createdBy) {
         jdbc.update("""
                 INSERT INTO daily_records
-                    (id, batch_id, record_date, notes, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """, id, batchId, date.toString(), notes, now, now);
+                    (id, batch_id, record_date, notes, created_at, updated_at, created_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, id, batchId, date.toString(), notes, now, now, createdBy);
     }
 
     public List<WaterUsageResponse> findWater(String dailyRecordId) {
