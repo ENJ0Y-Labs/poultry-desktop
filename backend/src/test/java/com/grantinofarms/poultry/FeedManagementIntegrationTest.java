@@ -538,6 +538,28 @@ class FeedManagementIntegrationTest {
         assertThat(february.feedCostMinor()).isEqualTo(30_000L);
     }
 
+    @Test
+    void purchaseHistoryReturnsFarmPurchasesNewestFirstWithProductDetails() {
+        setupFarm();
+        var feedType = feedService.createType(new FeedTypeCreateRequest(
+                "Layer Mash", "bag", "LAYER", new BigDecimal("25")));
+        feedService.purchase(new FeedPurchaseRequest(
+                feedType.id(), null, LocalDate.of(2026, 11, 30), new BigDecimal("10"), "bag", 250_000L));
+        feedService.purchase(new FeedPurchaseRequest(
+                feedType.id(), null, LocalDate.of(2026, 12, 1), new BigDecimal("5"), "bag", 125_000L));
+
+        var history = feedService.purchaseHistory();
+
+        assertThat(history).hasSize(2);
+        assertThat(history).extracting(FeedPurchaseHistoryResponse::purchaseDate)
+                .containsExactly(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 11, 30));
+        assertThat(history.get(0).feedTypeName()).isEqualTo("Layer Mash");
+        assertThat(history.get(0).quantityMilli()).isEqualTo(5_000L);
+        assertThat(history.get(0).unit()).isEqualTo("bag");
+        assertThat(history.get(0).totalCostMinor()).isEqualTo(125_000L);
+        assertThat(history.get(0).supplierName()).isNull();
+    }
+
     private void setupFarm() {
         farmService.create(new FarmCreateRequest(
                 "Grantino Farms", "Port Harcourt", "Africa/Lagos", "NGN"));
