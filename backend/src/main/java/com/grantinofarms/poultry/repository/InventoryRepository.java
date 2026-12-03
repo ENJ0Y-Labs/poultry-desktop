@@ -172,7 +172,7 @@ public class InventoryRepository {
                 rs.getString("reason"),
                 rs.getString("source"),
                 rs.getString("batch_id"), rs.getString("created_at"),
-                rs.getString("supplier_id"), (Long) rs.getObject("total_cost_minor")
+                rs.getString("supplier_id"), (rs.getObject("total_cost_minor") == null ? null : ((Number) rs.getObject("total_cost_minor")).longValue())
         ), args);
     }
 
