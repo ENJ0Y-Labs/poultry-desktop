@@ -32,7 +32,7 @@ describe("WorkerDailyOperationsPage", () => {
   it("shows existing current-day records as read-only context until the server accepts an own-record update", async () => {
     dailyApi.list.mockResolvedValue([{ id: "record-1", notes: "Morning checks completed." }]);
     render(<WorkerDailyOperationsPage />);
-    expect(await screen.findByText("Morning checks completed.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText("Daily notes")).toHaveValue("Morning checks completed."));
     expect(screen.getByRole("button", { name: "Update today's record" })).toBeInTheDocument();
   });
 });
