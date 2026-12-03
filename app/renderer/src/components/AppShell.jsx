@@ -49,8 +49,8 @@ const legacyRoutes = {
   "batch-reports": "reports",
 };
 function allowedPagesForRole(role) {
-  if (role === "MANAGER") return validPages;
-  if (role === "ADMINISTRATOR") return validPages;
+  if (role === "MANAGER" || role === "ADMINISTRATOR") return validPages;
+  if (role === "VIEWER") return ["dashboard", "flocks", "daily-work", "feed-stock", "health", "production", "sales-money", "reports"];
   if (role === "WORKER") return ["daily-work", "my-reports", "incidents"];
   return [];
 }
