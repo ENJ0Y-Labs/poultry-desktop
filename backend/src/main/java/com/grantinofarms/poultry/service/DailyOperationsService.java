@@ -46,6 +46,7 @@ public class DailyOperationsService {
         String existingId = repository.dailyRecordId(batchId, request.recordDate());
         String now = java.time.Instant.now().toString();
         boolean created = existingId == null;
+        String beforeNotes = created ? null : repository.dailyRecordNotes(existingId);
         String id = created ? UUID.randomUUID().toString() : existingId;
         if (worker && !created && !actorId.equals(repository.dailyRecordCreatedBy(existingId))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "WORKER_RECORD_NOT_OWNED",
@@ -83,6 +84,17 @@ public class DailyOperationsService {
                 "{\"batchId\":\"" + batchId + "\",\"recordDate\":\"" + request.recordDate() + "\"}", now
         );
         return get(batchId, request.recordDate());
+    }
+
+    private String auditSnapshot(String batchId, LocalDate date, String notes) {
+        String safeNotes = notes == null ? "null" : "\"" + notes
+                .replace("\\\\", "\\\\\\\\")
+                .replace("\\"", "\\\\\"")
+                .replace("\\n", "\\\\n")
+                .replace("\\r", "\\\\r")
+                .replace("\\t", "\\\\t") + "\"";
+        return "{\\"batchId\\":\\"" + batchId + "\\",\\"recordDate\\":\\"" + date
+                + "\\",\\"notes\\":" + safeNotes + "}";
     }
 
     private void validateWaterEntries(List<WaterContainerEntryRequest> entries, String farmId) {
