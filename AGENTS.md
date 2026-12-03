@@ -1684,3 +1684,10 @@ review the error.
 - A generic inventory purchase must atomically create exactly one RECEIVE movement and exactly one linked expense. Store supplier and total purchase cost on the movement; store supplier on the expense. Use DRUGS expense category for DRUG and VACCINE, OTHER for SUPPLY.
 - Manual expense records may optionally reference an active supplier from the same farm. Validate supplier ownership in Spring Boot; renderer selectors are not authorization.
 - Never create a second expense in the renderer or from a follow-up refresh. Verify rollback leaves neither the movement nor expense if either write fails.
+
+
+## Farm report feed usage aggregation (Issue #386)
+
+- Farm-wide date-range reports must aggregate feed usage across all batches with the shared FIFO calculator and preserve unknown opening-stock cost semantics.
+- Never call a batch-scoped feed cost or usage-unit lookup with a null batch ID. Keep farm-wide and batch-specific aggregation paths explicit.
+- Add regression coverage that imports historical feed usage, then requests a farm report for a date range containing that usage. Verify quantity, unit comparability, known cost and unknown-cost handling without changing feed FIFO history.
