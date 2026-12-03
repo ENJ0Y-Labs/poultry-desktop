@@ -81,6 +81,7 @@ Used by Electron during startup.
 - POST `/feed/types/{id}/archive`
 - POST `/feed/purchases`
 - GET `/feed/purchases` returns the active farm's purchase history, newest first, including feed product, optional supplier, purchase date, quantity, unit and total cost.
+- GET `/feed/purchases` returns the active farm's purchase history, newest first, including feed product, optional supplier, purchase date, quantity, unit and total cost.
 - GET `/feed/inventory`
 - POST `/feed/batches/{id}/usage`
 - GET `/feed/batches/{id}/cost`
