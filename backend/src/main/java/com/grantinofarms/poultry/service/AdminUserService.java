@@ -52,7 +52,7 @@ public class AdminUserService {
         if (request == null || request.password() == null || request.password().length() < 10
                 || request.password().length() > 200 || request.fullName() == null || request.fullName().isBlank()
                 || request.username() == null || request.role() == null
-                || !java.util.Set.of("WORKER", "ADMINISTRATOR", "MANAGER").contains(request.role())) {
+                || !java.util.Set.of("WORKER", "ADMINISTRATOR", "MANAGER", "VIEWER").contains(request.role())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ACCOUNT", "Account details or role are invalid.");
         }
         String username = request.username().trim().toLowerCase(java.util.Locale.ROOT);
