@@ -4,6 +4,7 @@ import com.grantinofarms.poultry.dto.*;
 import com.grantinofarms.poultry.exception.ApiException;
 import com.grantinofarms.poultry.repository.UserRepository;
 import com.grantinofarms.poultry.service.*;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +50,11 @@ class WorkerDailyRecordAuthorizationIntegrationTest {
         administrator = createUser("farm-admin", "ADMINISTRATOR");
     }
 
+    @AfterEach
+    void clearAuthenticatedContext() {
+        CurrentUserContext.clear();
+    }
+
     @Test
     void workerCanCreateAndEditOwnCurrentDayRecordButNotAnotherWorkersRecordOrHistory() {
         LocalDate today = WorkerDayPolicy.today(Clock.systemUTC());
@@ -57,6 +63,10 @@ class WorkerDailyRecordAuthorizationIntegrationTest {
         var updated = daily.create(batchId, new DailyRecordRequest(today, "Updated by Worker A", null));
         assertThat(updated.id()).isEqualTo(created.id());
         assertThat(updated.notes()).isEqualTo("Updated by Worker A");
+        assertThatThrownBy(() -> daily.create(batchId,
+                new DailyRecordRequest(today.minusDays(1), "Backdated entry", null)))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("Workers can only create or edit records for the current Africa/Lagos farm day.");
         assertThat(daily.list(batchId, today.minusDays(30), today.plusDays(1)))
                 .extracting(DailyRecordResponse::date).containsExactly(today);
 
