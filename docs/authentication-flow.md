@@ -39,7 +39,9 @@ Controlled React state is not guaranteed to receive change events when the brows
 
 Roles are resolved from `user_roles` on every authenticated session lookup. Do not trust a role supplied by the renderer or cache a role in the session cookie.
 
-- **WORKER:** can use own-account endpoints, limited farm reference data for report forms, own submissions, and comments on own submissions. Direct farm-ledger, audit, account-administration, and review-queue APIs are denied.
+- **WORKER:** can use own-account endpoints, limited farm reference data for report forms, own submissions, and comments on own submissions. The Worker may also create/read/update the current-day daily operations row for a batch; its creator is persisted and edits are restricted to that creator and the current Africa/Lagos date. Direct farm-ledger, audit, account-administration, and review-queue APIs are denied.
+- **VIEWER:** can issue GET/HEAD requests for farm dashboards, operational records, inventory, feed, sales, expenses, financial summaries and reports. Every state-changing method is denied. Settings, backup/restore, audit, user administration, review workflows, incident management, submissions and account-management routes are denied. Viewer sessions are intended for LAN clients; they do not receive desktop-only controls.
+- **ADMINISTRATOR:** retains full desktop management access. Administrator and legacy MANAGER sessions are rejected when they connect from a remote LAN address while LAN mode is enabled.
 - **ADMINISTRATOR:** preserves the existing farm-owner operational workspace and can manage user accounts and roles. The Administrator can inspect farm-wide submissions and use report review, warning overrides, decisions, merge, and supported post-merge correction actions on other users' submissions. The Administrator cannot review or merge their own submissions. Reporting schedules, thresholds, and emergency response remain Manager-only.
 - **MANAGER:** can use farm operations, farm-wide audit and submission/review APIs, including assignment, decisions, warning overrides, and merge. Account and role administration is denied.
 
