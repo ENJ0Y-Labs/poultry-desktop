@@ -53,6 +53,11 @@ public class DailyOperationsRepository {
         ).stream().findFirst().orElse(null);
     }
 
+    public String dailyRecordNotes(String id) {
+        return jdbc.query("SELECT notes FROM daily_records WHERE id = ?",
+                (rs, n) -> rs.getString("notes"), id).stream().findFirst().orElse(null);
+    }
+
     public String dailyRecordCreatedBy(String id) {
         return jdbc.query("SELECT created_by FROM daily_records WHERE id = ?",
                 (rs, n) -> rs.getString("created_by"), id).stream().findFirst().orElse(null);
