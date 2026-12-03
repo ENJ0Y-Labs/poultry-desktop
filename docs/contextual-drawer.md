@@ -47,10 +47,10 @@ does not expose payment or receivable state.
 Inventory drawers may load the existing stock-movement history for the selected
 item through the current inventory movement API. Supplier drawers may show
 batches that reference the supplier as their source. Feed purchase history is
-not exposed in the current Feed & Stock page data model, so it remains out of
-scope. Audit drawers may display the immutable changed-fields, before and after
-snapshots already returned by the audit endpoint. Keep posted sales, expenses
-and audit records read-only.
+shown in the Feed & Stock → Purchases table through the farm-scoped purchase
+history endpoint; it is not duplicated in supplier drawers. Audit drawers may
+display the immutable changed-fields, before and after snapshots already returned
+by the audit endpoint. Keep posted sales, expenses and audit records read-only.
 
 ## Automated checks
 
