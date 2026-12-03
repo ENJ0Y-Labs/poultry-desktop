@@ -39,6 +39,7 @@ import SalesMoneyPage from "./pages/SalesMoneyPage.jsx";
 import ReportsPage from "./pages/ReportsPage.jsx";
 // eslint-disable-next-line no-unused-vars
 import MyReportsPage from "./pages/MyReportsPage.jsx";
+import WorkerDailyOperationsPage from "./pages/WorkerDailyOperationsPage.jsx";
 // eslint-disable-next-line no-unused-vars
 import ReviewCentrePage from "./pages/ReviewCentrePage.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -2014,7 +2015,7 @@ export default function App() {
       <FarmManagerContext.Provider value={{ ...pageModel, createFeedType }}>
         <PageSection page="dashboard"><DashboardPage /></PageSection>
         <PageSection page="flocks"><FlocksPage /></PageSection>
-        <PageSection page="daily-work"><DailyWorkPage /></PageSection>
+        <PageSection page="daily-work">{currentUser?.role === "WORKER" ? <WorkerDailyOperationsPage /> : <DailyWorkPage />}</PageSection>
         <PageSection page="feed-stock"><FeedStockPage /></PageSection>
         <PageSection page="health"><HealthPage /></PageSection>
         <PageSection page="production"><ProductionPage /></PageSection>
