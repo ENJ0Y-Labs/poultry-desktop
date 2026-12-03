@@ -12,36 +12,40 @@ public class SupplierRepository {
     public SupplierRepository(JdbcTemplate jdbc){this.jdbc=jdbc;}
 
     public List<SupplierResponse> findAll(String farmId){
-        return jdbc.query("""
+        List<SupplierRow> rows=jdbc.query("""
                 SELECT id,farm_id,name,supplier_type,phone,email,address,notes,status
                 FROM suppliers WHERE farm_id=? ORDER BY name
-                """,(rs,n)->map(rs.getString("id"),rs.getString("farm_id"),rs.getString("name"),
+                """,(rs,n)->new SupplierRow(rs.getString("id"),rs.getString("farm_id"),rs.getString("name"),
                 rs.getString("supplier_type"),rs.getString("phone"),rs.getString("email"),
                 rs.getString("address"),rs.getString("notes"),rs.getString("status")),farmId);
+        return rows.stream().map(this::response).toList();
     }
 
     public SupplierResponse find(String farmId,String id){
         return jdbc.query("""
                 SELECT id,farm_id,name,supplier_type,phone,email,address,notes,status
                 FROM suppliers WHERE farm_id=? AND id=?
-                """,(rs,n)->map(rs.getString("id"),rs.getString("farm_id"),rs.getString("name"),
+                """,(rs,n)->new SupplierRow(rs.getString("id"),rs.getString("farm_id"),rs.getString("name"),
                 rs.getString("supplier_type"),rs.getString("phone"),rs.getString("email"),
                 rs.getString("address"),rs.getString("notes"),rs.getString("status")),farmId,id)
-                .stream().findFirst().orElse(null);
+                .stream().findFirst().map(this::response).orElse(null);
     }
 
-    private SupplierResponse map(String id,String farmId,String name,String type,String legacyPhone,
-                                 String email,String address,String notes,String status) {
+    private SupplierResponse response(SupplierRow row) {
         List<String> numbers = jdbc.query("""
                 SELECT phone_number FROM supplier_phone_numbers
                 WHERE supplier_id=? ORDER BY position
-                """,(rs,n)->rs.getString("phone_number"),id);
-        if (numbers.isEmpty() && legacyPhone != null && !legacyPhone.isBlank()) {
-            numbers = List.of(legacyPhone);
+                """,(rs,n)->rs.getString("phone_number"),row.id());
+        if (numbers.isEmpty() && row.legacyPhone() != null && !row.legacyPhone().isBlank()) {
+            numbers = List.of(row.legacyPhone());
         }
         String primaryPhone = numbers.isEmpty() ? null : numbers.get(0);
-        return new SupplierResponse(id,farmId,name,type,primaryPhone,numbers,email,address,notes,status);
+        return new SupplierResponse(row.id(),row.farmId(),row.name(),row.type(),primaryPhone,numbers,
+                row.email(),row.address(),row.notes(),row.status());
     }
+
+    private record SupplierRow(String id,String farmId,String name,String type,String legacyPhone,
+                               String email,String address,String notes,String status) {}
 
     public void insert(String id,String farmId,String name,String phone,String email,String address,String notes,String now){
         jdbc.update("""
