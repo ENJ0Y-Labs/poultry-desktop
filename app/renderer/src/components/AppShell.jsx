@@ -51,7 +51,8 @@ const legacyRoutes = {
 function allowedPagesForRole(role) {
   if (role === "MANAGER") return validPages;
   if (role === "ADMINISTRATOR") return validPages;
-  return ["my-reports", "incidents"];
+  if (role === "WORKER") return ["daily-work", "my-reports", "incidents"];
+  return [];
 }
 function resolvePage(hash, startPage = "dashboard") {
   const candidate = String(hash || "").replace(/^#\/?/, "").split("/")[0];
@@ -205,7 +206,7 @@ export default function AppShell({ farm, error, appInfo, onRetry, onQuickAction,
   const allowedPages = useMemo(() => allowedPagesForRole(userRole), [userRole]);
   const visibleGroups = groups.map(group => ({ ...group, items: group.items.filter(item => allowedPages.includes(item.target)) }))
     .filter(group => group.items.length > 0);
-  const safePage = useCallback(page => allowedPages.includes(page) ? page : "my-reports", [allowedPages]);
+  const safePage = useCallback(page => allowedPages.includes(page) ? page : userRole === "VIEWER" ? "dashboard" : "my-reports", [allowedPages, userRole]);
 
   async function retryBackend() {
     if (!onRetry || retrying) return;
