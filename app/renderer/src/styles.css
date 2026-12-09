@@ -2264,3 +2264,7 @@ body { min-width: 1100px; }
   opacity: 1;
   font-size: 12px;
 }
+
+.placeholder-form .placeholder-field-label button {
+  font-size: 12px;
+}
