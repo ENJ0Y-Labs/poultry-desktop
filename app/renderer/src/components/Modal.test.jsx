@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import { ConfirmAction, Modal, ModalForm } from "./Modal.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import MultiStepForm from "./MultiStepForm.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import ValidatedForm from "./ValidatedForm.jsx";
 
 describe("Modal", () => {
@@ -123,6 +125,31 @@ describe("Modal", () => {
     expect(screen.queryByRole("heading", { name: "Review your entry" })).not.toBeInTheDocument();
   });
 
+  it("keeps a multi-step modal on its review step until the operator explicitly saves", () => {
+    const submit = vi.fn();
+    render(
+      <ModalForm title="Batch" triggerLabel="Add batch">
+        <MultiStepForm
+          onSubmit={submit}
+          steps={[
+            { title: "Details", content: <label>Batch code<input required name="batchCode" /></label> },
+            { title: "Review", content: <p>Review the complete batch before creating it.</p> },
+          ]}
+        />
+      </ModalForm>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Add batch" }));
+    fireEvent.change(screen.getByLabelText("Batch code"), { target: { value: "L-2027-001" } });
+    fireEvent.submit(screen.getByLabelText("Batch code").closest("form"));
+
+    expect(screen.getByText("STEP 2 OF 2")).toBeInTheDocument();
+    expect(screen.getByText("Review the complete batch before creating it.")).toBeInTheDocument();
+    expect(submit).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
   it("requires confirmation before running a destructive action", async () => {
     const onConfirm = vi.fn();
     render(<ConfirmAction title="Archive supplier?" description="Archive this supplier?" triggerLabel="Archive" confirmLabel="Archive supplier" onConfirm={onConfirm} />);
