@@ -67,3 +67,10 @@ Manual mock-data checks (disposable farm/database only):
 13. Double-click the final submit control while a request is pending. Confirm only one request is sent. Simulate an API failure and confirm entered values remain available for correction.
 
 Record desktop runtime checks as not run unless actually performed against a disposable database.
+
+
+## Standard modal review summaries (Issue #414)
+
+- When a standard `ModalForm` intercepts submission, derive each review row from the actual form controls: a select contributes only its selected option text (or the selected texts for a multi-select), never every available option.
+- Build the field name from the label's descriptive text only. Remove nested inputs, selects, textareas, buttons, validation messages, and decorative helper elements from the cloned label before reading its text; otherwise dropdown options leak into the review label.
+- Keep password and checkbox redaction/summary behavior intact. Add a regression test with multiple item and supplier options and assert that only the selected values appear.
