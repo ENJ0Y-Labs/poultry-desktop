@@ -31,6 +31,7 @@ The current implementation reuses bounded report and daily-record requests, prod
 - Format numeric axis ticks and tooltip values with the shared `formatChartNumber` helper using the `en-NG` locale, including thousands separators and up to three meaningful decimal places.
 - Financial chart axes and tooltips continue to use the configured-currency money formatter. Formatting is display-only; chart source values and calculations remain unchanged.
 
+
 ## Theme-aware chart hover tooltips
 
 - Every Recharts chart must use the shared `ChartTooltip` custom content component, including scatter charts.

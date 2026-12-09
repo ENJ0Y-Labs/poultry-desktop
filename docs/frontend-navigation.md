@@ -226,3 +226,9 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 - Keep the Worker navigation and permissions separate. The browser role determines which shell is rendered; CSS never grants a route or API permission.
 - The same hash router, deep-link behavior, active state, page tabs, forms, dialogs, and existing data flows are reused. Mobile layout changes presentation only.
 - Manager and Administrator browser sessions support 320px and above. Electron remains desktop-first at 1100×650 minimum.
+
+
+## History and recent activity visibility audit (Issue #415)
+
+- The current history coverage and known gaps are documented in `docs/history-activity-visibility-audit.md`. In particular, Dashboard audit activity is currently filtered to today, Daily Work displays one selected batch/date rather than a browsable period, and non-feed inventory movements are currently reviewed item by item.
+- Do not claim a complete historical search where a screen only displays its currently loaded or selected records.

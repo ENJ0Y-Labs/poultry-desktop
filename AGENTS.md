@@ -1729,6 +1729,17 @@ review the error.
 - Preserve decimal precision and each field's min, max, step, required, and disabled constraints. Shared form validation must apply numeric constraints to formatted text controls.
 - Format numeric chart axis ticks and tooltip values with `formatChartNumber`; keep money charts on the configured-currency formatter. These are presentation-only changes. See `docs/charting-and-analytics.md` and `docs/numeric-formatting.md`.
 
+
+
+## History and activity visibility audit (Issue #415)
+
+- Keep the current record-visibility map and ranked findings in `docs/history-activity-visibility-audit.md`.
+- A label such as “Recent” must match the actual query window; date windows use the farm's IANA timezone and inclusive business dates.
+- Daily Work history must use the existing batch-scoped daily-record list contract, remain bounded, and distinguish missing days from zero-activity days.
+- Inventory purchase history must reuse the existing inventory movement ledger. A purchase is already one RECEIVE movement plus one linked expense; never add a duplicate purchase ledger or expense.
+- Audit history remains append-only and read-only. Any future full-history screen must be farm-scoped, permission-checked, and bounded/paginated by the backend.
+
+
 ## Theme-aware chart hover tooltips (Issue #413)
 
 - Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. Do not leave the default Recharts tooltip active on any chart type, including scatter charts.

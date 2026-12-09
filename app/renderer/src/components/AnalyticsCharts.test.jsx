@@ -172,6 +172,7 @@ describe("formatChartNumber", () => {
   });
 });
 
+
 describe("ProductionDistributionCharts theme-aware tooltips", () => {
   it("uses the shared application-themed tooltip for scatter and weight-band charts", () => {
     render(createElement(ProductionDistributionCharts, {
