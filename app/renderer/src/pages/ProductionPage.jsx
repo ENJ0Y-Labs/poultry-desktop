@@ -94,11 +94,16 @@ export default function ProductionPage() {
 
               <div className="subsection">
                 <h3>Record egg production</h3>
-                <ModalForm title="Egg collection" description="Record good and cracked eggs collected from this layer batch." triggerLabel="Record collection" loading={saving} error={error} onDiscard={() => setEggCollectionForm(form => ({ batchId: form.batchId, date: todayLocalDate(), good: "", cracked: "", notes: "" }))}>
+                <ModalForm title="Egg collection" description={`Enter crates and loose eggs. Each crate contains ${crateSize} eggs; Pomas stores the converted individual-egg totals.`} triggerLabel="Record collection" loading={saving} error={error} onDiscard={() => setEggCollectionForm(form => ({ batchId: form.batchId, date: todayLocalDate(), goodCrates: "0", goodLoose: "0", crackedCrates: "0", crackedLoose: "0", notes: "" }))}>
 <ValidatedForm className="inline-form" onSubmit={saveEggCollection}>
                   <label className="field"><span>Collection date</span><input required type="date" value={eggCollectionForm.date} onChange={e=>setEggCollectionForm({...eggCollectionForm,date:e.target.value})}/></label>
-                  <label className="field"><span>Good eggs</span><input required min="0" step="1" type="number" value={eggCollectionForm.good} onChange={e=>setEggCollectionForm({...eggCollectionForm,good:e.target.value})}/></label>
-                  <label className="field"><span>Cracked eggs</span><input required min="0" step="1" type="number" value={eggCollectionForm.cracked} onChange={e=>setEggCollectionForm({...eggCollectionForm,cracked:e.target.value})}/></label>
+                  <div className="form-grid egg-collection-quantity-grid">
+                    <label className="field"><span>Good crates</span><input required min="0" step="1" type="number" value={eggCollectionForm.goodCrates} onChange={e=>setEggCollectionForm({...eggCollectionForm,goodCrates:e.target.value})}/></label>
+                    <label className="field"><span>Good loose eggs (0–{crateSize - 1})</span><input required min="0" max={crateSize - 1} step="1" type="number" value={eggCollectionForm.goodLoose} onChange={e=>setEggCollectionForm({...eggCollectionForm,goodLoose:e.target.value})}/></label>
+                    <label className="field"><span>Cracked crates</span><input required min="0" step="1" type="number" value={eggCollectionForm.crackedCrates} onChange={e=>setEggCollectionForm({...eggCollectionForm,crackedCrates:e.target.value})}/></label>
+                    <label className="field"><span>Cracked loose eggs (0–{crateSize - 1})</span><input required min="0" max={crateSize - 1} step="1" type="number" value={eggCollectionForm.crackedLoose} onChange={e=>setEggCollectionForm({...eggCollectionForm,crackedLoose:e.target.value})}/></label>
+                  </div>
+                  <p className="muted">Good and cracked quantities are converted separately and saved as individual eggs. Loose eggs must be less than one crate.</p>
                   <label className="field"><span>Notes</span><input value={eggCollectionForm.notes} onChange={e=>setEggCollectionForm({...eggCollectionForm,notes:e.target.value})}/></label>
                   <button disabled={saving}>Record collection</button>
                 </ValidatedForm>

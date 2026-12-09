@@ -9,6 +9,7 @@ import { todayLocalDate, getLastBatchId, rememberLastBatchId } from "./utils/far
 import { parseNairaToKobo } from "./utils/moneyInput.js";
 import { getActiveValidationForm } from "./utils/formValidation.js";
 import { formatMoney } from "./utils/money.js";
+import { combineEggQuantity, restoreEggCollectionDraft } from "./utils/eggFormatting.js";
 import { appVersionLabel } from "./utils/appInfo.js";
 import { getThemePreference, setThemePreference } from "./utils/theme.js";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
@@ -253,7 +254,7 @@ export default function App() {
   const [broilerRecordsLoading, setBroilerRecordsLoading] = useState(false);
   const [broilerRecordsError, setBroilerRecordsError] = useState("");
   const [eggCollectionForm, setEggCollectionForm] = useState({
-    batchId: "", date: todayLocalDate(), good: "", cracked: "", notes: ""
+    batchId: "", date: todayLocalDate(), goodCrates: "0", goodLoose: "0", crackedCrates: "0", crackedLoose: "0", notes: ""
   });
   const [eggSaleForm, setEggSaleForm] = useState({
     batchId: "", date: todayLocalDate(), customer: "", customerId: "", crates: "", pricePerCrateMinor: ""
@@ -333,7 +334,7 @@ export default function App() {
       vaccination: ["vaccine", "dose", "quantity", "notes"],
       birdSale: ["quantity", "pricePerBirdMinor", "customer", "customerId"],
       eggSale: ["crates", "pricePerCrateMinor", "customer", "customerId"],
-      eggCollection: ["good", "cracked", "notes"],
+      eggCollection: ["goodCrates", "goodLoose", "crackedCrates", "crackedLoose", "notes"],
       weight: ["sampleQuantity", "totalWeightKg", "notes"]
     };
     return (fields[id] || []).some(key => String(form?.[key] ?? "").trim() !== "");
@@ -379,7 +380,7 @@ export default function App() {
         vaccination: () => setVaccinationForm(emptyVaccination),
         birdSale: () => setBirdSaleForm(emptyBirdSale),
         eggSale: () => setEggSaleForm({ batchId: eggBatchId, date: todayLocalDate(), customer: "", customerId: "", crates: "", pricePerCrateMinor: "" }),
-        eggCollection: () => setEggCollectionForm({ batchId: eggBatchId, date: todayLocalDate(), good: "", cracked: "", notes: "" }),
+        eggCollection: () => setEggCollectionForm({ batchId: eggBatchId, date: todayLocalDate(), goodCrates: "0", goodLoose: "0", crackedCrates: "0", crackedLoose: "0", notes: "" }),
         weight: () => setWeightForm(emptyWeight)
       };
       if (resetForm) resetters[id]?.();
@@ -425,8 +426,11 @@ export default function App() {
         const statuses = {};
         for (const [id, draft] of Object.entries(saved)) {
           if (!setters[id] || !draft?.form) continue;
-          setters[id](draft.form);
-          const currentReferences = draftReferences(draft.form);
+          const restoredForm = id === "eggCollection"
+            ? restoreEggCollectionDraft(draft.form, crateSize)
+            : draft.form;
+          setters[id](restoredForm);
+          const currentReferences = draftReferences(restoredForm);
           const staleReferences = Object.keys(currentReferences).filter(key =>
             JSON.stringify(currentReferences[key]) !== JSON.stringify(draft.references?.[key] ?? null)
           );
@@ -1635,15 +1639,17 @@ export default function App() {
     event.preventDefault(); setSaving(true); setError("");
     try {
       const batchId = eggCollectionForm.batchId;
+      const good = combineEggQuantity(eggCollectionForm.goodCrates, eggCollectionForm.goodLoose, crateSize);
+      const cracked = combineEggQuantity(eggCollectionForm.crackedCrates, eggCollectionForm.crackedLoose, crateSize);
       await eggApi.addCollection(batchId, {
         recordDate: eggCollectionForm.date,
-        good: Number(eggCollectionForm.good),
-        cracked: Number(eggCollectionForm.cracked),
+        good,
+        cracked,
         notes: eggCollectionForm.notes.trim() || null,
       });
       await discardDraft("eggCollection", false);
       await loadEggsForBatch(batchId);
-      setEggCollectionForm(form => ({ ...form, good: "", cracked: "", notes: "" }));
+      setEggCollectionForm(form => ({ ...form, goodCrates: "0", goodLoose: "0", crackedCrates: "0", crackedLoose: "0", notes: "" }));
       notify.success("Egg collection recorded successfully.");
       await Promise.all([loadDashboard(), loadBatchDashboard(batchId)]);
     } catch (err) { setError(displayApiError(err)); } finally { setSaving(false); }
