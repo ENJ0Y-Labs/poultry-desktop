@@ -18,6 +18,8 @@ Phase 11 adds egg production and sales for Layer batches while keeping Broiler b
 10. Egg sales are validated against the complete historical ledger, including future records, so a back-dated sale cannot create a negative later balance.
 11. All egg writes are restricted to active Layer batches and are audited.
 
+12. Egg collection entry accepts crates and loose eggs separately for good and cracked quantities, using the farm's configured crate size. Loose eggs must be fewer than one crate. Convert each category to an individual-egg integer before calling the existing collection API; persistence, inventory, HDP, imports, and reports continue to use individual eggs. Existing saved collection drafts containing raw egg counts are migrated into crate/loose inputs when restored.
+
 ## Consequence
 
 The UI can present familiar crate quantities while the backend remains precise at the individual-egg level. Humanity gets to keep its crates, while the database gets to keep its integers.
