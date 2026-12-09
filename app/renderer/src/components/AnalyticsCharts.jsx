@@ -78,6 +78,9 @@ export function FinancialAnalytics({ sales = [], expenses = [], dateRange, setDa
     });
     return [...totals].map(([name, value]) => ({ name, value }));
   }, [visibleExpenses, dateRange?.from, dateRange?.to]);
+  const hasFinancialActivity = visibleSales.some(row => Number(row.totalAmountMinor || 0) !== 0)
+    || visibleExpenses.some(row => Number(row.amountMinor || 0) !== 0);
+  const hasExpenseBreakdown = byCategory.some(row => Number(row.value || 0) !== 0);
   const money = value => formatMoney ? formatMoney(value, currency) : `${currency} ${(Number(value || 0) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return <>
@@ -88,18 +91,18 @@ export function FinancialAnalytics({ sales = [], expenses = [], dateRange, setDa
       {(selectedHouseId || selectedBatchId) && <span className="muted">Farm-level expenses are excluded from batch or house comparisons.</span>}
     </div>
     <div className="analytics-chart-grid">
-    <ChartPanel title="Revenue vs expenses" description="Daily posted sales and expenses in the selected period." empty={!data.length && "No sales or expenses were recorded in this period."}>
+    <ChartPanel title="Revenue vs expenses" description="Daily posted sales and expenses in the selected period." empty={!hasFinancialActivity && "No meaningful sales or expense amounts were recorded in this period."}>
       <ResponsiveContainer width="100%" height={250}><BarChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="date" minTickGap={26} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tick={{ fontSize: 10, fill: "var(--muted)" }} tickFormatter={value => money(value)} width={88} />
         <Tooltip content={<ChartTooltip formatValue={money} />} /><Legend /><Bar dataKey="revenueMinor" name="Revenue" fill={CHART_COLORS[0]} radius={[3, 3, 0, 0]} /><Bar dataKey="expenseMinor" name="Expenses" fill={CHART_COLORS[1]} radius={[3, 3, 0, 0]} />
       </BarChart></ResponsiveContainer>
     </ChartPanel>
-    <ChartPanel title="Expense breakdown" description="Posted expenses grouped by the recorded category." empty={!byCategory.length && "No expenses were recorded in this period."}>
+    <ChartPanel title="Expense breakdown" description="Posted expenses grouped by the recorded category." empty={!hasExpenseBreakdown && "No meaningful expense amounts were recorded in this period."}>
       <ResponsiveContainer width="100%" height={250}><PieChart><Pie data={byCategory} dataKey="value" nameKey="name" innerRadius={58} outerRadius={88} paddingAngle={2}>
         {byCategory.map((entry, index) => <Cell key={entry.name} fill={getChartSeriesColor(index)} />)}
       </Pie><Tooltip content={<ChartTooltip formatValue={money} />} /><Legend /></PieChart></ResponsiveContainer>
     </ChartPanel>
-    <ChartPanel title="Revenue less expenses" description="Daily sales less posted expenses; this activity view does not allocate bird costs. Values use integer minor currency units." empty={!data.length && "No financial activity was recorded in this period."}>
+    <ChartPanel title="Revenue less expenses" description="Daily sales less posted expenses; this activity view does not allocate bird costs. Values use integer minor currency units." empty={!hasFinancialActivity && "No meaningful financial amounts were recorded in this period."}>
       <ResponsiveContainer width="100%" height={250}><LineChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="date" minTickGap={26} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tick={{ fontSize: 10, fill: "var(--muted)" }} tickFormatter={value => money(value)} width={88} />
         <Tooltip content={<ChartTooltip formatValue={money} />} /><Line type="monotone" dataKey="netAfterExpensesMinor" name="Revenue less expenses" stroke={CHART_COLORS[2]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
@@ -281,6 +284,14 @@ export function DashboardAnalyticsCharts({ farm, dashboard, batches = [], houses
     return () => { current = false; };
   }, [range.from, range.to]);
 
+  const hasSelectedMetricData = useMemo(() => {
+    const hasRevenue = (report?.sales || []).some(row => Number(row.totalAmountMinor || 0) !== 0);
+    const hasExpenses = (report?.expenses || []).some(row => Number(row.amountMinor || 0) !== 0);
+    if (metric === "expensesMinor") return hasExpenses;
+    if (metric === "netAfterExpensesMinor") return hasRevenue || hasExpenses;
+    return hasRevenue;
+  }, [report, metric]);
+
   const data = useMemo(() => {
     const rows = new Map();
     const add = (date, key, value) => {
@@ -301,12 +312,12 @@ export function DashboardAnalyticsCharts({ farm, dashboard, batches = [], houses
   const populationRows = report?.birdPopulation || [];
 
   return <div className="analytics-chart-grid dashboard-analytics-grid">
-    <ChartPanel title="Farm performance" description={`${range.from} to ${range.to} · recorded sales and expenses`} error={error} empty={!loading && !data.length && "No sales or expense records exist in this period."} controls={<div className="analytics-chart-filter-row">
+    <ChartPanel title="Farm performance" description={`${range.from} to ${range.to} · recorded sales and expenses`} error={error} empty={!loading && !hasSelectedMetricData && "No recorded " + metricLabel.toLowerCase() + " activity exists in this period."} controls={<div className="analytics-chart-filter-row">
         <label className="analytics-chart-filter">Period<select aria-label="Farm performance period" value={preset} onChange={event => setPreset(event.target.value)}><option value="LAST_7_DAYS">Last 7 days</option><option value="LAST_30_DAYS">Last 30 days</option><option value="LAST_90_DAYS">Last 90 days</option><option value="CUSTOM">Custom</option></select></label>
         {preset === "CUSTOM" && <><label className="analytics-chart-filter">From<input aria-label="Farm performance from" type="date" value={range.from} onChange={event => setRange(current => ({ ...current, from: event.target.value }))} /></label><label className="analytics-chart-filter">To<input aria-label="Farm performance to" type="date" value={range.to} onChange={event => setRange(current => ({ ...current, to: event.target.value }))} /></label></>}
         <label className="analytics-chart-filter">Dataset<select aria-label="Farm performance dataset" value={metric} onChange={event => setMetric(event.target.value)}><option value="revenueMinor">Revenue</option><option value="expensesMinor">Expenses</option><option value="netAfterExpensesMinor">Revenue less expenses</option></select></label>
       </div>}>
-      {loading ? <p className="muted">Loading chart data…</p> : error ? <p className="error" role="alert">{error}</p> : data.length > 0 && <div className="analytics-chart"><ResponsiveContainer width="100%" height={250}><LineChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}>
+      {loading ? <p className="muted">Loading chart data…</p> : error ? <p className="error" role="alert">{error}</p> : hasSelectedMetricData && data.length > 0 && <div className="analytics-chart"><ResponsiveContainer width="100%" height={250}><LineChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="date" minTickGap={26} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tick={{ fontSize: 10, fill: "var(--muted)" }} tickFormatter={value => money(value)} width={88} /><Tooltip content={<ChartTooltip formatValue={money} />} /><Line type="monotone" dataKey={selectedMetric} name={metricLabel} stroke={CHART_COLORS[0]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
       </LineChart></ResponsiveContainer></div>}
     </ChartPanel>
