@@ -11,7 +11,8 @@ export function combineEggQuantity(crates, loose, crateSize) {
   const crateCount = Number(crates);
   const looseCount = Number(loose);
   const size = Number(crateSize);
-  if (!Number.isSafeInteger(size) || size <= 0
+  if (String(crates ?? "").trim() === "" || String(loose ?? "").trim() === ""
+    || !Number.isSafeInteger(size) || size <= 0
     || !Number.isSafeInteger(crateCount) || crateCount < 0
     || !Number.isSafeInteger(looseCount) || looseCount < 0) {
     throw new Error("Enter whole, non-negative crate and loose-egg quantities.");
