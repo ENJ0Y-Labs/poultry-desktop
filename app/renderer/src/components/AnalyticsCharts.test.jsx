@@ -5,6 +5,7 @@ import { dailyApi } from "../services/api.js";
 import {
   buildDailyFeedConsumptionData,
   DailyOperationsAnalytics,
+  getChartSeriesColor,
   getFlockDistributionColor,
 } from "./AnalyticsCharts.jsx";
 
@@ -43,15 +44,20 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("getFlockDistributionColor", () => {
-  it("assigns a distinct color to every ledger entry beyond the old six-color palette", () => {
-    const colors = Array.from({ length: 24 }, (_, index) => getFlockDistributionColor(index));
+describe("chart series colors", () => {
+  it("assigns a distinct color to every dynamic series beyond the fixed six-color palette", () => {
+    const colors = Array.from({ length: 32 }, (_, index) => getChartSeriesColor(index));
 
     expect(new Set(colors).size).toBe(colors.length);
   });
 
-  it("returns a valid HSL color for the first slice", () => {
-    expect(getFlockDistributionColor(0)).toBe("hsl(0.000 68% 52%)");
+  it("keeps the flock distribution color export aligned with the shared chart palette", () => {
+    expect(getFlockDistributionColor(0)).toBe(getChartSeriesColor(0));
+    expect(getFlockDistributionColor(23)).toBe(getChartSeriesColor(23));
+  });
+
+  it("returns a valid HSL color for the first series", () => {
+    expect(getChartSeriesColor(0)).toBe("hsl(0.000 68% 52%)");
   });
 });
 
