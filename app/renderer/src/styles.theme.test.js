@@ -25,6 +25,8 @@ describe("navigation theme tokens", () => {
       expect(stylesheet).toContain(`.app-shell[data-role="${role}"] .table-wrap`);
     }
     expect(stylesheet).toMatch(/\.app-shell\[data-role="MANAGER"\] \.sidebar \.nav-item,[\s\S]*?min-height:\s*60px;/);
+    expect(stylesheet).toMatch(/\.app-shell\[data-role="MANAGER"\] \.sidebar \.nav-label,[\s\S]*?display:\s*block;/);
+    expect(stylesheet).toMatch(/\.app-shell\[data-role="MANAGER"\] \.sidebar-nav,[\s\S]*?overflow-x:\s*auto;/);
     expect(stylesheet).not.toMatch(/@media\s*\(max-width:\s*760px\)\s*\{[^}]*\.app-shell:not\(\[data-role=/);
   });
 
