@@ -5,6 +5,7 @@ import { dailyApi } from "../services/api.js";
 import {
   buildDailyFeedConsumptionData,
   DailyOperationsAnalytics,
+  ProductionDistributionCharts,
   getChartSeriesColor,
   getFlockDistributionColor,
 } from "./AnalyticsCharts.jsx";
@@ -28,7 +29,7 @@ vi.mock("recharts", () => {
     ResponsiveContainer: passthrough,
     Scatter: passthrough,
     ScatterChart: passthrough,
-    Tooltip: passthrough,
+    Tooltip: ({ content }) => <div data-testid="recharts-tooltip" data-content-component={content?.type?.name || "default"} />,
     XAxis: passthrough,
     YAxis: passthrough,
   };
@@ -157,5 +158,20 @@ describe("DailyOperationsAnalytics feed chart", () => {
     expect(screen.queryByTestId("bar-chart")).not.toBeInTheDocument();
     expect(screen.getByTestId("line-series")).toHaveAttribute("data-stroke-width", "2");
     expect(screen.getByTestId("line-series")).toHaveAttribute("data-active-dot", "4");
+  });
+});
+
+
+describe("ProductionDistributionCharts theme-aware tooltips", () => {
+  it("uses the shared application-themed tooltip for scatter and weight-band charts", () => {
+    render(createElement(ProductionDistributionCharts, {
+      batch: { type: "BROILER", placementDate: "2026-11-01" },
+      weights: [{ recordDate: "2026-12-01", averageWeightKg: 1.25 }],
+      dateRange: { from: "2026-11-01", to: "2026-12-31" },
+    }));
+
+    const tooltips = screen.getAllByTestId("recharts-tooltip");
+    expect(tooltips).toHaveLength(2);
+    expect(tooltips.every(tooltip => tooltip.dataset.contentComponent === "ChartTooltip")).toBe(true);
   });
 });
