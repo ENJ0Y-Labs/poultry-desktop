@@ -9,7 +9,7 @@ import { todayLocalDate, getLastBatchId, rememberLastBatchId } from "./utils/far
 import { parseNairaToKobo } from "./utils/moneyInput.js";
 import { getActiveValidationForm } from "./utils/formValidation.js";
 import { formatMoney } from "./utils/money.js";
-import { combineEggQuantity, splitEggQuantity } from "./utils/eggFormatting.js";
+import { combineEggQuantity, restoreEggCollectionDraft } from "./utils/eggFormatting.js";
 import { appVersionLabel } from "./utils/appInfo.js";
 import { getThemePreference, setThemePreference } from "./utils/theme.js";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
@@ -177,19 +177,6 @@ const emptyInventoryMovement = {
   itemId: "", date: todayLocalDate(), movementType: "RECEIVE",
   quantity: "", reason: "", source: "", batchId: ""
 };
-
-function restoreEggCollectionDraft(form, crateSize) {
-  if ("goodCrates" in form) return form;
-  const good = splitEggQuantity(Number(form.good || 0), crateSize);
-  const cracked = splitEggQuantity(Number(form.cracked || 0), crateSize);
-  return {
-    ...form,
-    goodCrates: good.crates,
-    goodLoose: good.loose,
-    crackedCrates: cracked.crates,
-    crackedLoose: cracked.loose,
-  };
-}
 
 export default function App() {
   const notify = useToast();
