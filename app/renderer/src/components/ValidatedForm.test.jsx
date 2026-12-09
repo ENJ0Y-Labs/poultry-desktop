@@ -16,7 +16,7 @@ describe("ValidatedForm", () => {
 
     const farmName = screen.getByLabelText("Farm name");
     const batch = screen.getByLabelText("Batch");
-    expect(farmNameInput.placeholder).toBe("Farm name (required)");
+    expect(farmName.placeholder).toBe("Farm name (required)");
     expect(farmName.closest("label").classList.contains("placeholder-field-label")).toBe(true);
     expect(batch.querySelectorAll('option[value=""]')).toHaveLength(1);
     expect(batch.querySelector('option[value=""]').textContent).toBe("Batch (required)");
@@ -53,7 +53,7 @@ describe("ValidatedForm", () => {
     const farmNameInput = screen.getByLabelText("Farm name");
     const farmCodeInput = document.querySelector('input[name="farmCode"]');
     const farmCodeField = farmCodeInput.closest(".form-field");
-    expect(farmName.placeholder).toBe("Farm name (required)");
+    expect(farmNameInput.placeholder).toBe("Farm name (required)");
     expect(farmCodeField).not.toBeNull();
     expect(farmCodeField.querySelector(".required-indicator")).toBeNull();
     expect(farmCodeInput.placeholder).toBe("Farm code (required)");
