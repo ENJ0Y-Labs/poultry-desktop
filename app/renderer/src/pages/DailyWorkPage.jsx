@@ -16,6 +16,7 @@ import PageTemplate from "../components/PageTemplate.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 // eslint-disable-next-line no-unused-vars
 import { DailyOperationsAnalytics } from "../components/AnalyticsCharts.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import NumericInput from "../components/NumericInput.jsx";
 
 export default function DailyWorkPage() {
