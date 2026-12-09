@@ -510,13 +510,16 @@ export default function App() {
     const boundariesChanged = nextRange.from !== dateRange.from || nextRange.to !== dateRange.to;
     setDateRange(nextRange);
     if (boundariesChanged || !isValidDateRange(nextRange)) {
-      dashboardRequestSequence.current += 1;
       farmReportRequestSequence.current += 1;
       batchReportRequestSequence.current += 1;
-      setDashboard(null);
       setFarmReport(null);
       setBatchReport(null);
-      setAuditRows([]);
+      if (!isValidDateRange(nextRange)) {
+        // An invalid range prevents the report effects from starting replacement
+        // requests, so release any loading state owned by the requests just invalidated.
+        setReportLoading(false);
+        setBatchReportLoading(false);
+      }
     }
   }
 
@@ -897,13 +900,10 @@ export default function App() {
     if (!farm?.timezone || dateRange.preset === "CUSTOM") return;
     const next = createDateRange(dateRange.preset, farm.timezone);
     if (next.from !== dateRange.from || next.to !== dateRange.to) {
-      dashboardRequestSequence.current += 1;
       farmReportRequestSequence.current += 1;
       batchReportRequestSequence.current += 1;
-      setDashboard(null);
       setFarmReport(null);
       setBatchReport(null);
-      setAuditRows([]);
       setDateRange(next);
     }
   }, [farm?.timezone, dateRange.preset, dateRange.from, dateRange.to]);
