@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { dailyApi } from "../services/api.js";
@@ -105,16 +106,14 @@ describe("DailyOperationsAnalytics feed chart", () => {
       mortality: 0,
     }]);
 
-    render(
-      <DailyOperationsAnalytics
-        batches={[{ id: "batch-1", code: "L-001" }]}
-        initialBatchId="batch-1"
-        dateRange={{ from: "2026-12-01", to: "2026-12-07", preset: "custom" }}
-        setDateRange={vi.fn()}
-        timezone="Africa/Lagos"
-        dateFormat="DD/MM/YYYY"
-      />,
-    );
+    render(createElement(DailyOperationsAnalytics, {
+      batches: [{ id: "batch-1", code: "L-001" }],
+      initialBatchId: "batch-1",
+      dateRange: { from: "2026-12-01", to: "2026-12-07", preset: "custom" },
+      setDateRange: vi.fn(),
+      timezone: "Africa/Lagos",
+      dateFormat: "DD/MM/YYYY",
+    }));
 
     expect(await screen.findByTestId("line-chart")).toBeInTheDocument();
     expect(screen.queryByTestId("bar-chart")).not.toBeInTheDocument();
