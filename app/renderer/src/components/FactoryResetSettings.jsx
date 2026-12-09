@@ -73,7 +73,7 @@ export default function FactoryResetSettings({ userRole }) {
       ) : (
         <form className="form-grid placeholder-form" onSubmit={resetPomas}>
           <p><strong>Confirm factory reset</strong></p>
-          <label>Current account password<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
+          <label className="placeholder-field-label">Current account password<input placeholder="Current account password (required)" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
           <label className="placeholder-field-label">Administrator security PIN<input placeholder="Administrator security PIN (required)" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="current-password" required value={pin} onChange={event => setPin(event.target.value)} /></label>
           <label className="placeholder-field-label">Type RESET POMAS to continue<input placeholder="Type RESET POMAS (required)" required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>
           <button type="submit" className="danger-button" disabled={loading || confirmation !== "RESET POMAS"}>{loading ? "Creating backup and resetting..." : "Create backup & reset Pomas"}</button>
