@@ -10,7 +10,8 @@ function childText(children) {
 }
 
 function fieldKey(control, inheritedLabel = "") {
-  return normalizeFieldKey(control.props.name || inheritedLabel || control.props.id || "field");
+  const label = inheritedLabel.replace(/\\s+\\(required\\)$/i, "");
+  return normalizeFieldKey(control.props.name || label || control.props.id || "field");
 }
 
 function containsRequiredControl(children) {
