@@ -106,8 +106,8 @@ export default function WorkerDailyOperationsPage() {
               <span>Water units: {record.totalWaterUnits ?? 0}</span>
             </div>
           </div>}
-          <form className="form-grid" onSubmit={save}>
-            <label className="field"><span>Daily notes</span>
+          <form className="form-grid placeholder-form" onSubmit={save}>
+            <label className="field placeholder-field-label"><span>Daily notes</span>
               <textarea rows="5" maxLength="4000" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Record what happened on the farm today…" />
             </label>
             <div className="form-actions"><button type="submit" disabled={saving || !batchId}>{saving ? "Saving…" : record ? "Update today's record" : "Save today's record"}</button></div>
