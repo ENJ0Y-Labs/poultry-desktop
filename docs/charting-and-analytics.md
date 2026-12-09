@@ -14,7 +14,7 @@ Charts are presentation views over existing Spring Boot responses. They do not w
 ## Data and presentation rules
 
 - Fetch only existing report, daily-record, inventory-movement, egg, and weight data through the renderer API client. Do not create demo series or synthetic zero days.
-- Preserve missing event dates as gaps where a line represents recorded events. A blank series uses the shared empty-state component.
+- Preserve missing event dates as gaps where a line represents recorded events. A blank series uses the shared empty-state component. Financial charts must also show the empty state when the selected metric has no non-zero source transactions; do not render a flat zero line or zero-only category slice merely because zero-value rows exist. Revenue emptiness is based on sales, expense emptiness on expenses, and revenue-less-expenses is meaningful when either source has recorded activity.
 - Aggregate integer minor units for chart values, and format currency through the application's money formatter. Never persist chart totals.
 - Keep filters contextual to the chart and show the active date window. Keep unlike units in separate series or provide an explicit unit selector.
 - Every legend item within one chart must have a distinct colour. Fixed series may use the shared fixed palette only while each colour remains unique; dynamically sized series (such as expense categories, flock slices, and selected-batch mortality lines) must use generated hues and must never cycle a short palette.
