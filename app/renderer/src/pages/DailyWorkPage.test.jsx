@@ -94,7 +94,8 @@ describe("DailyWorkPage feed applicability", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Record feed usage" }));
-    const batchSelector = screen.getByLabelText("Batch", { exact: true });
+    const feedUsageDialog = screen.getByRole("dialog", { name: "Feed usage" });
+    const batchSelector = within(feedUsageDialog).getByLabelText("Batch", { exact: true });
     expect(within(batchSelector).getByRole("option", { name: "B-001 · BROILER" })).toBeInTheDocument();
 
     fireEvent.change(batchSelector, { target: { value: "broiler-batch" } });
