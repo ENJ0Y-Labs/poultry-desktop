@@ -36,7 +36,7 @@ function labelFor(control) {
 }
 
 export function getFormControlKey(control) {
-  return normalizeFieldKey(control.name || labelFor(control));
+  return normalizeFieldKey(control.name || control.dataset.formFieldName || labelFor(control));
 }
 
 function validCalendarDate(value) {
@@ -109,7 +109,7 @@ export function mapBackendFieldErrors(details, form) {
     };
     const key = aliases[normalizedField] || (normalizedField.endsWith("_date") ? "date" : normalizedField.replace(/_(minor|id|percent)$/g, ""));
     const matching = controls.find(control => {
-      const normalizedCandidate = normalizeFieldKey(control.name || labelFor(control));
+      const normalizedCandidate = normalizeFieldKey(control.name || control.dataset.formFieldName || labelFor(control));
       const candidate = aliases[normalizedCandidate] || (normalizedCandidate.endsWith("_date") ? "date" : normalizedCandidate.replace(/_(minor|id|percent)$/g, ""));
       const label = normalizeFieldKey(labelFor(control)).replace(/_(minor|id|percent)$/g, "");
       return candidate === key || label === key || label.includes(key) || key.includes(label);
