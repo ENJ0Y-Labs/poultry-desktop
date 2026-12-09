@@ -65,3 +65,10 @@ describe("formatted numeric inputs", () => {
     expect(validateForm(form)).toEqual({});
   });
 });
+
+
+it("maps backend field errors to named formatted numeric controls", () => {
+  const form = formWith('<label>Initial birds<input type="hidden" name="initialBirdCount"><input type="text" data-numeric-input="true" data-form-field-name="initialBirdCount" value="1,000"></label>');
+  expect(mapBackendFieldErrors({ fields: { initialBirdCount: "Invalid count." } }, form))
+    .toEqual({ initial_bird_count: "Invalid count." });
+});
