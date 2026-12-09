@@ -1738,3 +1738,10 @@ review the error.
 - Daily Work history must use the existing batch-scoped daily-record list contract, remain bounded, and distinguish missing days from zero-activity days.
 - Inventory purchase history must reuse the existing inventory movement ledger. A purchase is already one RECEIVE movement plus one linked expense; never add a duplicate purchase ledger or expense.
 - Audit history remains append-only and read-only. Any future full-history screen must be farm-scoped, permission-checked, and bounded/paginated by the backend.
+
+
+## Theme-aware chart hover tooltips (Issue #413)
+
+- Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. Do not leave the default Recharts tooltip active on any chart type, including scatter charts.
+- Keep tooltip surface, border, and text tied to the semantic theme tokens `--panel-raised`, `--border`, and `--text`. Reuse the shared formatter for currency, counts, and units; do not duplicate tooltip markup or hardcode theme colors in chart components.
+- Add regression coverage for chart families that previously omitted custom tooltip content. See `docs/charting-and-analytics.md`.
