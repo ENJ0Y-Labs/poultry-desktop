@@ -1722,3 +1722,10 @@ review the error.
 - Keep the implicit-submit guard on a wrapper outside `ValidatedForm`, not on the form itself. It must intercept Enter/native submit attempts before `ValidatedForm` runs whole-form validation or invokes the creation callback.
 - Earlier wizard steps validate only their visible controls and advance to the next step; only the final review step may invoke the existing submit callback. Preserve textarea Enter as a newline and keep modal discard/recovery behavior unchanged.
 - Cover the combined `ModalForm` + `MultiStepForm` event path in `Modal.test.jsx`, not only the wizard component in isolation. See `docs/multi-step-forms.md`.
+
+
+## Standard modal review summaries (Issue #414)
+
+- `ModalForm` review rows must show a field's descriptive label and current value, not the text of every option nested inside its label. When extracting label text, remove nested form controls (including `select`) from the cloned label first.
+- For a select, summarize only `selectedOptions`; preserve multi-select selected values, password redaction, checkbox summaries, and existing review/submit behavior.
+- Cover this in `Modal.test.jsx` and see `docs/multi-step-forms.md`.
