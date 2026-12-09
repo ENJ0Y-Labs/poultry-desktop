@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
@@ -111,6 +111,43 @@ describe("Modal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+  });
+
+
+  it("shows only the selected dropdown value in the review summary", () => {
+    render(
+      <ModalForm title="Inventory purchase" triggerLabel="Record purchase">
+        <ValidatedForm onSubmit={vi.fn()}>
+          <label>
+            Inventory item
+            <select name="itemId" defaultValue="item-2">
+              <option value="">Select item</option>
+              <option value="item-1">Vitamin supplement</option>
+              <option value="item-2">Layer vaccine</option>
+            </select>
+          </label>
+          <label>
+            Supplier (optional)
+            <select name="supplierId" defaultValue="supplier-2">
+              <option value="">No supplier</option>
+              <option value="supplier-1">Farm Supplies Ltd</option>
+              <option value="supplier-2">Poultry Health Store</option>
+            </select>
+          </label>
+          <button type="submit">Continue</button>
+        </ValidatedForm>
+      </ModalForm>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Record purchase" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByText("Inventory item", { selector: "dt" })).toBeInTheDocument();
+    expect(screen.getByText("Layer vaccine", { selector: "dd" })).toBeInTheDocument();
+    expect(screen.getByText("Supplier (optional)", { selector: "dt" })).toBeInTheDocument();
+    expect(screen.getByText("Poultry Health Store", { selector: "dd" })).toBeInTheDocument();
+    const review = screen.getByRole("region", { name: "Review your entry" });
+    expect(within(review).queryByText(/Vitamin supplement|Farm Supplies Ltd|Select item|No supplier/)).not.toBeInTheDocument();
   });
 
   it("does not add a duplicate review step to an existing multi-step workflow", () => {

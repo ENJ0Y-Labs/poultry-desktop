@@ -1729,3 +1729,34 @@ review the error.
 - Preserve decimal precision and each field's min, max, step, required, and disabled constraints. Shared form validation must apply numeric constraints to formatted text controls.
 - Format numeric chart axis ticks and tooltip values with `formatChartNumber`; keep money charts on the configured-currency formatter. These are presentation-only changes. See `docs/charting-and-analytics.md` and `docs/numeric-formatting.md`.
 
+
+
+## History and activity visibility audit (Issue #415)
+
+- Keep the current record-visibility map and ranked findings in `docs/history-activity-visibility-audit.md`.
+- A label such as “Recent” must match the actual query window; date windows use the farm's IANA timezone and inclusive business dates.
+- Daily Work history must use the existing batch-scoped daily-record list contract, remain bounded, and distinguish missing days from zero-activity days.
+- Inventory purchase history must reuse the existing inventory movement ledger. A purchase is already one RECEIVE movement plus one linked expense; never add a duplicate purchase ledger or expense.
+- Audit history remains append-only and read-only. Any future full-history screen must be farm-scoped, permission-checked, and bounded/paginated by the backend.
+
+
+## Theme-aware chart hover tooltips (Issue #413)
+
+- Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. Do not leave the default Recharts tooltip active on any chart type, including scatter charts.
+- Keep tooltip surface, border, and text tied to the semantic theme tokens `--panel-raised`, `--border`, and `--text`. Reuse the shared formatter for currency, counts, and units; do not duplicate tooltip markup or hardcode theme colors in chart components.
+- Add regression coverage for chart families that previously omitted custom tooltip content. See `docs/charting-and-analytics.md`.
+
+
+## Standard modal review summaries (Issue #414)
+
+- `ModalForm` review rows must show a field's descriptive label and current value, not the text of every option nested inside its label. When extracting label text, remove nested form controls (including `select`) from the cloned label first.
+- For a select, summarize only `selectedOptions`; preserve multi-select selected values, password redaction, checkbox summaries, and existing review/submit behavior.
+- Cover this in `Modal.test.jsx` and see `docs/multi-step-forms.md`.
+
+## Dashboard KPI hierarchy (Issue #418)
+
+- Keep the first-screen headline KPI group to seven indicators maximum. The current headline set is total birds, active batches, today's mortality, good eggs, today's revenue, today's expenses, and inventory alerts.
+- Preserve all secondary metrics, but move them below the headline group and organize them under descriptive headings. Keep flock/population confidence, bird-type counts, and house capacity in the Flock & facility breakdown; keep profit in the Financial summary.
+- Do not remove, recalculate, or duplicate backend-owned values. Retain existing navigation destinations, date semantics, currency formatting, and population confidence labels.
+- Add renderer regression coverage for the headline count, secondary group counts, and complete retention of all 18 metrics.
+- See docs/dashboard-kpi-hierarchy.md.
