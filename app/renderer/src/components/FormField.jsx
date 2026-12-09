@@ -1,7 +1,7 @@
 import { normalizeFieldKey } from "../utils/formValidation.js";
 
 /** Accessible field wrapper; validation remains in the owning form and API. */
-export default function FormField({ id, label, children, hint, error, required = false, className = "field" }) {
+export default function FormField({ id, label, children, hint, error, required = false, placeholderMode = false, className = "field" }) {
   const labelContent = <span>{label}{required && <span aria-hidden="true"> *</span>}</span>;
   return (
     <div className={`form-field ${className}`.trim()}>
