@@ -140,7 +140,7 @@ function summarizeForm(form) {
     .map(control => {
       const label = control.labels?.[0] || control.closest("label");
       const labelCopy = label?.cloneNode(true);
-      labelCopy?.querySelectorAll(".field-error, .required-indicator, small").forEach(node => node.remove());
+      labelCopy?.querySelectorAll(".field-error, .required-indicator, small, input, select, textarea, button").forEach(node => node.remove());
       const name = (labelCopy?.textContent || control.getAttribute("aria-label") || control.name || control.id || "Field")
         .replace(/\s+/g, " ").replace(/\*/g, "").trim();
       let value;

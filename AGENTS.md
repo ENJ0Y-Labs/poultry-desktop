@@ -1745,3 +1745,10 @@ review the error.
 - Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. Do not leave the default Recharts tooltip active on any chart type, including scatter charts.
 - Keep tooltip surface, border, and text tied to the semantic theme tokens `--panel-raised`, `--border`, and `--text`. Reuse the shared formatter for currency, counts, and units; do not duplicate tooltip markup or hardcode theme colors in chart components.
 - Add regression coverage for chart families that previously omitted custom tooltip content. See `docs/charting-and-analytics.md`.
+
+
+## Standard modal review summaries (Issue #414)
+
+- `ModalForm` review rows must show a field's descriptive label and current value, not the text of every option nested inside its label. When extracting label text, remove nested form controls (including `select`) from the cloned label first.
+- For a select, summarize only `selectedOptions`; preserve multi-select selected values, password redaction, checkbox summaries, and existing review/submit behavior.
+- Cover this in `Modal.test.jsx` and see `docs/multi-step-forms.md`.
