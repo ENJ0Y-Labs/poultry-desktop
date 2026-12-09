@@ -1729,3 +1729,10 @@ review the error.
 - Preserve decimal precision and each field's min, max, step, required, and disabled constraints. Shared form validation must apply numeric constraints to formatted text controls.
 - Format numeric chart axis ticks and tooltip values with `formatChartNumber`; keep money charts on the configured-currency formatter. These are presentation-only changes. See `docs/charting-and-analytics.md` and `docs/numeric-formatting.md`.
 
+## Dashboard KPI hierarchy (Issue #418)
+
+- Keep the first-screen headline KPI group to seven indicators maximum. The current headline set is total birds, active batches, today's mortality, good eggs, today's revenue, today's expenses, and inventory alerts.
+- Preserve all secondary metrics, but move them below the headline group and organize them under descriptive headings. Keep flock/population confidence, bird-type counts, and house capacity in the Flock & facility breakdown; keep profit in the Financial summary.
+- Do not remove, recalculate, or duplicate backend-owned values. Retain existing navigation destinations, date semantics, currency formatting, and population confidence labels.
+- Add renderer regression coverage for the headline count, secondary group counts, and complete retention of all 18 metrics.
+- See docs/dashboard-kpi-hierarchy.md.
