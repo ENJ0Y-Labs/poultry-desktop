@@ -608,11 +608,12 @@ describe("App", () => {
 
     fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" }))
       .getByRole("button", { name: "Daily Work" }));
+    const reportCallsBeforeRangeChange = vi.mocked(reportApi.farm).mock.calls.length;
     fireEvent.change(await screen.findByRole("combobox", { name: "Reporting period" }), {
       target: { value: "YESTERDAY" },
     });
 
-    await waitFor(() => expect(reportApi.farm).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(reportApi.farm).toHaveBeenCalledTimes(reportCallsBeforeRangeChange + 1));
     expect(dailyApi.list).toHaveBeenCalled();
 
     fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" }))
