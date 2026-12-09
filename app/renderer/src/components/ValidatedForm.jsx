@@ -90,12 +90,12 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
       const key = fieldKey(child, inheritedLabel);
       const error = errors[key];
       const existingPlaceholder = String(child.props.placeholder || "").trim();
-      const exampleHint = /^(?:e\\.g\\.?|for example)\\s*[:,]?\\s*(.+)$/i.exec(existingPlaceholder);
+      const exampleHint = /^(?:e\.g\.?|for example)\s*[:,]?\s*(.+)$/i.exec(existingPlaceholder);
       const basePlaceholder = inheritedLabel
         ? exampleHint ? `${inheritedLabel}, e.g. ${exampleHint[1]}` : inheritedLabel
         : existingPlaceholder;
       const placeholder = inheritedLabel && child.type !== "select" && supportsPlaceholder(child)
-        ? child.props.required && !/\\(required\\)/i.test(basePlaceholder)
+        ? child.props.required && !/\(required\)/i.test(basePlaceholder)
           ? `${basePlaceholder} (required)`
           : basePlaceholder
         : child.props.placeholder;
@@ -110,7 +110,7 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
         } else {
           const currentPrompt = childText(options[emptyOptionIndex].props.children);
           const promptText = currentPrompt || inheritedLabel;
-          const markedPrompt = child.props.required && !/\\(required\\)/i.test(promptText)
+          const markedPrompt = child.props.required && !/\(required\)/i.test(promptText)
             ? `${promptText} (required)`
             : promptText;
           if (markedPrompt !== currentPrompt) {
