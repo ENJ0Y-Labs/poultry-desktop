@@ -1704,7 +1704,7 @@ review the error.
 
 - The production same-origin browser workspace supports authenticated MANAGER and ADMINISTRATOR sessions from 320px wide. This is separate from the installed Electron window, which retains its 1100×650 minimum and desktop shell.
 - Reflow the existing role-filtered sidebar into a horizontally scrollable bottom navigation with touch-sized destinations. Keep Account and Sign out reachable; do not drop destinations merely because the viewport is narrow. Preserve the existing hash router and active-page state.
-- Keep Manager and Administrator access rules unchanged. A responsive layout is presentation only; backend role checks and the existing allowed-page matrix remain authoritative. Do not expose Administrator-only capabilities to Managers.
+- Keep Manager and Administrator access rules unchanged. A responsive layout is presentation only; backend role checks and the existing allowed-page matrix remain authoritative.
 - Stack form grids, keep page tabs horizontally scrollable, contain wide tables in their own scroll regions, respect device safe-area insets, and prevent document-level horizontal overflow.
 - Verify both roles at 320px, 360px, and 390px in light and dark themes. Exercise every navigation destination permitted by the existing role policy, deep links, refresh, back/forward, Account, Sign out, forms, dialogs, and long tables using disposable accounts/data. Test the browser workspace, not a resized Electron window.
 - Keep the Worker phone navigation and its restricted reporting-only routes unchanged. See docs/responsive-layout-audit.md and docs/frontend-navigation.md.
