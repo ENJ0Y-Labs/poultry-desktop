@@ -1413,9 +1413,15 @@ body { min-width: 1100px; }
 
 
 /* Batch performance comparison */
-.batch-comparison .comparison-filters{align-items:end;grid-template-columns:repeat(2,minmax(180px,1fr)) minmax(180px,auto)}
-.comparison-count{align-self:center}
-.comparison-selection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.batch-comparison .comparison-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.batch-comparison .comparison-panel{min-width:0;padding:14px;border:1px solid var(--border-soft);border-radius:10px;background:var(--panel-soft)}
+.batch-comparison .comparison-panel h3{margin:0 0 10px;font-size:13px}
+.batch-comparison .comparison-period-panel{grid-column:1/-1}
+.batch-comparison .comparison-period-panel .date-range-filter{width:100%;max-width:none}
+.batch-comparison .comparison-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px;margin:0}
+.batch-comparison .comparison-filters .field{min-width:0}
+.comparison-count{grid-column:1/-1;align-self:center}
+.comparison-selection{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
 .comparison-option{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:10px 12px;border:1px solid var(--border-soft);border-radius:7px;background:var(--panel-soft);cursor:pointer}
 .comparison-option input{width:auto;margin-top:2px;accent-color:var(--cyan)}
 .comparison-option span{display:grid;gap:4px;min-width:0}
@@ -1431,7 +1437,7 @@ body { min-width: 1100px; }
 .comparison-table td,.comparison-table th{white-space:nowrap}
 .comparison-table td{text-align:right;font-variant-numeric:tabular-nums}
 .comparison-table th[scope="row"] small{white-space:normal;max-width:180px}
-@media(max-width:1250px){.comparison-selection{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.batch-comparison .comparison-layout{grid-template-columns:minmax(0,1fr)}.batch-comparison .comparison-period-panel{grid-column:auto}}
 
 
 /* Reusable multi-criteria table filtering */
