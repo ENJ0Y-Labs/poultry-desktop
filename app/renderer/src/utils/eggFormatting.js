@@ -53,3 +53,16 @@ export function formatEggQuantity(totalEggs, crateSize) {
 
   return parts.join(", ");
 }
+
+export function restoreEggCollectionDraft(form, crateSize) {
+  if ("goodCrates" in form) return form;
+  const good = splitEggQuantity(Number(form.good || 0), crateSize);
+  const cracked = splitEggQuantity(Number(form.cracked || 0), crateSize);
+  return {
+    ...form,
+    goodCrates: good.crates,
+    goodLoose: good.loose,
+    crackedCrates: cracked.crates,
+    crackedLoose: cracked.loose,
+  };
+}
