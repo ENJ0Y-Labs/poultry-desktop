@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { incidentApi, reportReviewApi, reportSubmissionApi, reportingConfigApi } from "../services/api.js";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import NumericInput from "../components/NumericInput.jsx";
 
 const incidentTypes = [
