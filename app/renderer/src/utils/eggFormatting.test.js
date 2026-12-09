@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { combineEggQuantity, formatEggQuantity, splitEggQuantity } from "./eggFormatting.js";
+import { combineEggQuantity, formatEggQuantity, restoreEggCollectionDraft, splitEggQuantity } from "./eggFormatting.js";
 
 describe("splitEggQuantity", () => {
   it("splits individual eggs using the configured crate size", () => {
@@ -9,6 +9,19 @@ describe("splitEggQuantity", () => {
   it("supports quantities below one crate and exact crate multiples", () => {
     expect(splitEggQuantity(8, 30)).toEqual({ crates: "0", loose: "8" });
     expect(splitEggQuantity(60, 30)).toEqual({ crates: "2", loose: "0" });
+  });
+});
+
+describe("restoreEggCollectionDraft", () => {
+  it("converts a saved raw-egg draft to crates and loose eggs", () => {
+    expect(restoreEggCollectionDraft({ good: "68", cracked: "31", notes: "saved" }, 30)).toMatchObject({
+      goodCrates: "2", goodLoose: "8", crackedCrates: "1", crackedLoose: "1", notes: "saved",
+    });
+  });
+
+  it("leaves drafts already using crate and loose fields unchanged", () => {
+    const draft = { goodCrates: "1", goodLoose: "2", crackedCrates: "0", crackedLoose: "3" };
+    expect(restoreEggCollectionDraft(draft, 30)).toBe(draft);
   });
 });
 
