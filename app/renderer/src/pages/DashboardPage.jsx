@@ -135,26 +135,48 @@ export default function DashboardPage() {
           <>
             <GettingStartedChecklist houses={houses} batches={batches} feedTypes={feedTypes} feedInventory={feedInventory} onTaskAction={route => { if (route === "feed-stock/purchases") setFeedPurchaseModalSignal(value => value + 1); }} />
             <section className="dashboard-kpi-section" aria-label="Farm key performance indicators">
-              <div className="dashboard-kpi-grid">
-                <DashboardKpiCard label="Total birds" value={formatCount(dashboard.totalBirds)} primary href="#flocks/batch-dashboard" description="View flock populations and batch details" />
-                <DashboardKpiCard label="Estimated birds" value={formatCount(dashboard.estimatedBirds)} href="#flocks/batch-dashboard" description="View estimated flock populations" />
-                <DashboardKpiCard label="Estimated batches" value={formatCount(dashboard.estimatedBatches)} href="#flocks/flocks" description="View batches with estimated populations" />
-                <DashboardKpiCard label="Layer birds" value={formatCount(dashboard.layerBirds)} href="#flocks/batch-dashboard" description="View layer flock populations" />
-                <DashboardKpiCard label="Broiler birds" value={formatCount(dashboard.broilerBirds)} href="#flocks/batch-dashboard" description="View broiler flock populations" />
-                <DashboardKpiCard label="Turkey birds" value={formatCount(dashboard.turkeyBirds)} href="#flocks/batch-dashboard" description="View turkey flock populations" />
-                <DashboardKpiCard label="Active batches" value={formatCount(dashboard.activeBatches)} href="#flocks/flocks" description="View active flocks" />
-                <DashboardKpiCard label="Total houses" value={formatCount(dashboard.totalHouses)} href="#flocks/houses" description="View farm houses and pens" />
-                <DashboardKpiCard label="Permanent houses" value={formatCount(dashboard.permanentHouses)} href="#flocks/houses" description="View permanent houses" />
-                <DashboardKpiCard label="Temporary houses" value={formatCount(dashboard.temporaryHouses)} href="#flocks/houses" description="View temporary houses" />
-                <DashboardKpiCard label="Occupied houses" value={formatCount(dashboard.occupiedHouses)} href="#flocks/houses" description="View occupied houses" />
-                <DashboardKpiCard label="Empty houses" value={formatCount(dashboard.emptyHouses)} href="#flocks/houses" description="View empty houses" />
-                <DashboardKpiCard label="Mortality" value={formatCount(dashboard.period?.mortality ?? dashboard.mortality)} unit="birds" href="#daily-work/mortality" description="Review today's mortality records" />
-                <DashboardKpiCard label="Good eggs" value={formatEggQuantity(dashboard.period?.eggsGood ?? dashboard.eggsGood, crateSize)} href="#production/eggs" description="Review today's layer egg production" />
-                <DashboardKpiCard label="Revenue today" value={formatMoney(dashboard.period?.revenueMinor ?? dashboard.revenueMinor, farm.currency)} primary href="#sales-money/sales" description="View today's recorded farm sales" />
-                <DashboardKpiCard label="Expenses today" value={formatMoney(dashboard.period?.expensesMinor ?? dashboard.expensesMinor, farm.currency)} href="#sales-money/expenses" description="Review today's recorded farm expenses" />
-                <DashboardKpiCard label="Profit today" value={formatMoney(periodProfitMinor, farm.currency)} primary href="#reports/farm-report" description="Review today's farm financial activity" />
-                <DashboardKpiCard label="Inventory alerts" value={formatCount(dashboard.inventoryAlerts)} href="#feed-stock/inventory" description="Review low and insufficient stock alerts" />
-              </div>
+              <section className="dashboard-kpi-group dashboard-kpi-group-primary" aria-label="At a glance">
+                <div className="dashboard-kpi-group-heading">
+                  <h3>At a glance</h3>
+                  <p className="muted">The seven indicators that need the quickest attention.</p>
+                </div>
+                <div className="dashboard-kpi-grid">
+                  <DashboardKpiCard label="Total birds" value={formatCount(dashboard.totalBirds)} primary href="#flocks/batch-dashboard" description="View flock populations and batch details" />
+                  <DashboardKpiCard label="Active batches" value={formatCount(dashboard.activeBatches)} href="#flocks/flocks" description="View active flocks" />
+                  <DashboardKpiCard label="Mortality" value={formatCount(dashboard.period?.mortality ?? dashboard.mortality)} unit="birds" href="#daily-work/mortality" description="Review today's mortality records" />
+                  <DashboardKpiCard label="Good eggs" value={formatEggQuantity(dashboard.period?.eggsGood ?? dashboard.eggsGood, crateSize)} href="#production/eggs" description="Review today's layer egg production" />
+                  <DashboardKpiCard label="Revenue today" value={formatMoney(dashboard.period?.revenueMinor ?? dashboard.revenueMinor, farm.currency)} primary href="#sales-money/sales" description="View today's recorded farm sales" />
+                  <DashboardKpiCard label="Expenses today" value={formatMoney(dashboard.period?.expensesMinor ?? dashboard.expensesMinor, farm.currency)} href="#sales-money/expenses" description="Review today's recorded farm expenses" />
+                  <DashboardKpiCard label="Inventory alerts" value={formatCount(dashboard.inventoryAlerts)} href="#feed-stock/inventory" description="Review low and insufficient stock alerts" />
+                </div>
+              </section>
+              <section className="dashboard-kpi-group" aria-label="Flock and facility breakdown">
+                <div className="dashboard-kpi-group-heading">
+                  <h3>Flock &amp; facility breakdown</h3>
+                  <p className="muted">Population confidence, bird types, and housing capacity.</p>
+                </div>
+                <div className="dashboard-kpi-grid">
+                  <DashboardKpiCard label="Estimated birds" value={formatCount(dashboard.estimatedBirds)} href="#flocks/batch-dashboard" description="View estimated flock populations" />
+                  <DashboardKpiCard label="Estimated batches" value={formatCount(dashboard.estimatedBatches)} href="#flocks/flocks" description="View batches with estimated populations" />
+                  <DashboardKpiCard label="Layer birds" value={formatCount(dashboard.layerBirds)} href="#flocks/batch-dashboard" description="View layer flock populations" />
+                  <DashboardKpiCard label="Broiler birds" value={formatCount(dashboard.broilerBirds)} href="#flocks/batch-dashboard" description="View broiler flock populations" />
+                  <DashboardKpiCard label="Turkey birds" value={formatCount(dashboard.turkeyBirds)} href="#flocks/batch-dashboard" description="View turkey flock populations" />
+                  <DashboardKpiCard label="Total houses" value={formatCount(dashboard.totalHouses)} href="#flocks/houses" description="View farm houses and pens" />
+                  <DashboardKpiCard label="Permanent houses" value={formatCount(dashboard.permanentHouses)} href="#flocks/houses" description="View permanent houses" />
+                  <DashboardKpiCard label="Temporary houses" value={formatCount(dashboard.temporaryHouses)} href="#flocks/houses" description="View temporary houses" />
+                  <DashboardKpiCard label="Occupied houses" value={formatCount(dashboard.occupiedHouses)} href="#flocks/houses" description="View occupied houses" />
+                  <DashboardKpiCard label="Empty houses" value={formatCount(dashboard.emptyHouses)} href="#flocks/houses" description="View empty houses" />
+                </div>
+              </section>
+              <section className="dashboard-kpi-group" aria-label="Financial summary">
+                <div className="dashboard-kpi-group-heading">
+                  <h3>Financial summary</h3>
+                  <p className="muted">A quick view of today's operating result.</p>
+                </div>
+                <div className="dashboard-kpi-grid">
+                  <DashboardKpiCard label="Profit today" value={formatMoney(periodProfitMinor, farm.currency)} href="#reports/farm-report" description="Review today's farm financial activity" />
+                </div>
+              </section>
             </section>
             <section className="dashboard-analytics" aria-label="Farm charts">
               <DashboardAnalyticsCharts farm={farm} dashboard={dashboard} batches={batches} houses={houses} />
