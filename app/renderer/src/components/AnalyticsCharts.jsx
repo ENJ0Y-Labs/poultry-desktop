@@ -14,11 +14,14 @@ import DateRangeFilter from "./DateRangeFilter.jsx";
 
 const CHART_COLORS = ["var(--amber)", "var(--cyan)", "var(--green)", "var(--red)", "#8b7cf6", "#e58ab8"];
 
-// Distribute pie-slice hues around the colour wheel instead of cycling a short palette.
-export function getFlockDistributionColor(index) {
+// Generate well-separated hues so dynamic chart series never cycle back to a used colour.
+export function getChartSeriesColor(index) {
   const hue = (index * 137.508) % 360;
   return `hsl(${hue.toFixed(3)} 68% 52%)`;
 }
+
+// Keep the existing export available to callers while sharing one chart palette strategy.
+export const getFlockDistributionColor = getChartSeriesColor;
 
 // eslint-disable-next-line no-unused-vars -- ChartPanel renders children in JSX.
 function ChartPanel({ title, description, empty, error, controls, children }) {
@@ -88,7 +91,7 @@ export function FinancialAnalytics({ sales = [], expenses = [], dateRange, setDa
     </ChartPanel>
     <ChartPanel title="Expense breakdown" description="Posted expenses grouped by the recorded category." empty={!byCategory.length && "No expenses were recorded in this period."}>
       <ResponsiveContainer width="100%" height={250}><PieChart><Pie data={byCategory} dataKey="value" nameKey="name" innerRadius={58} outerRadius={88} paddingAngle={2}>
-        {byCategory.map((entry, index) => <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}
+        {byCategory.map((entry, index) => <Cell key={entry.name} fill={getChartSeriesColor(index)} />)}
       </Pie><Tooltip content={<ChartTooltip formatValue={money} />} /><Legend /></PieChart></ResponsiveContainer>
     </ChartPanel>
     <ChartPanel title="Revenue less expenses" description="Daily sales less posted expenses; this activity view does not allocate bird costs. Values use integer minor currency units." empty={!data.length && "No financial activity was recorded in this period."}>
@@ -375,7 +378,7 @@ export function DailyOperationsAnalytics({ batches = [], initialBatchId, dateRan
       {loading ? <p className="muted">Loading chart data…</p> : error ? <p className="error" role="alert">{error}</p> : feedData.length > 0 && <div className="analytics-chart"><ResponsiveContainer width="100%" height={250}><LineChart data={feedData} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="date" minTickGap={25} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip content={<ChartTooltip />} /><Line type="monotone" dataKey="quantity" name={`Daily usage (${feedTypes.find(item => item.feedTypeId === effectiveFeedType)?.unit || "unit"})`} stroke={CHART_COLORS[0]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} /></LineChart></ResponsiveContainer></div>}
     </ChartPanel>
     <ChartPanel title="Mortality trends" description="Daily mortality by selected batch. Choose up to eight batches; no-event dates are left as gaps." error={error} empty={!loading && !mortalityData.length && "No mortality events are recorded for the selected batches in this period."} controls={<div className="analytics-batch-filters" aria-label="Mortality chart batches">{batches.map(batch => <label key={batch.id}><input type="checkbox" checked={selectedIds.includes(batch.id)} onChange={() => toggleBatch(batch.id)} />{batch.code}</label>)}</div>}>
-      {loading ? <p className="muted">Loading chart data…</p> : error ? <p className="error" role="alert">{error}</p> : mortalityData.length > 0 && <div className="analytics-chart"><ResponsiveContainer width="100%" height={250}><LineChart data={mortalityData} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="date" minTickGap={25} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip content={<ChartTooltip />} /><Legend />{selectedIds.map((id, index) => <Line key={id} type="monotone" dataKey={id} name={batches.find(batch => batch.id === id)?.code || id} stroke={CHART_COLORS[index % CHART_COLORS.length]} connectNulls={false} dot={false} isAnimationActive={false} />)}</LineChart></ResponsiveContainer></div>}
+      {loading ? <p className="muted">Loading chart data…</p> : error ? <p className="error" role="alert">{error}</p> : mortalityData.length > 0 && <div className="analytics-chart"><ResponsiveContainer width="100%" height={250}><LineChart data={mortalityData} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="date" minTickGap={25} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip content={<ChartTooltip />} /><Legend />{selectedIds.map((id, index) => <Line key={id} type="monotone" dataKey={id} name={batches.find(batch => batch.id === id)?.code || id} stroke={getChartSeriesColor(index)} connectNulls={false} dot={false} isAnimationActive={false} />)}</LineChart></ResponsiveContainer></div>}
     </ChartPanel>
     </div>
   </>;
