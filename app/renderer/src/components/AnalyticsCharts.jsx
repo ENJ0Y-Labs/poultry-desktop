@@ -78,7 +78,7 @@ export function FinancialAnalytics({ sales = [], expenses = [], dateRange, setDa
     });
     return [...totals].map(([name, value]) => ({ name, value }));
   }, [visibleExpenses, dateRange?.from, dateRange?.to]);
-  const money = value => formatMoney ? formatMoney(value, currency) : `${currency} ${(Number(value || 0) / 100).toFixed(2)}`;
+  const money = value => formatMoney ? formatMoney(value, currency) : `${currency} ${(Number(value || 0) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return <>
     {showDateFilter && <div className="analytics-range-filter"><DateRangeFilter value={dateRange} timezone={timezone} dateFormat={dateFormat} onChange={setDateRange} /></div>}
@@ -135,7 +135,7 @@ export function FlockAnalytics({ populationRows = [], houses = [], formatCount =
     </ChartPanel>
     <ChartPanel title="House comparison" description="Current live-bird population assigned to each house or pen." empty={!houseData.length && "No houses are available to compare."}>
       <ResponsiveContainer width="100%" height={260}><BarChart data={houseData} layout="vertical" margin={{ top: 8, right: 18, bottom: 8, left: 12 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis type="number" tickFormatter={formatChartNumber} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tickFormatter={formatChartNumber} type="category" dataKey="name" width={90} tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip content={<ChartTooltip formatValue={formatCount} />} /><Bar dataKey="birds" name="Live birds" fill={CHART_COLORS[0]} radius={[0, 4, 4, 0]} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis type="number" tickFormatter={formatChartNumber} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis type="category" dataKey="name" width={90} tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip content={<ChartTooltip formatValue={formatCount} />} /><Bar dataKey="birds" name="Live birds" fill={CHART_COLORS[0]} radius={[0, 4, 4, 0]} />
       </BarChart></ResponsiveContainer>
     </ChartPanel>
   </div>;
@@ -176,7 +176,7 @@ export function InventoryAnalytics({ items = [], movements = [], selectedItemId,
     <div className="analytics-chart-grid">
     <ChartPanel title="Stock levels" description={`Current calculated quantity on hand for active items measured in ${selectedStockUnit || "the selected unit"}.`} empty={!visibleStock.length && "No active inventory items are recorded in this unit."} controls={availableUnits.length > 1 && <label className="analytics-chart-filter">Unit<select aria-label="Stock chart unit" value={selectedStockUnit} onChange={event => setStockUnit(event.target.value)}>{availableUnits.map(unit => <option key={unit}>{unit}</option>)}</select></label>}>
       <ResponsiveContainer width="100%" height={260}><BarChart data={visibleStock} layout="vertical" margin={{ top: 8, right: 18, bottom: 8, left: 12 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis type="number" tickFormatter={formatChartNumber} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tickFormatter={formatChartNumber} type="category" dataKey="name" width={110} tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip content={<ChartTooltip formatValue={value => `${formatChartNumber(value)} ${selectedStockUnit}`} />} /><Bar dataKey="quantity" name="On hand" fill={CHART_COLORS[0]} radius={[0, 4, 4, 0]} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis type="number" tickFormatter={formatChartNumber} tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip content={<ChartTooltip formatValue={value => `${formatChartNumber(value)} ${selectedStockUnit}`} />} /><Bar dataKey="quantity" name="On hand" fill={CHART_COLORS[0]} radius={[0, 4, 4, 0]} />
       </BarChart></ResponsiveContainer>
     </ChartPanel>
     <ChartPanel title="Stock movement" description="Ledger-derived remaining stock with recorded daily receipts, issues and waste for the selected item." empty={!movementData.length && "Select an item with movements in this period to view stock activity."}>
@@ -219,7 +219,7 @@ export function ProductionDistributionCharts({ eggCollections = [], weights = []
     </ChartPanel>}
     {batch?.type !== "LAYER" && <>
     <ChartPanel title="Weight by bird age" description="Scatter of recorded batch age against the backend average sample weight." empty={!weightData.length && "No weight records exist for this batch in the selected period."}>
-      <ResponsiveContainer width="100%" height={250}><ScatterChart margin={{ top: 8, right: 14, bottom: 8, left: 8 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis type="number" tickFormatter={formatChartNumber} dataKey="ageDays" name="Age" unit=" days" tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tickFormatter={formatChartNumber} type="number" dataKey="averageWeightKg" name="Average weight" unit=" kg" tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip cursor={{ strokeDasharray: "3 3" }} /><Scatter data={weightData} name="Recorded samples" fill={CHART_COLORS[0]} /></ScatterChart></ResponsiveContainer>
+      <ResponsiveContainer width="100%" height={250}><ScatterChart margin={{ top: 8, right: 14, bottom: 8, left: 8 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis type="number" tickFormatter={formatChartNumber} dataKey="ageDays" name="Age" unit=" days" tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tickFormatter={formatChartNumber} type="number" dataKey="averageWeightKg" name="Average weight" unit=" kg" tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip cursor={{ strokeDasharray: "3 3" }} content={<ChartTooltip formatValue={formatChartNumber} />} /><Scatter data={weightData} name="Recorded samples" fill={CHART_COLORS[0]} /></ScatterChart></ResponsiveContainer>
     </ChartPanel>
     <ChartPanel title="Recorded averages by weight band" description="Weight records grouped by their recorded average; individual bird weights are not stored." empty={!distribution.length && "No weight records exist for this batch in the selected period."}>
       <ResponsiveContainer width="100%" height={250}><BarChart data={distribution} margin={{ top: 8, right: 12, bottom: 8, left: 4 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="range" tick={{ fontSize: 10, fill: "var(--muted)" }} /><YAxis tickFormatter={formatChartNumber} allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted)" }} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="records" name="Weight records" fill={CHART_COLORS[4]} /></BarChart></ResponsiveContainer>
@@ -297,7 +297,7 @@ export function DashboardAnalyticsCharts({ farm, dashboard, batches = [], houses
   }, [report]);
   const selectedMetric = metric === "expensesMinor" ? "expensesMinor" : metric === "netAfterExpensesMinor" ? "netAfterExpensesMinor" : "revenueMinor";
   const metricLabel = selectedMetric === "expensesMinor" ? "Expenses" : selectedMetric === "netAfterExpensesMinor" ? "Revenue less expenses" : "Revenue";
-  const money = value => `${farm?.currency || "NGN"} ${(Number(value || 0) / 100).toFixed(2)}`;
+  const money = value => `${farm?.currency || "NGN"} ${(Number(value || 0) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const populationRows = report?.birdPopulation || [];
 
   return <div className="analytics-chart-grid dashboard-analytics-grid">
