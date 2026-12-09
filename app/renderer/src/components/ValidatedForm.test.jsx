@@ -47,15 +47,16 @@ describe("ValidatedForm", () => {
       <button type="submit">Save</button>
     </ValidatedForm>);
 
-    expect(document.querySelectorAll(".required-indicator")).toHaveLength(1);
+    expect(document.querySelectorAll(".required-indicator")).toHaveLength(0);
     expect(screen.getByLabelText("Farm name").required).toBe(true);
     const farmNameLabel = screen.getByLabelText("Farm name").closest("label");
     const farmCodeInput = document.querySelector('input[name="farmCode"]');
     const farmCodeField = farmCodeInput.closest(".form-field");
-    expect(farmNameLabel.parentElement.querySelector(".required-indicator").textContent).toBe(" *");
+    expect(farmName.placeholder).toBe("Farm name (required)");
     expect(farmCodeField).not.toBeNull();
     expect(farmCodeField.querySelector(".required-indicator")).toBeNull();
-    expect(farmCodeField.querySelector("label").textContent).toContain("*");
+    expect(farmCodeInput.placeholder).toBe("Farm code (required)");
+    expect(farmCodeField.querySelector("label").classList.contains("placeholder-field-label")).toBe(true);
   });
 
   it("summarizes multiple invalid fields before sending a request", () => {
