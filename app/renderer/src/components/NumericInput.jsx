@@ -25,6 +25,7 @@ export default function NumericInput({ value, defaultValue, onChange, onFocus, o
     {name && <input type="hidden" name={name} value={stripGrouping(currentValue)} disabled={disabled} />}
     <input
     {...props}
+    disabled={disabled}
     type="text"
     inputMode={resolvedInputMode}
     step={step ?? 1}
