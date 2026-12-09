@@ -63,19 +63,19 @@ export default function FactoryResetSettings({ userRole }) {
       <h3>Factory reset</h3>
       <p className="muted">Permanently clears farm records, user accounts, sessions, and application settings. Pomas keeps its database structure and creates a validated backup first.</p>
       {!status.pinConfigured ? (
-        <form className="form-grid" onSubmit={enrollPin}>
+        <form className="form-grid placeholder-form" onSubmit={enrollPin}>
           <p><strong>Set up the reset security PIN</strong></p>
-          <label>Current account password<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-          <label>New 6-digit PIN<input type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="new-password" required value={pin} onChange={event => setPin(event.target.value)} /></label>
-          <label>Confirm 6-digit PIN<input type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="new-password" required value={pinConfirmation} onChange={event => setPinConfirmation(event.target.value)} /></label>
+          <label className="placeholder-field-label">Current account password<input placeholder="Current account password (required)" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
+          <label className="placeholder-field-label">New 6-digit PIN<input placeholder="New 6-digit PIN (required)" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="new-password" required value={pin} onChange={event => setPin(event.target.value)} /></label>
+          <label className="placeholder-field-label">Confirm 6-digit PIN<input placeholder="Confirm 6-digit PIN (required)" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="new-password" required value={pinConfirmation} onChange={event => setPinConfirmation(event.target.value)} /></label>
           <button disabled={loading}>{loading ? "Saving PIN..." : "Set security PIN"}</button>
         </form>
       ) : (
-        <form className="form-grid" onSubmit={resetPomas}>
+        <form className="form-grid placeholder-form" onSubmit={resetPomas}>
           <p><strong>Confirm factory reset</strong></p>
           <label>Current account password<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-          <label>Administrator security PIN<input type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="current-password" required value={pin} onChange={event => setPin(event.target.value)} /></label>
-          <label>Type RESET POMAS to continue<input required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>
+          <label className="placeholder-field-label">Administrator security PIN<input placeholder="Administrator security PIN (required)" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="current-password" required value={pin} onChange={event => setPin(event.target.value)} /></label>
+          <label className="placeholder-field-label">Type RESET POMAS to continue<input placeholder="Type RESET POMAS (required)" required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>
           <button type="submit" className="danger-button" disabled={loading || confirmation !== "RESET POMAS"}>{loading ? "Creating backup and resetting..." : "Create backup & reset Pomas"}</button>
         </form>
       )}
