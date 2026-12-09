@@ -26,15 +26,28 @@ export default function DailyWorkPage() {
     useFeed, feedQuantity, dataLoadError, retryData,
   } = useContext(FarmManagerContext);
   const activeBatches = batches.filter(batch => batch.status === "ACTIVE");
-  const selectedBatch = activeBatches.find(batch => batch.id === dailyForm.batchId);
+  const feedUsageBatch = activeBatches.find(batch => batch.id === feedUsageForm.batchId);
   const applicableFeedTypes = feedTypes.filter(type =>
-    type.status === "ACTIVE" && selectedBatch && (type.applicableTypes || []).includes(selectedBatch.type)
+    type.status === "ACTIVE" && feedUsageBatch && (type.applicableTypes || []).includes(feedUsageBatch.type)
   );
   const batchOptions = <><option value="">Batch</option>{activeBatches.map(batch => <option key={batch.id} value={batch.id}>{batch.code}</option>)}</>;
   const hasSavedActivity = Boolean(dailyRecord && (dailyRecord.id || dailyRecord.feed?.length || dailyRecord.water?.length || dailyRecord.populationEvents?.length || dailyRecord.notes || dailyRecord.mortality || dailyRecord.culling));
 
   function updateDailyBatch(batchId) {
     setDailyForm(form => ({ ...form, batchId }));
+    const nextBatch = activeBatches.find(batch => batch.id === batchId);
+    const nextApplicableTypes = feedTypes.filter(type =>
+      type.status === "ACTIVE" && nextBatch && (type.applicableTypes || []).includes(nextBatch.type)
+    );
+    setFeedUsageForm(form => ({
+      ...form,
+      batchId,
+      feedTypeId: nextApplicableTypes.some(type => type.id === form.feedTypeId) ? form.feedTypeId : "",
+      unit: nextApplicableTypes.find(type => type.id === form.feedTypeId)?.unit || nextApplicableTypes[0]?.unit || "bag",
+    }));
+  }
+
+  function updateFeedUsageBatch(batchId) {
     const nextBatch = activeBatches.find(batch => batch.id === batchId);
     const nextApplicableTypes = feedTypes.filter(type =>
       type.status === "ACTIVE" && nextBatch && (type.applicableTypes || []).includes(nextBatch.type)
@@ -70,8 +83,11 @@ export default function DailyWorkPage() {
           <div className="subsection">
             <h3>Feed usage</h3>
             <p className="muted">Record the feed given to this batch for the selected date. This uses the existing feed ledger, deducts stock, and allocates FIFO cost once.</p>
-            <ModalForm title="Feed usage" description="Record feed issued to the selected batch. Stock and FIFO costing remain managed by the backend." triggerLabel="Record feed usage" openSignal={feedUsageModalSignal} loading={saving} error={error} onDiscard={() => setFeedUsageForm(form => ({ ...emptyFeedUsage, batchId: form.batchId }))}>
+            <ModalForm title="Feed usage" description="Select the flock that received this feed. Stock and FIFO costing remain managed by the backend." triggerLabel="Record feed usage" openSignal={feedUsageModalSignal} loading={saving} error={error} onDiscard={() => setFeedUsageForm(form => ({ ...emptyFeedUsage, batchId: form.batchId }))}>
 <ValidatedForm className="form-grid" onSubmit={useFeed}>
+              <label>Batch<select required value={feedUsageForm.batchId} onChange={event => updateFeedUsageBatch(event.target.value)}>
+                <option value="">Select batch</option>{activeBatches.map(batch => <option key={batch.id} value={batch.id}>{batch.code} · {batch.type}</option>)}
+              </select></label>
               <label>Feed type<select required value={feedUsageForm.feedTypeId} onChange={event => {
                 const type = feedTypes.find(item => item.id === event.target.value);
                 setFeedUsageForm(form => ({...form,feedTypeId:event.target.value,unit:type?.unit||"bag"}));
@@ -80,10 +96,10 @@ export default function DailyWorkPage() {
               </select></label>
               <label>Quantity<input required min="0.001" step="0.001" type="number" value={feedUsageForm.quantity} onChange={event => setFeedUsageForm({...feedUsageForm,quantity:event.target.value})}/></label>
               <OptionalFields title="Additional details"><label className="full">Reason (optional)<input value={feedUsageForm.reason} onChange={event => setFeedUsageForm({...feedUsageForm,reason:event.target.value})} placeholder="e.g. Morning feeding"/></label></OptionalFields>
-              <button disabled={saving || !dailyForm.batchId || applicableFeedTypes.length === 0}>Record feed usage</button>
+              <button disabled={saving || !feedUsageForm.batchId || applicableFeedTypes.length === 0}>Record feed usage</button>
             </ValidatedForm>
 </ModalForm>
-            {applicableFeedTypes.length === 0 && <p className="muted">No active feed types are configured for this batch's bird type. Add an applicable feed type in Feed & Stock first.</p>}
+            {feedUsageBatch && applicableFeedTypes.length === 0 && <p className="muted">No active feed types are configured for this batch's bird type. Add an applicable feed type in Feed & Stock first.</p>}
           </div>
 
           <div className="subsection">
