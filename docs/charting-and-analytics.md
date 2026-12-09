@@ -24,3 +24,10 @@ Charts are presentation views over existing Spring Boot responses. They do not w
 ## Backend query notes
 
 The current implementation reuses bounded report and daily-record requests, production trend endpoints, and the inventory movement ledger. Farm report date-range responses provide dated sales and expenses plus current population snapshots. Daily records provide dated mortality and feed use. Production trend endpoints preserve historical population/growth calculations. Inventory movements are append-only and the current stock balance comes from the inventory service. If a future chart needs a farm-wide daily aggregate, add a bounded service/API query rather than fetching every unbounded collection into the renderer.
+
+
+## Theme-aware chart hover tooltips
+
+- Every Recharts chart must use the shared `ChartTooltip` custom content component. Do not leave the default Recharts tooltip active on any chart type, including scatter charts.
+- The shared tooltip uses semantic application theme tokens (`--panel-raised`, `--border`, and `--text`) so its surface, border, and text follow the active light/dark theme. Preserve chart-specific value formatting by passing the existing formatter to `ChartTooltip`.
+- Regression tests should cover every chart family that previously used a default tooltip, not just the shared tooltip CSS.
