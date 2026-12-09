@@ -725,7 +725,7 @@ export default function MyReportsPage({ userId = "" }) {
         ? ["LAYER"] : reportType === "WEIGHT_RECORD" || reportType === "BIRD_SALE"
           ? ["BROILER", "TURKEY"] : null;
       const options = references.batches.filter(batch => !allowedTypes || allowedTypes.includes(batch.type));
-      return <label className="placeholder-field-label" key={key}>{label}
+      return <label className={kind === "batch" ? "placeholder-field-label" : ""} key={key}>{label}
         <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
           <option value="">{kind === "batchOptional" ? "Farm-wide / no batch" : "Select an active batch"}</option>
           {options.map(batch => <option key={batch.id} value={batch.id}>{batch.code} · {batch.type}</option>)}
@@ -752,7 +752,7 @@ export default function MyReportsPage({ userId = "" }) {
     const minimum = kind === "number"
       ? (reportType === "EGG_COLLECTION" && ["good", "cracked"].includes(key) ? "0" : "1")
       : kind === "decimal" || kind === "money" ? "0.01" : undefined;
-    return <label className={["placeholder-field-label", kind === "textarea" ? "field-span-2" : ""].join(" ")} key={key}>{label}
+    return <label className={[!["date", "time", "datetime-local", "file"].includes(kind) ? "placeholder-field-label" : "", kind === "textarea" ? "field-span-2" : ""].filter(Boolean).join(" ")} key={key}>{label}
       {kind === "textarea"
         ? <textarea placeholder={label + (required ? " (required)" : "")} value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} rows={3} required={required} />
         : <input placeholder={["date", "time", "datetime-local"].includes(kind) ? undefined : label + (required ? " (required)" : "")} type={kind === "money" ? "number" : kind} step={kind === "decimal" || kind === "money" ? "0.01" : "1"} min={minimum} value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} required={required} />}
