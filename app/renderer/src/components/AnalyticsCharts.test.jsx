@@ -8,6 +8,7 @@ import {
   ProductionDistributionCharts,
   getChartSeriesColor,
   getFlockDistributionColor,
+  formatChartNumber,
 } from "./AnalyticsCharts.jsx";
 
 vi.mock("recharts", () => {
@@ -161,6 +162,15 @@ describe("DailyOperationsAnalytics feed chart", () => {
   });
 });
 
+
+describe("formatChartNumber", () => {
+  it("groups thousands and preserves useful decimal precision", () => {
+    expect(formatChartNumber(1234567)).toBe("1,234,567");
+    expect(formatChartNumber(1234.5678)).toBe("1,234.568");
+    expect(formatChartNumber(-12345.5)).toBe("-12,345.5");
+    expect(formatChartNumber(null)).toBe("—");
+  });
+});
 
 describe("ProductionDistributionCharts theme-aware tooltips", () => {
   it("uses the shared application-themed tooltip for scatter and weight-band charts", () => {
