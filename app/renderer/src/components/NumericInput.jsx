@@ -21,7 +21,9 @@ export default function NumericInput({ value, defaultValue, onChange, onFocus, o
   const displayValue = focused ? stripGrouping(currentValue) : formatGroupedNumber(currentValue);
   const resolvedInputMode = inputMode || "decimal";
 
-  return <input
+  return <>
+    {name && <input type="hidden" name={name} value={stripGrouping(currentValue)} disabled={disabled} />}
+    <input
     {...props}
     type="text"
     inputMode={resolvedInputMode}
@@ -36,5 +38,6 @@ export default function NumericInput({ value, defaultValue, onChange, onFocus, o
       onChange?.(event);
     }}
     onBlur={event => { setFocused(false); onBlur?.(event); }}
-  />;
+    />
+  </>;
 }
