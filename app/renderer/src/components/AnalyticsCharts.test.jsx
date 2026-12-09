@@ -5,6 +5,8 @@ import { dailyApi } from "../services/api.js";
 import {
   buildDailyFeedConsumptionData,
   DailyOperationsAnalytics,
+  DashboardAnalyticsCharts,
+  FinancialAnalytics,
   getChartSeriesColor,
   getFlockDistributionColor,
   formatChartNumber,
@@ -37,7 +39,7 @@ vi.mock("recharts", () => {
 
 vi.mock("../services/api.js", () => ({
   dailyApi: { list: vi.fn() },
-  reportApi: {},
+  reportApi: { farm: vi.fn() },
 }));
 
 afterEach(() => {
@@ -168,5 +170,64 @@ describe("formatChartNumber", () => {
     expect(formatChartNumber(1234.5678)).toBe("1,234.568");
     expect(formatChartNumber(-12345.5)).toBe("-12,345.5");
     expect(formatChartNumber(null)).toBe("—");
+  });
+});
+
+
+describe("DashboardAnalyticsCharts empty financial data", () => {
+  const props = {
+    farm: { timezone: "Africa/Lagos", currency: "NGN" },
+    dashboard: {},
+    batches: [],
+    houses: [],
+  };
+
+  it("shows an empty state instead of a zero revenue line when no sales exist", async () => {
+    const { reportApi } = await import("../services/api.js");
+    reportApi.farm.mockResolvedValue({ sales: [], expenses: [], birdPopulation: [] });
+    render(createElement(DashboardAnalyticsCharts, props));
+    expect(await screen.findByText("No recorded revenue activity exists in this period.")).toBeInTheDocument();
+    expect(screen.queryByTestId("line-chart")).not.toBeInTheDocument();
+  });
+
+  it("shows the revenue line when a non-zero sale is recorded", async () => {
+    const { reportApi } = await import("../services/api.js");
+    reportApi.farm.mockResolvedValue({
+      sales: [{ saleDate: "2026-12-01", totalAmountMinor: 250000 }],
+      expenses: [],
+      birdPopulation: [],
+    });
+    render(createElement(DashboardAnalyticsCharts, props));
+    expect(await screen.findByTestId("line-chart")).toBeInTheDocument();
+    expect(screen.queryByText("No recorded revenue activity exists in this period.")).not.toBeInTheDocument();
+  });
+
+  it("treats zero-value records as empty for the selected financial metric", async () => {
+    const { reportApi } = await import("../services/api.js");
+    reportApi.farm.mockResolvedValue({
+      sales: [{ saleDate: "2026-12-01", totalAmountMinor: 0 }],
+      expenses: [{ occurredDate: "2026-12-01", amountMinor: 0 }],
+      birdPopulation: [],
+    });
+    render(createElement(DashboardAnalyticsCharts, props));
+    expect(await screen.findByText("No recorded revenue activity exists in this period.")).toBeInTheDocument();
+    expect(screen.queryByTestId("line-chart")).not.toBeInTheDocument();
+  });
+});
+
+describe("FinancialAnalytics empty data", () => {
+  it("does not plot zero-value sales and expenses as financial activity", () => {
+    render(createElement(FinancialAnalytics, {
+      sales: [{ saleDate: "2026-12-01", totalAmountMinor: 0 }],
+      expenses: [{ occurredDate: "2026-12-01", amountMinor: 0, category: "Feed" }],
+      dateRange: { from: "2026-12-01", to: "2026-12-07" },
+      batches: [],
+      houses: [],
+      formatMoney: value => "NGN " + value,
+      currency: "NGN",
+    }));
+    expect(screen.getByText("No meaningful sales or expense amounts were recorded in this period.")).toBeInTheDocument();
+    expect(screen.getByText("No meaningful expense amounts were recorded in this period.")).toBeInTheDocument();
+    expect(screen.getByText("No meaningful financial amounts were recorded in this period.")).toBeInTheDocument();
   });
 });
