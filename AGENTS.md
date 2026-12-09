@@ -1302,7 +1302,7 @@ And never sacrifice poultry math for dashboard cosmetics.
 ## 36. Responsive layout and supported window size
 
 - Pomas is a desktop-first Windows app. Keep the Electron renderer minimum canvas aligned with `minWidth: 1100` and `minHeight: 650`. The production same-origin browser workspace supports authenticated WORKER, MANAGER, and ADMINISTRATOR sessions from 320px wide using role-scoped layouts (Issues #315, #406); see the responsive-layout audit.
-- Do not imply phone/tablet support through narrow-screen navigation transformations. Browser emulation below 1100px is diagnostic only; document it as unsupported, not as a passed responsive layout.
+- Do not imply phone support for the installed Electron window, which remains constrained to 1100×650. The production same-origin browser workspace supports role-scoped layouts at phone widths from 320px for WORKER, MANAGER, and ADMINISTRATOR sessions; see docs/responsive-layout-audit.md. Do not claim runtime acceptance from source inspection or CSS tests alone.
 - At supported dimensions, keep primary navigation reachable, prevent page-level horizontal overflow, and contain wide data tables in their own scroll region. Forms and action buttons must remain operable.
 - Before introducing a hamburger menu or other navigation redesign, reproduce and record the failure at a supported window size. Follow `docs/responsive-layout-audit.md` and distinguish static source inspection from actual browser/Electron runtime verification.
 - Resize and test the packaged Electron app at its 1100×650 minimum and at the 1366×768 default. Do not claim runtime validation unless those checks were actually performed.
