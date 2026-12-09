@@ -24,6 +24,7 @@ import PageTemplate from "../components/PageTemplate.jsx";
 import MetricHelp from "../components/MetricHelp.jsx";
 // eslint-disable-next-line no-unused-vars
 import { ProductionDistributionCharts } from "../components/AnalyticsCharts.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import NumericInput from "../components/NumericInput.jsx";
 
 export default function ProductionPage() {
