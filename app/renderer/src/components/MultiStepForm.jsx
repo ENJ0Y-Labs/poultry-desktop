@@ -52,7 +52,8 @@ export default function MultiStepForm({
   }
 
   return (
-    <ValidatedForm className={className} onSubmit={onSubmit} onSubmitCapture={guardPrematureSubmit}>
+    <div className="multi-step-form-guard" onSubmitCapture={guardPrematureSubmit}>
+      <ValidatedForm className={className} onSubmit={onSubmit}>
       <nav className="workflow-progress" aria-label="Form progress">
         <div className="workflow-progress-copy">
           <span>STEP {activeStep + 1} OF {steps.length}</span>
@@ -114,6 +115,7 @@ export default function MultiStepForm({
           </button>
         )}
       </footer>
-    </ValidatedForm>
+      </ValidatedForm>
+    </div>
   );
 }

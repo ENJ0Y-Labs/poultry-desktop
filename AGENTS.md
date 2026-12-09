@@ -1715,3 +1715,10 @@ review the error.
 - Stack form grids, keep page tabs horizontally scrollable, contain wide tables in their own scroll regions, respect device safe-area insets, and prevent document-level horizontal overflow.
 - Verify both roles at 320px, 360px, and 390px in light and dark themes. Exercise every navigation destination permitted by the existing role policy, deep links, refresh, back/forward, Account, Sign out, forms, dialogs, and long tables using disposable accounts/data. Test the browser workspace, not a resized Electron window.
 - Keep the Worker phone navigation and its restricted reporting-only routes unchanged. See docs/responsive-layout-audit.md and docs/frontend-navigation.md.
+
+
+## Multi-step modal submission guard (Issue #411)
+
+- Keep the implicit-submit guard on a wrapper outside `ValidatedForm`, not on the form itself. It must intercept Enter/native submit attempts before `ValidatedForm` runs whole-form validation or invokes the creation callback.
+- Earlier wizard steps validate only their visible controls and advance to the next step; only the final review step may invoke the existing submit callback. Preserve textarea Enter as a newline and keep modal discard/recovery behavior unchanged.
+- Cover the combined `ModalForm` + `MultiStepForm` event path in `Modal.test.jsx`, not only the wizard component in isolation. See `docs/multi-step-forms.md`.
