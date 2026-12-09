@@ -19,6 +19,7 @@ import PageSection from "../components/PageSection.jsx";
 import PageTemplate from "../components/PageTemplate.jsx";
 // eslint-disable-next-line no-unused-vars
 import { InventoryAnalytics } from "../components/AnalyticsCharts.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import NumericInput from "../components/NumericInput.jsx";
 
 export default function FeedStockPage() {
