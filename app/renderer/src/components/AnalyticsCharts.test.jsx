@@ -1,5 +1,47 @@
-import { describe, expect, it } from "vitest";
-import { buildDailyFeedConsumptionData, getFlockDistributionColor } from "./AnalyticsCharts.jsx";
+import { createElement } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { dailyApi } from "../services/api.js";
+import {
+  buildDailyFeedConsumptionData,
+  DailyOperationsAnalytics,
+  getFlockDistributionColor,
+} from "./AnalyticsCharts.jsx";
+
+vi.mock("recharts", () => {
+  const passthrough = ({ children }) => <div>{children}</div>;
+  return {
+    Area: passthrough,
+    AreaChart: passthrough,
+    Bar: passthrough,
+    BarChart: ({ children }) => <div data-testid="bar-chart">{children}</div>,
+    CartesianGrid: passthrough,
+    Cell: passthrough,
+    Legend: passthrough,
+    Line: ({ stroke, strokeWidth, activeDot }) => (
+      <div data-testid="line-series" data-stroke={stroke} data-stroke-width={strokeWidth} data-active-dot={activeDot?.r} />
+    ),
+    LineChart: ({ children }) => <div data-testid="line-chart">{children}</div>,
+    Pie: passthrough,
+    PieChart: passthrough,
+    ResponsiveContainer: passthrough,
+    Scatter: passthrough,
+    ScatterChart: passthrough,
+    Tooltip: passthrough,
+    XAxis: passthrough,
+    YAxis: passthrough,
+  };
+});
+
+vi.mock("../services/api.js", () => ({
+  dailyApi: { list: vi.fn() },
+  reportApi: {},
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
 describe("getFlockDistributionColor", () => {
   it("assigns a distinct color to every ledger entry beyond the old six-color palette", () => {
@@ -53,5 +95,29 @@ describe("buildDailyFeedConsumptionData", () => {
     expect(buildDailyFeedConsumptionData(rows, "layer-mash")).toEqual([
       { date: "2026-12-01", quantity: 2 },
     ]);
+  });
+});
+
+describe("DailyOperationsAnalytics feed chart", () => {
+  it("renders daily feed consumption as a line chart using the Mortality Trends line styling", async () => {
+    dailyApi.list.mockResolvedValue([{
+      date: "2026-12-01",
+      feed: [{ feedTypeId: "layer-mash", feedTypeName: "Layer mash", unit: "kg", quantity: 2.5 }],
+      mortality: 0,
+    }]);
+
+    render(createElement(DailyOperationsAnalytics, {
+      batches: [{ id: "batch-1", code: "L-001" }],
+      initialBatchId: "batch-1",
+      dateRange: { from: "2026-12-01", to: "2026-12-07", preset: "custom" },
+      setDateRange: vi.fn(),
+      timezone: "Africa/Lagos",
+      dateFormat: "DD/MM/YYYY",
+    }));
+
+    expect(await screen.findByTestId("line-chart")).toBeInTheDocument();
+    expect(screen.queryByTestId("bar-chart")).not.toBeInTheDocument();
+    expect(screen.getByTestId("line-series")).toHaveAttribute("data-stroke-width", "2");
+    expect(screen.getByTestId("line-series")).toHaveAttribute("data-active-dot", "4");
   });
 });
