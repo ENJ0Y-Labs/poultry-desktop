@@ -103,9 +103,16 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
         );
         if (emptyOptionIndex === -1) {
           controlChildren = [<option key="placeholder" value="" disabled>{inheritedLabel}</option>, controlChildren];
-        } else if (child.props.required && !/\\(required\\)/i.test(childText(options[emptyOptionIndex].props.children))) {
-          options[emptyOptionIndex] = React.cloneElement(options[emptyOptionIndex], {}, `${childText(options[emptyOptionIndex].props.children)} (required)`);
-          controlChildren = options;
+        } else {
+          const currentPrompt = childText(options[emptyOptionIndex].props.children);
+          const promptText = currentPrompt || inheritedLabel;
+          const markedPrompt = child.props.required && !/\\(required\\)/i.test(promptText)
+            ? `${promptText} (required)`
+            : promptText;
+          if (markedPrompt !== currentPrompt) {
+            options[emptyOptionIndex] = React.cloneElement(options[emptyOptionIndex], {}, markedPrompt);
+            controlChildren = options;
+          }
         }
       }
       return React.cloneElement(child, {
