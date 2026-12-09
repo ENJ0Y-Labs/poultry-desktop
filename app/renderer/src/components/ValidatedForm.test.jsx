@@ -10,7 +10,7 @@ describe("ValidatedForm", () => {
   it("uses placeholders and select prompts while retaining accessible field names", () => {
     render(<ValidatedForm onSubmit={vi.fn()}>
       <label>Farm name<input name="farmName" required /></label>
-      <label>Batch<select name="batch" required value="" onChange={vi.fn()}><option value="batch-1">Batch 1</option></select></label>
+      <label>Batch<select name="batch" required value="" onChange={vi.fn()}><option value=""> </option><option value="batch-1">Batch 1</option></select></label>
       <button type="submit">Save</button>
     </ValidatedForm>);
 
@@ -18,6 +18,7 @@ describe("ValidatedForm", () => {
     const batch = screen.getByLabelText("Batch");
     expect(farmNameInput.placeholder).toBe("Farm name (required)");
     expect(farmName.closest("label").classList.contains("placeholder-field-label")).toBe(true);
+    expect(batch.querySelectorAll('option[value=""]')).toHaveLength(1);
     expect(batch.querySelector('option[value=""]').textContent).toBe("Batch (required)");
     expect(batch.value).toBe("");
   });
@@ -67,6 +68,9 @@ describe("ValidatedForm", () => {
       <button type="submit">Save</button>
     </ValidatedForm>);
 
+    const placementDate = screen.getByLabelText("Placement date");
+    expect(placementDate.closest("label").classList.contains("placeholder-field-label")).toBe(false);
+    expect(placementDate.placeholder).toBe("");
     fireEvent.submit(screen.getByRole("button", { name: "Save" }).closest("form"));
     expect(screen.getByRole("alert").querySelectorAll("li")).toHaveLength(2);
     expect(submit).not.toHaveBeenCalled();
