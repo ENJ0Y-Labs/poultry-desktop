@@ -1717,8 +1717,15 @@ review the error.
 - Keep the Worker phone navigation and its restricted reporting-only routes unchanged. See docs/responsive-layout-audit.md and docs/frontend-navigation.md.
 
 
+## Multi-step modal submission guard (Issue #411)
+
+- Keep the implicit-submit guard on a wrapper outside `ValidatedForm`, not on the form itself. It must intercept Enter/native submit attempts before `ValidatedForm` runs whole-form validation or invokes the creation callback.
+- Earlier wizard steps validate only their visible controls and advance to the next step; only the final review step may invoke the existing submit callback. Preserve textarea Enter as a newline and keep modal discard/recovery behavior unchanged.
+- Cover the combined `ModalForm` + `MultiStepForm` event path in `Modal.test.jsx`, not only the wizard component in isolation. See `docs/multi-step-forms.md`.
+
 ## Numeric input and chart formatting (Issue #412)
 
 - Render quantity, count, weight, and monetary entry fields with the shared `NumericInput` component. It displays grouped thousands separators when not being edited, but emits an ungrouped numeric string to existing form state and API conversion code. Never store commas or formatted strings in domain/API values.
 - Preserve decimal precision and each field's min, max, step, required, and disabled constraints. Shared form validation must apply numeric constraints to formatted text controls.
 - Format numeric chart axis ticks and tooltip values with `formatChartNumber`; keep money charts on the configured-currency formatter. These are presentation-only changes. See `docs/charting-and-analytics.md` and `docs/numeric-formatting.md`.
+
