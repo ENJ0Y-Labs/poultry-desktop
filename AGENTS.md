@@ -132,7 +132,7 @@ React must not:
 - mutate database files
 - bypass the Spring Boot API
 
-For chart selection, data-source constraints, aggregation, units, and empty states, follow `docs/charting-and-analytics.md`. Charts are display-only; do not duplicate authoritative backend calculations in the renderer.
+For chart selection, data-source constraints, aggregation, units, legend colour uniqueness, and empty states, follow `docs/charting-and-analytics.md`. Every legend item in a chart must have a distinct colour; dynamic series must generate additional hues rather than cycle a fixed palette. Charts are display-only; do not duplicate authoritative backend calculations in the renderer.
 
 ### Spring Boot
 
