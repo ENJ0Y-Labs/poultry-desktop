@@ -2052,6 +2052,11 @@ body { min-width: 1100px; }
     white-space: nowrap;
   }
 
+  .app-shell[data-role="MANAGER"] .sidebar .nav-label,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar .nav-label {
+    display: block;
+  }
+
   .app-shell[data-role="MANAGER"] .sidebar .nav-item.active,
   .app-shell[data-role="ADMINISTRATOR"] .sidebar .nav-item.active {
     border-color: var(--border);
