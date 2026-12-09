@@ -13,7 +13,7 @@ export function formatGroupedNumber(value) {
   return sign + integer.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + fraction;
 }
 
-export default function NumericInput({ value, defaultValue, onChange, onFocus, onBlur, inputMode, step, name, disabled, ...props }) {
+export default function NumericInput({ value, defaultValue, onChange, onFocus, onBlur, inputMode, step, ...props }) {
   const [focused, setFocused] = useState(false);
   const [internalValue, setInternalValue] = useState(defaultValue ?? "");
   const controlled = value !== undefined;
@@ -21,16 +21,12 @@ export default function NumericInput({ value, defaultValue, onChange, onFocus, o
   const displayValue = focused ? stripGrouping(currentValue) : formatGroupedNumber(currentValue);
   const resolvedInputMode = inputMode || "decimal";
 
-  return <>
-    {name && <input type="hidden" name={name} value={stripGrouping(currentValue)} disabled={disabled} />}
-    <input
+  return <input
     {...props}
-    disabled={disabled}
     type="text"
     inputMode={resolvedInputMode}
     step={step ?? 1}
     data-numeric-input="true"
-    data-form-field-name={name}
     value={displayValue}
     onFocus={event => { setFocused(true); onFocus?.(event); }}
     onChange={event => {
@@ -40,6 +36,5 @@ export default function NumericInput({ value, defaultValue, onChange, onFocus, o
       onChange?.(event);
     }}
     onBlur={event => { setFocused(false); onBlur?.(event); }}
-    />
-  </>;
+  />;
 }
