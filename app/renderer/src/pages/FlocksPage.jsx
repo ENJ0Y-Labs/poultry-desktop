@@ -24,6 +24,7 @@ import EmptyState from "../components/EmptyState.jsx";
 import DataTable from "../components/DataTable.jsx";
 // eslint-disable-next-line no-unused-vars
 import { FlockAnalytics } from "../components/AnalyticsCharts.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import NumericInput from "../components/NumericInput.jsx";
 
 const batchTypeLabel = type => type === "LAYER" ? "Layer" : type === "BROILER" ? "Broiler" : type === "TURKEY" ? "Turkey" : "Unknown type";
