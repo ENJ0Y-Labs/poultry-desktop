@@ -23,6 +23,15 @@ describe("ValidatedForm", () => {
     expect(batch.value).toBe("");
   });
 
+  it("keeps example hints after the field name in placeholders", () => {
+    render(<ValidatedForm onSubmit={vi.fn()}>
+      <label>Feed reason (optional)<input placeholder="e.g. Morning feeding" /></label>
+      <button type="submit">Save</button>
+    </ValidatedForm>);
+
+    expect(screen.getByLabelText("Feed reason (optional)").placeholder).toBe("Feed reason (optional), e.g. Morning feeding");
+  });
+
   it("shows a summary and inline required-field error while preserving entered values", async () => {
     const submit = vi.fn();
     render(<ValidatedForm onSubmit={submit}>
