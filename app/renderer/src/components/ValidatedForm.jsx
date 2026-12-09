@@ -89,7 +89,11 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
     if (typeof child.type === "string" && ["input", "select", "textarea"].includes(child.type)) {
       const key = fieldKey(child, inheritedLabel);
       const error = errors[key];
-      const basePlaceholder = child.props.placeholder || inheritedLabel;
+      const existingPlaceholder = String(child.props.placeholder || "").trim();
+      const exampleHint = /^(?:e\\.g\\.?|for example)\\s*[:,]?\\s*(.+)$/i.exec(existingPlaceholder);
+      const basePlaceholder = inheritedLabel
+        ? exampleHint ? `${inheritedLabel}, e.g. ${exampleHint[1]}` : inheritedLabel
+        : existingPlaceholder;
       const placeholder = inheritedLabel && child.type !== "select" && supportsPlaceholder(child)
         ? child.props.required && !/\\(required\\)/i.test(basePlaceholder)
           ? `${basePlaceholder} (required)`
