@@ -123,7 +123,7 @@ describe("DashboardPage quick actions", () => {
     expect(screen.queryByRole("heading", { name: "Quick actions" })).not.toBeInTheDocument();
   });
 
-  it("shows all farm metrics in one five-column grid in the requested reading order", () => {
+  it("limits headline KPIs to seven and groups every secondary metric below", () => {
     render(
       <NavigationContext.Provider value={{ activePage: "dashboard", activeTab: "overview" }}>
         <FarmManagerContext.Provider value={contextValue}>
@@ -133,15 +133,23 @@ describe("DashboardPage quick actions", () => {
     );
 
     const kpis = screen.getByRole("region", { name: "Farm key performance indicators" });
-    expect(kpis.querySelectorAll(".dashboard-kpi-grid .dashboard-kpi-card")).toHaveLength(18);
-    expect(kpis.querySelectorAll(".dashboard-kpi-card-primary")).toHaveLength(3);
-    expect(within(kpis).queryByText("FLOCK & FACILITY BREAKDOWN")).not.toBeInTheDocument();
-    expect(Array.from(kpis.querySelectorAll(".dashboard-kpi-card-label"), node => node.textContent)).toEqual([
-      "Total birds", "Estimated birds", "Estimated batches", "Layer birds", "Broiler birds",
-      "Turkey birds", "Active batches", "Total houses", "Permanent houses", "Temporary houses",
-      "Occupied houses", "Empty houses", "Mortality", "Good eggs", "Revenue today",
-      "Expenses today", "Profit today", "Inventory alerts",
+    const headline = within(kpis).getByRole("region", { name: "At a glance" });
+    const flockBreakdown = within(kpis).getByRole("region", { name: "Flock and facility breakdown" });
+    const financialSummary = within(kpis).getByRole("region", { name: "Financial summary" });
+    expect(headline.querySelectorAll(".dashboard-kpi-card")).toHaveLength(7);
+    expect(flockBreakdown.querySelectorAll(".dashboard-kpi-card")).toHaveLength(10);
+    expect(financialSummary.querySelectorAll(".dashboard-kpi-card")).toHaveLength(1);
+    expect(kpis.querySelectorAll(".dashboard-kpi-card")).toHaveLength(18);
+    expect(headline.querySelectorAll(".dashboard-kpi-card-primary")).toHaveLength(2);
+    expect(Array.from(headline.querySelectorAll(".dashboard-kpi-card-label"), node => node.textContent)).toEqual([
+      "Total birds", "Active batches", "Mortality", "Good eggs", "Revenue today",
+      "Expenses today", "Inventory alerts",
     ]);
+    expect(Array.from(flockBreakdown.querySelectorAll(".dashboard-kpi-card-label"), node => node.textContent)).toEqual([
+      "Estimated birds", "Estimated batches", "Layer birds", "Broiler birds", "Turkey birds",
+      "Total houses", "Permanent houses", "Temporary houses", "Occupied houses", "Empty houses",
+    ]);
+    expect(within(financialSummary).getByText("Profit today")).toBeInTheDocument();
   });
 
   it("keeps date-range reporting controls off the dashboard and displays today's activity", () => {

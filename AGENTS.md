@@ -1752,3 +1752,11 @@ review the error.
 - `ModalForm` review rows must show a field's descriptive label and current value, not the text of every option nested inside its label. When extracting label text, remove nested form controls (including `select`) from the cloned label first.
 - For a select, summarize only `selectedOptions`; preserve multi-select selected values, password redaction, checkbox summaries, and existing review/submit behavior.
 - Cover this in `Modal.test.jsx` and see `docs/multi-step-forms.md`.
+
+## Dashboard KPI hierarchy (Issue #418)
+
+- Keep the first-screen headline KPI group to seven indicators maximum. The current headline set is total birds, active batches, today's mortality, good eggs, today's revenue, today's expenses, and inventory alerts.
+- Preserve all secondary metrics, but move them below the headline group and organize them under descriptive headings. Keep flock/population confidence, bird-type counts, and house capacity in the Flock & facility breakdown; keep profit in the Financial summary.
+- Do not remove, recalculate, or duplicate backend-owned values. Retain existing navigation destinations, date semantics, currency formatting, and population confidence labels.
+- Add renderer regression coverage for the headline count, secondary group counts, and complete retention of all 18 metrics.
+- See docs/dashboard-kpi-hierarchy.md.
