@@ -63,6 +63,7 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
       const labelText = childText(child.props.children);
       const fieldControl = findSingleControl(child.props.children);
       const placeholderMode = supportsPlaceholder(fieldControl);
+      const fieldLabel = fieldControl?.props.required ? `${labelText} (required)` : labelText;
       let controlName = "";
       const inspect = nodes => React.Children.forEach(nodes, node => {
         if (!React.isValidElement(node)) return;
@@ -73,7 +74,7 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
       inspect(child.props.children);
       const error = errors[controlName];
       const wrapperClass = String(child.props.className || "").split(" ").includes("full") ? "validated-field full" : "validated-field";
-      const enhancedLabelChildren = enhanceChildren(child.props.children, errors, clearError, pending, labelText);
+      const enhancedLabelChildren = enhanceChildren(child.props.children, errors, clearError, pending, fieldLabel);
       const showRequired = containsRequiredControl(child.props.children);
       return <div className={wrapperClass}>
         {React.cloneElement(child, {
