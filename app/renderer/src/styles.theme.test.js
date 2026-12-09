@@ -13,12 +13,19 @@ describe("navigation theme tokens", () => {
     expect(stylesheet).not.toMatch(/@media\s*\(max-width:\s*620px\)\s*\{[^}]*\.sidebar/);
   });
 
-  it("limits phone layout overrides to Worker browser sessions", () => {
+  it("provides role-scoped phone layouts for Workers, Managers, and Administrators", () => {
     expect(stylesheet).toContain('body:has(.app-shell[data-role="WORKER"])');
     expect(stylesheet).toContain('.app-shell[data-role="WORKER"] .worker-mobile-nav');
     expect(stylesheet).toMatch(/\.worker-mobile-nav-item\s*\{[^}]*min-height:\s*48px;/s);
     expect(stylesheet).toMatch(/\.app-shell\[data-role="WORKER"\] \.my-reports-page input,[\s\S]*?min-height:\s*44px;/);
-    expect(stylesheet).not.toMatch(/@media\s*\(max-width:\s*760px\)\s*\{[^}]*\.app-shell:not\(\[data-role="WORKER"\]\)/);
+    for (const role of ["MANAGER", "ADMINISTRATOR"]) {
+      expect(stylesheet).toContain(`body:has(.app-shell[data-role="${role}"])`);
+      expect(stylesheet).toContain(`.app-shell[data-role="${role}"] .sidebar .nav-item.active`);
+      expect(stylesheet).toContain(`.app-shell[data-role="${role}"] .sidebar-footer`);
+      expect(stylesheet).toContain(`.app-shell[data-role="${role}"] .table-wrap`);
+    }
+    expect(stylesheet).toMatch(/\.app-shell\[data-role="MANAGER"\] \.sidebar \.nav-item,[\s\S]*?min-height:\s*60px;/);
+    expect(stylesheet).not.toMatch(/@media\s*\(max-width:\s*760px\)\s*\{[^}]*\.app-shell:not\(\[data-role=/);
   });
 
   it("defines light-theme values for every IDE shell surface and interaction token", () => {
