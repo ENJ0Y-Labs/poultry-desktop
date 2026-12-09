@@ -13,7 +13,7 @@ The phone layouts apply to the production browser workspace, including trusted L
 | 320×640 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
 | 360×800 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
 | 390×844 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
-| 768×1024 (tablet portrait width) | Supported browser layout | All authenticated roles use responsive layouts. |
+| 768×1024 (tablet portrait width) | Desktop canvas / diagnostic only | The phone navigation breakpoint does not apply. |
 | 1024×768 | Unsupported | Electron cannot be resized this narrow. Browser rendering is diagnostic only. |
 | 1100×650 | **Supported minimum** | All primary areas remain reachable; dashboard and forms fit the available content area; wide tables scroll inside their table container rather than expanding the page. |
 | 1366×768 | **Default target** | Full desktop layout with the collapsible sidebar, dashboard, forms, and tables. |
@@ -112,7 +112,7 @@ Automated renderer tests cover role-scoped navigation and CSS contracts. They do
 | 320×640 | Supported | Supported | Not supported |
 | 360×800 | Supported | Supported | Not supported |
 | 390×844 | Supported | Supported | Not supported |
-| 768×1024 | Supported responsive browser layout | Supported responsive browser layout | Not supported |
+| 768×1024 | Desktop canvas / diagnostic | Desktop canvas / diagnostic | Not supported |
 | 1100×650 and above | Supported desktop workspace | Supported desktop workspace | Supported |
 
 On phone widths, the existing role-filtered sidebar becomes a horizontally scrollable bottom navigation. It retains every destination allowed for that role, plus Account and Sign out. The Manager and Administrator navigation sets must not be silently truncated or combined. Keep the existing role-filtered destination set exactly as defined by the application; do not add or remove destinations as part of this presentation change. The active page remains synchronized with the existing hash route.
