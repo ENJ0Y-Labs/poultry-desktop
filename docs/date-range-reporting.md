@@ -28,7 +28,7 @@ The backend returns raw period aggregates and range-filtered records. The select
 
 React derives presentation-only period profit from the returned integer minor-unit revenue and expense totals. The derived value is not persisted. CSV/PDF export requests may pass that renderer-derived value to the export formatter so the exported period profit matches the screen; the backend formatter only serializes it.
 
-Current/lifetime snapshots are not treated as period activity. Current live population, house occupancy, current feed stock, current egg inventory, batch-to-date feed cost, average weight, and FCR remain snapshot/batch-to-date values. The dashboard and report notes identify these distinctions. A historical activity range does not rewrite or rewind current balances.
+Current/lifetime snapshots are not treated as period activity. Current live population, house occupancy, current feed stock, current egg inventory, batch-to-date feed cost, average weight, and FCR remain snapshot/batch-to-date values. The dashboard and report notes identify these distinctions. A historical activity range does not rewrite or rewind current balances. Changing the reporting period must not clear or cancel the dashboard's current snapshot request; only period-scoped report data should reload. When an invalid custom range cancels an in-flight report request, its loading state must be cleared because no replacement request will run.
 
 Production trend endpoints retain their existing 366-day maximum. A custom range longer than 366 days still filters the other compatible dashboard/report data, while the production chart displays a clear range-limit message rather than issuing an invalid request.
 

@@ -11,7 +11,7 @@ import { FarmManagerContext } from "./components/FarmManagerContext.jsx";
 import { NavigationContext } from "./components/NavigationContext.jsx";
 import {
   authApi, farmApi, batchApi, expenseApi, customerApi, salesApi, inventoryApi,
-  feedApi, pricingApi, dashboardApi, attentionApi, auditApi,
+  feedApi, pricingApi, dashboardApi, attentionApi, auditApi, dailyApi,
   eggApi, broilerApi, reportApi, expenseCategoryApi, accountApi, settingsApi, supplierApi,
   reportSubmissionApi, reportReviewApi, incidentApi, healthApi,
 } from "./services/api.js";
@@ -594,6 +594,34 @@ describe("App", () => {
       expect(dashboardApi.farm).toHaveBeenCalledTimes(dashboardCallsBeforeMutation + 1);
       expect(attentionApi.list).toHaveBeenCalledTimes(attentionCallsBeforeMutation + 1);
     });
+  });
+
+  it("keeps the current dashboard available when the Daily Records reporting period changes", async () => {
+    mockFarmApis({ currentBatches: batches });
+    vi.spyOn(dailyApi, "list").mockResolvedValue([]);
+
+    render(<App />);
+
+    await screen.findByRole("heading", { name: "Farm dashboard" });
+    expect(await screen.findByText("5,000")).toBeInTheDocument();
+    const dashboardCalls = vi.mocked(dashboardApi.farm).mock.calls.length;
+
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" }))
+      .getByRole("button", { name: "Daily Work" }));
+    const reportCallsBeforeRangeChange = vi.mocked(reportApi.farm).mock.calls.length;
+    fireEvent.change(await screen.findByRole("combobox", { name: "Reporting period" }), {
+      target: { value: "YESTERDAY" },
+    });
+
+    await waitFor(() => expect(reportApi.farm).toHaveBeenCalledTimes(reportCallsBeforeRangeChange + 1));
+    expect(dailyApi.list).toHaveBeenCalled();
+
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" }))
+      .getByRole("button", { name: "Dashboard" }));
+
+    expect(await screen.findByText("5,000")).toBeInTheDocument();
+    expect(screen.queryByText("Dashboard is loading…")).not.toBeInTheDocument();
+    expect(dashboardApi.farm).toHaveBeenCalledTimes(dashboardCalls);
   });
 
   it("refreshes all Health histories after a health CSV import while Health is open", async () => {
