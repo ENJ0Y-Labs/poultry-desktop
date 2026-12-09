@@ -23,7 +23,7 @@ describe("persistent farm attention panel", () => {
         farm={{ id: "farm-419", name: "Grantino Farms", location: "Port Harcourt", currency: "NGN", timezone: "Africa/Lagos" }}
         attention={[
           { type: "LOW_INVENTORY", severity: "WARNING", title: "Low vaccine stock", message: "Vaccine stock is below its alert level.", itemId: "vaccine-1", item: "Vaccine" },
-          { type: "MISSING_DAILY_RECORD", severity: "CRITICAL", title: "Daily record missing", message: "An active batch has no daily record.", batchId: "batch-1", batchCode: "LAY-001" },
+          { type: "MISSING_DAILY_RECORD", severity: "CRITICAL", title: "Daily record missing", message: "An active batch has no daily record.", batchId: "batch-1", batchCode: "LAY-001", date: "2026-12-09" },
         ]}
       >
         <PageSection page="dashboard"><section>Farm dashboard content</section></PageSection>
