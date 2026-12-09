@@ -19,6 +19,8 @@ import PageSection from "../components/PageSection.jsx";
 import PageTemplate from "../components/PageTemplate.jsx";
 // eslint-disable-next-line no-unused-vars
 import { InventoryAnalytics } from "../components/AnalyticsCharts.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import NumericInput from "../components/NumericInput.jsx";
 
 export default function FeedStockPage() {
   const { error } = useContext(FarmManagerContext);
@@ -192,7 +194,7 @@ export default function FeedStockPage() {
 
   async function saveConversion(event, type) {
     event.preventDefault();
-    const raw = event.currentTarget.elements.kgPerUnit.value.trim();
+    const raw = event.currentTarget.elements.kgPerUnit.value.replaceAll(",", "").trim();
     const kgPerUnit = raw === "" ? null : Number(raw);
     if (kgPerUnit !== null && (!Number.isFinite(kgPerUnit) || kgPerUnit <= 0)) {
       setError("Kilograms per unit must be greater than zero, or left blank when unknown.");
@@ -221,9 +223,9 @@ export default function FeedStockPage() {
               <label className="field"><span>Name e.g. Starter</span><input required value={feedTypeForm.name} onChange={e=>setFeedTypeForm({...feedTypeForm,name:e.target.value})}/></label>
               <label className="field"><span>Brand (optional)</span><input value={feedTypeForm.brand} onChange={e=>setFeedTypeForm({...feedTypeForm,brand:e.target.value})}/></label>
               <label className="field"><span>Package name</span><input value={feedTypeForm.packagingName} onChange={e=>setFeedTypeForm({...feedTypeForm,packagingName:e.target.value})}/></label>
-              <label className="field"><span>Package weight in kg (leave blank if unknown)</span><input min="0.001" step="0.001" type="number" value={feedTypeForm.packageWeightKg} onChange={e=>setFeedTypeForm({...feedTypeForm,packageWeightKg:e.target.value})}/></label>
+              <label className="field"><span>Package weight in kg (leave blank if unknown)</span><NumericInput min="0.001" step="0.001" value={feedTypeForm.packageWeightKg} onChange={e=>setFeedTypeForm({...feedTypeForm,packageWeightKg:e.target.value})} inputMode="decimal" /></label>
               <label className="field"><span>Unit e.g. bag or kg</span><input required value={feedTypeForm.unit} onChange={e=>setFeedTypeForm({...feedTypeForm,unit:e.target.value,kgPerUnit:e.target.value.trim().toLowerCase()==="kg"?"1":feedTypeForm.kgPerUnit})}/></label>
-              <label className="field"><span>Kg per unit (leave blank if unknown)</span><input min="0.001" step="0.001" type="number" value={feedTypeForm.unit.trim().toLowerCase()==="kg"?"1":feedTypeForm.kgPerUnit} disabled={feedTypeForm.unit.trim().toLowerCase()==="kg"} onChange={e=>setFeedTypeForm({...feedTypeForm,kgPerUnit:e.target.value})}/></label>
+              <label className="field"><span>Kg per unit (leave blank if unknown)</span><NumericInput min="0.001" step="0.001" value={feedTypeForm.unit.trim().toLowerCase()==="kg"?"1":feedTypeForm.kgPerUnit} disabled={feedTypeForm.unit.trim().toLowerCase()==="kg"} onChange={e=>setFeedTypeForm({...feedTypeForm,kgPerUnit:e.target.value})} inputMode="decimal" /></label>
               <fieldset className="field applicability-selector">
                 <legend>Applicable to</legend>
                 {[
@@ -253,14 +255,14 @@ export default function FeedStockPage() {
               <label className="field"><span>Product name</span><input required value={editingFeedType.name} onChange={event => setEditingFeedType({ ...editingFeedType, name: event.target.value })}/></label>
               <label className="field"><span>Brand</span><input value={editingFeedType.brand} onChange={event => setEditingFeedType({ ...editingFeedType, brand: event.target.value })}/></label>
               <label className="field"><span>Package name</span><input value={editingFeedType.packagingName} onChange={event => setEditingFeedType({ ...editingFeedType, packagingName: event.target.value })}/></label>
-              <label className="field"><span>Package weight in kg (leave blank if unknown)</span><input type="number" min="0.001" step="0.001" value={editingFeedType.packageWeightKg} onChange={event => setEditingFeedType({ ...editingFeedType, packageWeightKg: event.target.value })}/></label>
+              <label className="field"><span>Package weight in kg (leave blank if unknown)</span><NumericInput min="0.001" step="0.001" value={editingFeedType.packageWeightKg} onChange={event => setEditingFeedType({ ...editingFeedType, packageWeightKg: event.target.value })} inputMode="decimal" /></label>
               <button disabled={saving || !editingFeedType.name.trim()}>Save product details</button>
               <button type="button" className="secondary" disabled={saving} onClick={() => setEditingFeedType(null)}>Cancel</button>
             </ValidatedForm>}
             <DataTable caption="Feed types and unit conversions" columns={[
               { key: "name", label: "Product" }, { key: "brand", label: "Brand", render: type => type.brand || "—" }, { key: "packagingName", label: "Package", render: type => type.packagingName || "—" }, { key: "packageWeightKg", label: "Package weight", render: type => type.packageWeightKg == null ? "Unknown" : `${type.packageWeightKg} kg` }, { key: "unit", label: "Unit" }, { key: "applicableTypes", label: "For", render: type => (type.applicableTypes || []).map(value => ({ LAYER: "Layers", BROILER: "Broilers", TURKEY: "Turkeys" }[value] || value)).join(", ") || "—" },
               { key: "kgPerUnit", label: "Kg per unit", render: type => type.kgPerUnit == null ? "Unknown" : `${type.kgPerUnit} kg` },
-              { key: "conversion", label: "Conversion setup", render: type => type.status === "ACTIVE" ? <ValidatedForm className="inline-form" onSubmit={event => saveConversion(event, type)}><label className="field"><span>Kg per {type.unit}</span><input name="kgPerUnit" aria-label={`Kilograms per ${type.unit} for ${type.name}`} type="number" min="0.001" step="0.001" defaultValue={type.kgPerUnit ?? ""} placeholder="Unknown" disabled={type.unit.trim().toLowerCase() === "kg"} /></label><button disabled={saving || type.unit.trim().toLowerCase() === "kg"}>Save conversion</button></ValidatedForm> : "Archived" },
+              { key: "conversion", label: "Conversion setup", render: type => type.status === "ACTIVE" ? <ValidatedForm className="inline-form" onSubmit={event => saveConversion(event, type)}><label className="field"><span>Kg per {type.unit}</span><NumericInput name="kgPerUnit" aria-label={`Kilograms per ${type.unit} for ${type.name}`} min="0.001" step="0.001" defaultValue={type.kgPerUnit ?? ""} placeholder="Unknown" disabled={type.unit.trim().toLowerCase() === "kg"}  inputMode="decimal" /></label><button disabled={saving || type.unit.trim().toLowerCase() === "kg"}>Save conversion</button></ValidatedForm> : "Archived" },
               { key: "status", label: "Status" },
               { key: "actions", label: "Actions", render: type => <button type="button" className="secondary" disabled={saving} onClick={() => setEditingFeedType({
                 id: type.id, name: type.name, brand: type.brand || "", packagingName: type.packagingName || "",
@@ -278,7 +280,7 @@ export default function FeedStockPage() {
                 {feedTypes.filter(type => type.status === "ACTIVE").map(type => <option key={type.id} value={type.id}>{feedProductLabel(type)}</option>)}
               </select></label>
               <label className="field"><span>Effective date</span><input required type="date" value={openingStockForm.effectiveDate} onChange={event => setOpeningStockForm({ ...openingStockForm, effectiveDate: event.target.value })}/></label>
-              <label className="field"><span>Quantity</span><input required min="0.001" step="0.001" type="number" value={openingStockForm.quantity} onChange={event => setOpeningStockForm({ ...openingStockForm, quantity: event.target.value })}/></label>
+              <label className="field"><span>Quantity</span><NumericInput required min="0.001" step="0.001" value={openingStockForm.quantity} onChange={event => setOpeningStockForm({ ...openingStockForm, quantity: event.target.value })} inputMode="decimal" /></label>
               <label className="field"><span>Reason / source</span><input required maxLength="500" value={openingStockForm.reason} onChange={event => setOpeningStockForm({ ...openingStockForm, reason: event.target.value })} placeholder="e.g. Physical stock count at setup"/></label>
               <button disabled={saving || !openingStockForm.feedTypeId}>Record opening stock</button>
             </ValidatedForm>
@@ -328,7 +330,7 @@ export default function FeedStockPage() {
                 <option value="VACCINE">Vaccine</option>
               </select></label>
               <label className="field"><span>Unit e.g. bottle, piece, dose</span><input required value={inventoryItemForm.unit} onChange={e=>setInventoryItemForm({...inventoryItemForm,unit:e.target.value})}/></label>
-              <OptionalFields title="Stock alert settings"><label className="field"><span>Reorder level (optional)</span><input min="0" step="0.001" type="number" value={inventoryItemForm.reorderLevel} onChange={e=>setInventoryItemForm({...inventoryItemForm,reorderLevel:e.target.value})}/></label></OptionalFields>
+              <OptionalFields title="Stock alert settings"><label className="field"><span>Reorder level (optional)</span><NumericInput min="0" step="0.001" value={inventoryItemForm.reorderLevel} onChange={e=>setInventoryItemForm({...inventoryItemForm,reorderLevel:e.target.value})} inputMode="decimal" /></label></OptionalFields>
               <button disabled={saving}>{editingInventoryItemId ? "Save item" : "Add item"}</button>{editingInventoryItemId && <button type="button" className="secondary-button" onClick={cancelInventoryItemEdit}>Cancel</button>}
             </ValidatedForm>
 </ModalForm>
@@ -369,8 +371,8 @@ export default function FeedStockPage() {
               }}>
                 <label className="field"><span>Inventory item</span><select required value={purchaseForm.itemId} onChange={e => setPurchaseForm({ ...purchaseForm, itemId: e.target.value })}><option value="">Select item</option>{inventoryItems.filter(i => i.status === "ACTIVE").map(i => <option key={i.id} value={i.id}>{i.name} · {i.category}</option>)}</select></label>
                 <label className="field"><span>Purchase date</span><input required type="date" value={purchaseForm.purchaseDate} onChange={e => setPurchaseForm({ ...purchaseForm, purchaseDate: e.target.value })}/></label>
-                <label className="field"><span>Quantity ({inventoryItems.find(i => i.id === purchaseForm.itemId)?.unit || "unit"})</span><input required type="number" min="0.001" step="0.001" value={purchaseForm.quantity} onChange={e => setPurchaseForm({ ...purchaseForm, quantity: e.target.value })}/></label>
-                <label className="field"><span>Total cost (₦)</span><input required type="number" min="0.01" step="0.01" value={purchaseForm.totalCost} onChange={e => setPurchaseForm({ ...purchaseForm, totalCost: e.target.value })}/></label>
+                <label className="field"><span>Quantity ({inventoryItems.find(i => i.id === purchaseForm.itemId)?.unit || "unit"})</span><NumericInput required min="0.001" step="0.001" value={purchaseForm.quantity} onChange={e => setPurchaseForm({ ...purchaseForm, quantity: e.target.value })} inputMode="decimal" /></label>
+                <label className="field"><span>Total cost (₦)</span><NumericInput required min="0.01" step="0.01" value={purchaseForm.totalCost} onChange={e => setPurchaseForm({ ...purchaseForm, totalCost: e.target.value })} inputMode="decimal" /></label>
                 <label className="field"><span>Supplier (optional)</span><select value={purchaseForm.supplierId} onChange={e => setPurchaseForm({ ...purchaseForm, supplierId: e.target.value })}><option value="">No supplier</option>{suppliers.filter(s => s.status === "ACTIVE").map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
                 <OptionalFields title="Additional details" description="Optional batch allocation and purchase notes."><label className="field"><span>Batch allocation</span><select value={purchaseForm.batchId} onChange={e => setPurchaseForm({ ...purchaseForm, batchId: e.target.value })}><option value="">Farm-level</option>{batches.filter(b => b.status === "ACTIVE").map(b => <option key={b.id} value={b.id}>{b.code}</option>)}</select></label><label className="field"><span>Notes</span><input value={purchaseForm.notes} onChange={e => setPurchaseForm({ ...purchaseForm, notes: e.target.value })}/></label></OptionalFields>
                 <button disabled={saving}>Record purchase</button>
@@ -394,7 +396,7 @@ export default function FeedStockPage() {
                 <option value="ADJUST_OUT">Adjustment out</option>
                 <option value="WASTE">Waste</option>
               </select></label>
-              <label className="field"><span>Quantity</span><input required min="0.001" step="0.001" type="number" value={inventoryMovementForm.quantity} onChange={e=>setInventoryMovementForm({...inventoryMovementForm,quantity:e.target.value})}/></label>
+              <label className="field"><span>Quantity</span><NumericInput required min="0.001" step="0.001" value={inventoryMovementForm.quantity} onChange={e=>setInventoryMovementForm({...inventoryMovementForm,quantity:e.target.value})} inputMode="decimal" /></label>
               <label className="field"><span>Reason</span><input required value={inventoryMovementForm.reason} onChange={e=>setInventoryMovementForm({...inventoryMovementForm,reason:e.target.value})}/></label>
               <label className="field"><span>Source e.g. supplier invoice, treatment</span><input required value={inventoryMovementForm.source} onChange={e=>setInventoryMovementForm({...inventoryMovementForm,source:e.target.value})}/></label>
               <OptionalFields title="Batch allocation" description="Leave this closed for farm-level stock movements."><label className="field"><span>Batch association (optional)</span><select value={inventoryMovementForm.batchId} onChange={e=>setInventoryMovementForm({...inventoryMovementForm,batchId:e.target.value})}>
@@ -438,8 +440,8 @@ export default function FeedStockPage() {
                   title: "Quantity and pricing",
                   description: "Enter the quantity in the selected feed product's configured unit and the full purchase cost.",
                   content: <>
-                    <label className="field"><span>Quantity</span><input name="quantity" required min="0.001" step="0.001" type="number" value={feedPurchaseForm.quantity} onChange={e=>setFeedPurchaseForm({...feedPurchaseForm,quantity:e.target.value})}/></label>
-                    <label className="field"><span>Total cost (₦)</span><input name="totalCostMinor" required type="text" inputMode="decimal" value={feedPurchaseForm.totalCostMinor} onChange={e=>setFeedPurchaseForm({...feedPurchaseForm,totalCostMinor:e.target.value})}/></label>
+                    <label className="field"><span>Quantity</span><NumericInput name="quantity" required min="0.001" step="0.001" value={feedPurchaseForm.quantity} onChange={e=>setFeedPurchaseForm({...feedPurchaseForm,quantity:e.target.value})} inputMode="decimal" /></label>
+                    <label className="field"><span>Total cost (₦)</span><NumericInput name="totalCostMinor" required value={feedPurchaseForm.totalCostMinor} onChange={e=>setFeedPurchaseForm({...feedPurchaseForm,totalCostMinor:e.target.value})} /></label>
                   </>,
                 },
                 {

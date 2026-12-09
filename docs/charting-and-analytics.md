@@ -24,3 +24,9 @@ Charts are presentation views over existing Spring Boot responses. They do not w
 ## Backend query notes
 
 The current implementation reuses bounded report and daily-record requests, production trend endpoints, and the inventory movement ledger. Farm report date-range responses provide dated sales and expenses plus current population snapshots. Daily records provide dated mortality and feed use. Production trend endpoints preserve historical population/growth calculations. Inventory movements are append-only and the current stock balance comes from the inventory service. If a future chart needs a farm-wide daily aggregate, add a bounded service/API query rather than fetching every unbounded collection into the renderer.
+
+
+## Numeric chart labels
+
+- Format numeric axis ticks and tooltip values with the shared `formatChartNumber` helper using the `en-NG` locale, including thousands separators and up to three meaningful decimal places.
+- Financial chart axes and tooltips continue to use the configured-currency money formatter. Formatting is display-only; chart source values and calculations remain unchanged.

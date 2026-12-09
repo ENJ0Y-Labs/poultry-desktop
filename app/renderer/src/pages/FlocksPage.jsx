@@ -24,6 +24,8 @@ import EmptyState from "../components/EmptyState.jsx";
 import DataTable from "../components/DataTable.jsx";
 // eslint-disable-next-line no-unused-vars
 import { FlockAnalytics } from "../components/AnalyticsCharts.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import NumericInput from "../components/NumericInput.jsx";
 
 const batchTypeLabel = type => type === "LAYER" ? "Layer" : type === "BROILER" ? "Broiler" : type === "TURKEY" ? "Turkey" : "Unknown type";
 const batchStatusLabel = status => status === "ACTIVE" ? "Active" : status === "SOLD" ? "Sold" : status === "CANCELLED" ? "Cancelled" : String(status || "Unknown").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
@@ -102,7 +104,7 @@ export default function FlocksPage() {
             <p className="muted">This records a dated adjustment against the calculated population. It does not change initial birds or rewrite mortality, culling, transfers or sales.</p>
             <ValidatedForm className="inline-form" onSubmit={savePopulationAdjustment}>
               <label className="field"><span>Count date</span><input type="date" required value={populationAdjustmentForm.effectiveDate} min={batchDashboard.batch.placementDate} onChange={e=>setPopulationAdjustmentForm({...populationAdjustmentForm,effectiveDate:e.target.value})}/></label>
-              <label className="field"><span>Physical count</span><input type="number" min="0" step="1" required value={populationAdjustmentForm.newCount} onChange={e=>setPopulationAdjustmentForm({...populationAdjustmentForm,newCount:e.target.value})}/></label>
+              <label className="field"><span>Physical count</span><NumericInput min="0" step="1" required value={populationAdjustmentForm.newCount} onChange={e=>setPopulationAdjustmentForm({...populationAdjustmentForm,newCount:e.target.value})} /></label>
               <label className="field"><span>Reason / notes</span><input required value={populationAdjustmentForm.reason} onChange={e=>setPopulationAdjustmentForm({...populationAdjustmentForm,reason:e.target.value})} placeholder="Physical count completed by farm operator"/></label>
               <button disabled={saving}>Save verified count</button>
             </ValidatedForm>
@@ -166,7 +168,7 @@ export default function FlocksPage() {
                   title: "Bird population",
                   description: "Enter the starting bird count and whether it has been physically verified.",
                   content: <>
-                    <label className="field"><span>Initial birds</span><input name="initialBirdCount" required min="1" step="1" type="number" value={batchForm.initialBirdCount} onChange={e=>setBatchForm({...batchForm,initialBirdCount:e.target.value})}/></label>
+                    <label className="field"><span>Initial birds</span><NumericInput name="initialBirdCount" required min="1" step="1" value={batchForm.initialBirdCount} onChange={e=>setBatchForm({...batchForm,initialBirdCount:e.target.value})} /></label>
                     <label className="field"><span>Starting count confidence</span><select value={batchForm.populationCountStatus || "ESTIMATED"} onChange={e=>setBatchForm({...batchForm,populationCountStatus:e.target.value})}><option value="VERIFIED">Verified physical count</option><option value="ESTIMATED">Estimated / provisional count</option></select></label>
                   </>,
                 },
@@ -175,7 +177,7 @@ export default function FlocksPage() {
                   description: "Record the purchase cost when known. Existing stock can be registered without inventing a purchase value.",
                   content: <>
                     <label className="field"><span>Purchase information</span><select aria-label="Purchase information" value={batchForm.purchaseCostRecorded ? "RECORDED" : "EXISTING_STOCK"} onChange={e=>setBatchForm({...batchForm,purchaseCostRecorded:e.target.value==="RECORDED",purchaseCostMinor:""})}><option value="RECORDED">Record purchase cost</option><option value="EXISTING_STOCK">Not recorded / Existing stock</option></select></label>
-                    {batchForm.purchaseCostRecorded && <label className="field"><span>Purchase cost (₦)</span><input name="purchaseCostMinor" required type="text" inputMode="decimal" value={batchForm.purchaseCostMinor} onChange={e=>setBatchForm({...batchForm,purchaseCostMinor:e.target.value})}/></label>}
+                    {batchForm.purchaseCostRecorded && <label className="field"><span>Purchase cost (₦)</span><NumericInput name="purchaseCostMinor" required value={batchForm.purchaseCostMinor} onChange={e=>setBatchForm({...batchForm,purchaseCostMinor:e.target.value})} /></label>}
                     <OptionalFields title="Supplier / source" description="Optional. Leave blank when the supplier is unknown or was not recorded.">
                       <label className="field"><span>Supplier / source (optional)</span><select value={batchForm.supplierId} onChange={e=>setBatchForm({...batchForm,supplierId:e.target.value})}><option value="">Unknown / not recorded</option>{suppliers.filter(supplier=>supplier.status!=="ARCHIVED").map(supplier=><option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}</select></label>
                     </OptionalFields>
@@ -247,7 +249,7 @@ export default function FlocksPage() {
                 {batches.filter(batch => batch.status === "ACTIVE").map(batch=><option key={batch.id} value={batch.id}>{batch.code}</option>)}
               </select></label>
               <label className="field"><span>Cost date</span><input required type="date" value={costForm.eventDate} onChange={e=>setCostForm({...costForm,eventDate:e.target.value})}/></label>
-              <label className="field"><span>Amount (₦)</span><input required type="text" inputMode="decimal" value={costForm.amountMinor} onChange={e=>setCostForm({...costForm,amountMinor:e.target.value})}/></label>
+              <label className="field"><span>Amount (₦)</span><NumericInput required value={costForm.amountMinor} onChange={e=>setCostForm({...costForm,amountMinor:e.target.value})} /></label>
               <label className="field"><span>Reason</span><input value={costForm.reason} onChange={e=>setCostForm({...costForm,reason:e.target.value})}/></label>
               <button disabled={saving || batches.filter(batch => batch.status === "ACTIVE").length===0}>Add cost</button>
             </ValidatedForm>

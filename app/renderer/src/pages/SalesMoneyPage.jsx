@@ -16,6 +16,8 @@ import PageTemplate from "../components/PageTemplate.jsx";
 import DataTable from "../components/DataTable.jsx";
 // eslint-disable-next-line no-unused-vars
 import { FinancialAnalytics } from "../components/AnalyticsCharts.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import NumericInput from "../components/NumericInput.jsx";
 
 const saleTypeLabel = type => type === "EGG" ? "Eggs" : type === "BROILER" ? "Broiler birds" : type === "TURKEY" ? "Turkey birds" : String(type || "Unknown").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
 const customerKey = value => String(value || "").trim().toLocaleLowerCase();
@@ -134,7 +136,7 @@ export default function SalesMoneyPage() {
           <ValidatedForm className="inline-form" onSubmit={saveExpense}>
             <label className="field"><span>Expense date</span><input required type="date" value={expenseForm.occurredDate} onChange={e => setExpenseForm({ ...expenseForm, occurredDate: e.target.value })}/></label>
             <label className="field"><span>Description</span><input required value={expenseForm.description} onChange={e => setExpenseForm({ ...expenseForm, description: e.target.value })}/></label>
-            <label className="field"><span>Amount (₦)</span><input required type="text" inputMode="decimal" value={expenseForm.amountMinor} onChange={e => setExpenseForm({ ...expenseForm, amountMinor: e.target.value })}/></label>
+            <label className="field"><span>Amount (₦)</span><NumericInput required value={expenseForm.amountMinor} onChange={e => setExpenseForm({ ...expenseForm, amountMinor: e.target.value })}/></label>
             <label className="field"><span>Category</span><select required value={expenseForm.category} onChange={e => setExpenseForm({ ...expenseForm, category: e.target.value })}>
               {expenseCategories.map(category => <option key={category.id} value={category.name}>{category.name}</option>)}
             </select></label>

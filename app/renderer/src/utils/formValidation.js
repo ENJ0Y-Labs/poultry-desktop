@@ -36,7 +36,7 @@ function labelFor(control) {
 }
 
 export function getFormControlKey(control) {
-  return normalizeFieldKey(control.name || labelFor(control));
+  return normalizeFieldKey(control.name || control.dataset.formFieldName || labelFor(control));
 }
 
 function validCalendarDate(value) {
@@ -63,15 +63,15 @@ export function validateForm(form) {
       ? !control.checked
       : control.required && !value) {
       message = `${label} is required.`;
-    } else if (value && control.type === "number") {
-      const number = Number(value);
+    } else if (value && (control.type === "number" || control.dataset.numericInput === "true") && !/₦|\b(amount|price|cost|revenue)\b/i.test(label)) {
+      const number = Number(value.replaceAll(",", ""));
       if (!Number.isFinite(number)) message = `Enter a valid number for ${label.toLowerCase()}.`;
       else if (number < 0 && !control.hasAttribute("min")) message = `${label} cannot be negative.`;
       else if (control.min !== "" && number < Number(control.min)) message = `${label} must be at least ${control.min}.`;
       else if (control.max !== "" && number > Number(control.max)) message = `${label} must be no more than ${control.max}.`;
-      else if (control.validity?.stepMismatch) message = `Enter a valid value for ${label.toLowerCase()}.`;
+      else if (control.step && control.step !== "any") { const step = Number(control.step); const base = control.min !== "" ? Number(control.min) : 0; const quotient = (number - base) / step; if (Math.abs(quotient - Math.round(quotient)) > 1e-8) message = `Enter a valid value for ${label.toLowerCase()}.`; }
     } else if (value && /₦|\b(amount|price|cost|revenue)\b/i.test(label) && control.type !== "number") {
-      try { parseNairaToKobo(value, { allowZero: /purchase cost/i.test(label) }); }
+      try { parseNairaToKobo(value.replaceAll(",", ""), { allowZero: /purchase cost/i.test(label) }); }
       catch (error) { message = error.message; }
     } else if (value && control.type === "email" && control.validity?.typeMismatch) {
       message = `Enter a valid email address for ${label.toLowerCase()}.`;
@@ -109,7 +109,7 @@ export function mapBackendFieldErrors(details, form) {
     };
     const key = aliases[normalizedField] || (normalizedField.endsWith("_date") ? "date" : normalizedField.replace(/_(minor|id|percent)$/g, ""));
     const matching = controls.find(control => {
-      const normalizedCandidate = normalizeFieldKey(control.name || labelFor(control));
+      const normalizedCandidate = normalizeFieldKey(control.name || control.dataset.formFieldName || labelFor(control));
       const candidate = aliases[normalizedCandidate] || (normalizedCandidate.endsWith("_date") ? "date" : normalizedCandidate.replace(/_(minor|id|percent)$/g, ""));
       const label = normalizeFieldKey(labelFor(control)).replace(/_(minor|id|percent)$/g, "");
       return candidate === key || label === key || label.includes(key) || key.includes(label);

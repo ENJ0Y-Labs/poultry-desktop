@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { reportAttachmentApi, reportReviewApi } from "../services/api.js";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import NumericInput from "../components/NumericInput.jsx";
 
 const statuses = ["SUBMITTED", "PENDING_REVIEW", "FLAGGED", "BLOCKED", "CHANGES_REQUESTED", "APPROVED", "REJECTED", "MERGED"];
 const assignableStatuses = ["SUBMITTED", "PENDING_REVIEW", "FLAGGED", "BLOCKED"];
@@ -300,9 +302,9 @@ export default function ReviewCentrePage({ currentUser }) {
                   <label className="placeholder-field-label" htmlFor="weight-correction-reason">Correction reason</label>
                   <textarea placeholder="Correction reason (required)" id="weight-correction-reason" rows={2} maxLength={500} value={correctionReason} onChange={event => setCorrectionReason(event.target.value)} required />
                   <label className="placeholder-field-label" htmlFor="weight-correction-sample">Corrected birds sampled</label>
-                  <input placeholder="Birds sampled (required)" id="weight-correction-sample" type="number" min="1" step="1" value={correctionSampleQuantity} onChange={event => setCorrectionSampleQuantity(event.target.value)} required />
+                  <NumericInput placeholder="Birds sampled (required)" id="weight-correction-sample" min="1" step="1" value={correctionSampleQuantity} onChange={event => setCorrectionSampleQuantity(event.target.value)} required  />
                   <label className="placeholder-field-label" htmlFor="weight-correction-total">Corrected total sample weight (kg)</label>
-                  <input placeholder="Total sample weight in kg (required)" id="weight-correction-total" type="number" min="0.001" step="0.001" value={correctionTotalWeightKg} onChange={event => setCorrectionTotalWeightKg(event.target.value)} required />
+                  <NumericInput placeholder="Total sample weight in kg (required)" id="weight-correction-total" min="0.001" step="0.001" value={correctionTotalWeightKg} onChange={event => setCorrectionTotalWeightKg(event.target.value)} required  inputMode="decimal" />
                   <label className="placeholder-field-label" htmlFor="weight-correction-notes">Replacement notes</label>
                   <textarea placeholder="Replacement notes (optional)" id="weight-correction-notes" rows={2} maxLength={1000} value={correctionNotes} onChange={event => setCorrectionNotes(event.target.value)} />
                   <button type="submit" disabled={saving || !correctionReason.trim() || !correctionSampleQuantity || !correctionTotalWeightKg}>Record correction</button>

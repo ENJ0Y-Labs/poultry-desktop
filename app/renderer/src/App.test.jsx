@@ -817,7 +817,7 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: "Create batch" }));
     expect(await screen.findByText(/The batch creation result is unknown/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Initial birds")).toHaveValue(250);
+    expect(screen.getByLabelText("Initial birds")).toHaveValue("250");
     fireEvent.click(screen.getByRole("button", { name: "Create batch" }));
 
     await waitFor(() => expect(batchApi.create).toHaveBeenCalledTimes(2));
