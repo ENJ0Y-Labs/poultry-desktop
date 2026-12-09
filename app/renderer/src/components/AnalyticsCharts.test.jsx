@@ -179,7 +179,6 @@ describe("ProductionDistributionCharts theme-aware tooltips", () => {
       weights: [{ recordDate: "2026-12-01", averageWeightKg: 1.25 }],
       dateRange: { from: "2026-11-01", to: "2026-12-31" },
     }));
-
     const tooltips = screen.getAllByTestId("recharts-tooltip");
     expect(tooltips).toHaveLength(2);
     expect(tooltips.every(tooltip => tooltip.dataset.contentComponent === "ChartTooltip")).toBe(true);

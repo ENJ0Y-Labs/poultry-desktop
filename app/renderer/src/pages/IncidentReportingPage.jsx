@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { incidentApi, reportReviewApi, reportSubmissionApi, reportingConfigApi } from "../services/api.js";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import NumericInput from "../components/NumericInput.jsx";
 
 const incidentTypes = [
   ["SUSPECTED_DISEASE", "Suspected disease"], ["UNUSUAL_MORTALITY", "Unusual mortality"],
@@ -268,7 +270,7 @@ export default function IncidentReportingPage({ currentUser, farm }) {
               <label className="placeholder-field-label">Frequency<select required value={scheduleForm.frequency} onChange={event => setScheduleForm(current => ({ ...current, frequency: event.target.value, dayOfWeek: "" }))}><option value="">Choose frequency (required)</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option></select></label>
               {scheduleForm.frequency === "WEEKLY" && <label className="placeholder-field-label">Day of week<select required value={scheduleForm.dayOfWeek} onChange={event => setScheduleForm(current => ({ ...current, dayOfWeek: event.target.value }))}><option value="">Choose day (required)</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></label>}
               <label>Due time (farm local)<input type="time" value={scheduleForm.dueTime} onChange={event => setScheduleForm(current => ({ ...current, dueTime: event.target.value }))} required /></label>
-              <label className="placeholder-field-label">Grace period (minutes)<input placeholder="Minutes (required)" type="number" min="0" max="1440" value={scheduleForm.graceMinutes} onChange={event => setScheduleForm(current => ({ ...current, graceMinutes: event.target.value }))} required /></label>
+              <label className="placeholder-field-label">Grace period (minutes)<NumericInput placeholder="Minutes (required)" min="0" max="1440" value={scheduleForm.graceMinutes} onChange={event => setScheduleForm(current => ({ ...current, graceMinutes: event.target.value }))} required  /></label>
               <div className="form-actions"><button type="submit" disabled={saving}>{saving ? "Saving…" : "Save schedule"}</button></div>
             </form>
           </section>

@@ -33,6 +33,6 @@ The current implementation reuses bounded report and daily-record requests, prod
 
 ## Theme-aware chart hover tooltips
 
-- Every Recharts chart must use the shared `ChartTooltip` custom content component. Do not leave the default Recharts tooltip active on any chart type, including scatter charts.
-- The shared tooltip uses semantic application theme tokens (`--panel-raised`, `--border`, and `--text`) so its surface, border, and text follow the active light/dark theme. Preserve chart-specific value formatting by passing the existing formatter to `ChartTooltip`.
-- Regression tests should cover every chart family that previously used a default tooltip, not just the shared tooltip CSS.
+- Every Recharts chart must use the shared `ChartTooltip` custom content component, including scatter charts.
+- The shared tooltip uses semantic theme tokens (`--panel-raised`, `--border`, and `--text`) for light/dark consistency. Preserve chart-specific formatting by passing the existing formatter to `ChartTooltip`.
+- Regression tests should cover chart families that previously used the default tooltip.

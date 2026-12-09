@@ -16,6 +16,8 @@ import PageTemplate from "../components/PageTemplate.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 // eslint-disable-next-line no-unused-vars
 import { DailyOperationsAnalytics } from "../components/AnalyticsCharts.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import NumericInput from "../components/NumericInput.jsx";
 
 export default function DailyWorkPage() {
   const { error } = useContext(FarmManagerContext);
@@ -94,7 +96,7 @@ export default function DailyWorkPage() {
               }}>
                 <option value="">Feed type</option>{applicableFeedTypes.map(type => <option key={type.id} value={type.id}>{type.name}{type.brand ? ` · ${type.brand}` : ""} ({type.unit})</option>)}
               </select></label>
-              <label>Quantity<input required min="0.001" step="0.001" type="number" value={feedUsageForm.quantity} onChange={event => setFeedUsageForm({...feedUsageForm,quantity:event.target.value})}/></label>
+              <label>Quantity<NumericInput required min="0.001" step="0.001" value={feedUsageForm.quantity} onChange={event => setFeedUsageForm({...feedUsageForm,quantity:event.target.value})} inputMode="decimal" /></label>
               <OptionalFields title="Additional details"><label className="full">Reason (optional)<input value={feedUsageForm.reason} onChange={event => setFeedUsageForm({...feedUsageForm,reason:event.target.value})} placeholder="e.g. Morning feeding"/></label></OptionalFields>
               <button disabled={saving || !feedUsageForm.batchId || applicableFeedTypes.length === 0}>Record feed usage</button>
             </ValidatedForm>
@@ -123,7 +125,7 @@ export default function DailyWorkPage() {
 <ValidatedForm className="form-grid" onSubmit={event => recordPopulationEvent(event,"MORTALITY")}>
             <label>Batch<select required value={mortalityForm.batchId} onChange={event => setMortalityForm({...mortalityForm,batchId:event.target.value})}>{batchOptions}</select></label>
             <label>Date<input required type="date" value={mortalityForm.date} onChange={event => setMortalityForm({...mortalityForm,date:event.target.value})}/></label>
-            <label>Quantity<input required min="1" step="1" type="number" value={mortalityForm.quantity} onChange={event => setMortalityForm({...mortalityForm,quantity:event.target.value})}/></label>
+            <label>Quantity<NumericInput required min="1" step="1" value={mortalityForm.quantity} onChange={event => setMortalityForm({...mortalityForm,quantity:event.target.value})} /></label>
             <OptionalFields title="Mortality details" description="Optional reason and notes. The batch, date and quantity remain the required record."><label>Reason<input value={mortalityForm.reason} onChange={event => setMortalityForm({...mortalityForm,reason:event.target.value})}/></label>
               <label className="full">Notes<input value={mortalityForm.notes} onChange={event => setMortalityForm({...mortalityForm,notes:event.target.value})}/></label></OptionalFields>
             <button disabled={saving}>Record mortality</button>
@@ -138,7 +140,7 @@ export default function DailyWorkPage() {
 <ValidatedForm className="form-grid" onSubmit={event => recordPopulationEvent(event,"CULLING")}>
             <label>Batch<select required value={cullingForm.batchId} onChange={event => setCullingForm({...cullingForm,batchId:event.target.value})}>{batchOptions}</select></label>
             <label>Date<input required type="date" value={cullingForm.date} onChange={event => setCullingForm({...cullingForm,date:event.target.value})}/></label>
-            <label>Quantity<input required min="1" step="1" type="number" value={cullingForm.quantity} onChange={event => setCullingForm({...cullingForm,quantity:event.target.value})}/></label>
+            <label>Quantity<NumericInput required min="1" step="1" value={cullingForm.quantity} onChange={event => setCullingForm({...cullingForm,quantity:event.target.value})} /></label>
             <label>Reason<input value={cullingForm.reason} onChange={event => setCullingForm({...cullingForm,reason:event.target.value})}/></label>
             <label className="full">Notes<input value={cullingForm.notes} onChange={event => setCullingForm({...cullingForm,notes:event.target.value})}/></label>
             <button disabled={saving}>Record culling</button>
