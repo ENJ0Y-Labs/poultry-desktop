@@ -172,6 +172,23 @@ describe("formatChartNumber", () => {
     expect(formatChartNumber(-12345.5)).toBe("-12,345.5");
     expect(formatChartNumber(null)).toBe("—");
   });
+
+  it("ignores the Recharts tooltip payload passed as the second formatter argument", () => {
+    expect(formatChartNumber(1234.5678, { dataKey: "weight", name: "Average weight" })).toBe("1,234.568");
+  });
+
+  it.each([-1, 101, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    "falls back to safe precision when the requested digits are invalid (%s)",
+    digits => {
+      expect(() => formatChartNumber(1234.5678, digits)).not.toThrow();
+      expect(formatChartNumber(1234.5678, digits)).toBe("1,234.568");
+    }
+  );
+
+  it("supports valid precision values at the Intl boundaries", () => {
+    expect(formatChartNumber(1234.5678, 0)).toBe("1,235");
+    expect(formatChartNumber(1234.5678, 100)).toBe("1,234.5678");
+  });
 });
 
 
