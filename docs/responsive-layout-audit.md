@@ -2,24 +2,24 @@
 
 ## Decision
 
-Pomas is a **desktop-first Windows application** with a scoped phone-browser experience for authenticated Workers. The Electron shell still enforces a minimum window size of **1100×650 CSS pixels** and normally opens at **1366×768**. The production same-origin browser workspace supports Worker sessions from **320px** wide; this does not change the desktop shell or make Manager/Administrator farm operations phone-supported.
+Pomas remains a **desktop-first Windows application**. The installed Electron shell still enforces a minimum window size of **1100×650 CSS pixels** and normally opens at **1366×768**. The production same-origin browser workspace supports authenticated Worker, Manager, and Administrator sessions from **320px** wide, each with a role-scoped layout. The Worker experience remains reporting-only; Manager and Administrator retain their existing farm-management destinations and permissions.
 
-The previous narrow-screen CSS did not establish a supported phone workflow and conflicted with the Electron minimum. The desktop shell remains unchanged; this issue adds a separate, role-scoped browser layout for Workers only. The sign-in screen is also allowed to fit a phone viewport so a Worker can authenticate before the role-specific shell is rendered.
+The phone layouts apply to the production browser workspace, including trusted LAN access, not to the Electron window. The sign-in screen also fits phone viewports so users can authenticate before the role-specific shell is rendered.
 
 ## Supported dimensions
 
 | Viewport/window | Status | Expected behavior |
 | --- | --- | --- |
-| 320×640 | Supported for Worker browser only | Manager/Administrator remain desktop-canvas diagnostics; horizontal scrolling is expected. |
-| 360×800 | Supported for Worker browser only | Manager/Administrator remain desktop-canvas diagnostics; horizontal scrolling is expected. |
-| 390×844 | Supported for Worker browser only | Manager/Administrator remain desktop-canvas diagnostics; horizontal scrolling is expected. |
-| 768×1024 (tablet portrait width) | Worker layout uses desktop breakpoint | Manager/Administrator remain desktop-canvas diagnostics; horizontal scrolling is expected. |
+| 320×640 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
+| 360×800 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
+| 390×844 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
+| 768×1024 (tablet portrait width) | Desktop canvas / diagnostic only | The phone navigation breakpoint does not apply. |
 | 1024×768 | Unsupported | Electron cannot be resized this narrow. Browser rendering is diagnostic only. |
 | 1100×650 | **Supported minimum** | All primary areas remain reachable; dashboard and forms fit the available content area; wide tables scroll inside their table container rather than expanding the page. |
 | 1366×768 | **Default target** | Full desktop layout with the collapsible sidebar, dashboard, forms, and tables. |
 | 1920×1080 | **Supported desktop** | Content remains aligned and readable without stretching tables or cards beyond their useful width. |
 
-A 360px browser viewport is supported for the Worker browser workspace only. Manager and Administrator browser sessions remain desktop-canvas layouts below 1100px; horizontal scrolling there is intentional and is not a mobile-support claim.
+Phone browser viewports from 320px are supported for Worker, Manager, and Administrator sessions. Electron remains unsupported below 1100×650.
 
 ## Source findings and changes
 
@@ -103,3 +103,30 @@ Worker phone layout uses a compact bottom navigation for My Reports, Alerts, and
 8. Sign in as Manager and Administrator on a desktop-width browser and confirm their existing desktop workspace is unchanged.
 
 Automated renderer tests cover role-scoped navigation and CSS contracts. They do not replace phone browser acceptance. Do not mark the phone/device check complete until it is actually run against the packaged LAN host.
+
+
+## Manager and Administrator browser phone scope (Issue #406)
+
+| Viewport | Manager browser | Administrator browser | Electron desktop |
+| --- | --- | --- | --- |
+| 320×640 | Supported | Supported | Not supported |
+| 360×800 | Supported | Supported | Not supported |
+| 390×844 | Supported | Supported | Not supported |
+| 768×1024 | Desktop canvas / diagnostic | Desktop canvas / diagnostic | Not supported |
+| 1100×650 and above | Supported desktop workspace | Supported desktop workspace | Supported |
+
+On phone widths, the existing role-filtered sidebar becomes a horizontally scrollable bottom navigation. It retains every destination allowed for that role, plus Account and Sign out. The Manager and Administrator navigation sets must not be silently truncated or combined. Keep the existing role-filtered destination set exactly as defined by the application; do not add or remove destinations as part of this presentation change. The active page remains synchronized with the existing hash route.
+
+The content workspace becomes single-column where appropriate, page tabs scroll horizontally, forms stack, and wide tables scroll inside their own containers. Attention remains available through its existing drawer control. The layout must respect bottom safe-area insets and keep the main content above the navigation.
+
+### Required acceptance for Issue #406
+
+1. Open the production same-origin browser workspace on a phone-sized viewport and sign in with disposable MANAGER and ADMINISTRATOR accounts.
+2. Inspect 320×640, 360×800, and 390×844 in light and dark themes.
+3. Confirm every destination available to each role can be reached through the bottom navigation, including destinations beyond the initial visible scroll area.
+4. Confirm Account and Sign out remain reachable and work. Confirm active navigation state follows direct deep links, refresh, and browser back/forward.
+5. Exercise representative forms, dialogs, page tabs, dashboard cards, attention drawer, and long tables. Inputs must remain touch-usable and wide tables must scroll within their own containers.
+6. Confirm no document-level horizontal overflow, clipped primary actions, or content hidden behind the bottom navigation.
+7. Verify that each role sees only the destinations and actions permitted by the existing role policy. Attempting a restricted hash or API request must still be rejected by backend authorization.
+8. Repeat at desktop browser width and verify the existing desktop shell remains intact. Do not resize Electron below its enforced minimum.
+9. Record screenshots, browser/device, theme, role, commit SHA, and pass/fail outcome. Automated CSS tests do not replace browser acceptance.

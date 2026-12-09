@@ -1301,8 +1301,8 @@ And never sacrifice poultry math for dashboard cosmetics.
 
 ## 36. Responsive layout and supported window size
 
-- Pomas is a desktop-first Windows app. Keep the renderer minimum canvas width aligned with Electron's `minWidth: 1100` and `minHeight: 650`. The only phone-width surface is the authenticated WORKER browser workspace (Issues #315, #316, #345); see "Worker mobile browser workspace".
-- Do not imply phone/tablet support through narrow-screen navigation transformations. Browser emulation below 1100px is diagnostic only; document it as unsupported, not as a passed responsive layout.
+- Pomas is a desktop-first Windows app. Keep the Electron renderer minimum canvas aligned with `minWidth: 1100` and `minHeight: 650`. The production same-origin browser workspace supports authenticated WORKER, MANAGER, and ADMINISTRATOR sessions from 320px wide using role-scoped layouts (Issues #315, #406); see the responsive-layout audit.
+- Do not imply phone support for the installed Electron window, which remains constrained to 1100×650. The production same-origin browser workspace supports role-scoped layouts at phone widths from 320px for WORKER, MANAGER, and ADMINISTRATOR sessions; see docs/responsive-layout-audit.md. Do not claim runtime acceptance from source inspection or CSS tests alone.
 - At supported dimensions, keep primary navigation reachable, prevent page-level horizontal overflow, and contain wide data tables in their own scroll region. Forms and action buttons must remain operable.
 - Before introducing a hamburger menu or other navigation redesign, reproduce and record the failure at a supported window size. Follow `docs/responsive-layout-audit.md` and distinguish static source inspection from actual browser/Electron runtime verification.
 - Resize and test the packaged Electron app at its 1100×650 minimum and at the 1366×768 default. Do not claim runtime validation unless those checks were actually performed.
@@ -1647,7 +1647,7 @@ review the error.
 - Workers remain restricted to their own submissions and incidents. A responsive layout is not an authorization boundary; backend role/farm-scope checks remain authoritative.
 - Do not show farm dashboard, operational ledgers, Review Centre, user administration, settings, or host network controls to Workers. Do not grant LAN clients permission to enable/disable the host listener.
 - Keep the bottom navigation above device safe-area insets, provide at least 44px form controls and 48px navigation targets, and keep wide records inside their own horizontally scrollable containers rather than causing page-level overflow.
-- Scope all narrow viewport overrides to .app-shell[data-role="WORKER"]. MANAGER and ADMINISTRATOR browser sessions retain the desktop canvas; Electron's minimum window size and desktop shell are unchanged.
+- Scope Worker reporting-only overrides to .app-shell[data-role="WORKER"] and Manager/Administrator farm-workspace overrides to their exact authenticated role selectors. Role-specific navigation must continue to reflect the existing allowed-page matrix; responsive UI never grants permissions. Electron's minimum window size and desktop shell are unchanged.
 - Verify phone layouts at 320px, 360px, and 390px in both themes. Test direct deep links, refresh, back/forward navigation, login/logout, report drafts, attachment interactions, and incident submission using disposable accounts/data. Do not claim device acceptance from CSS tests alone.
 
 ## Worker report composer modal (Issue #355)
@@ -1698,3 +1698,13 @@ review the error.
 - Farm-wide date-range reports must aggregate feed usage across all batches with the shared FIFO calculator and preserve unknown opening-stock cost semantics.
 - Never call a batch-scoped feed cost or usage-unit lookup with a null batch ID. Keep farm-wide and batch-specific aggregation paths explicit.
 - Add regression coverage that imports historical feed usage, then requests a farm report for a date range containing that usage. Verify quantity, unit comparability, known cost and unknown-cost handling without changing feed FIFO history.
+
+
+## Manager and Administrator phone browser workspace (Issue #406)
+
+- The production same-origin browser workspace supports authenticated MANAGER and ADMINISTRATOR sessions from 320px wide. This is separate from the installed Electron window, which retains its 1100×650 minimum and desktop shell.
+- Reflow the existing role-filtered sidebar into a horizontally scrollable bottom navigation with touch-sized destinations. Keep Account and Sign out reachable; do not drop destinations merely because the viewport is narrow. Preserve the existing hash router and active-page state.
+- Keep Manager and Administrator access rules unchanged. A responsive layout is presentation only; backend role checks and the existing allowed-page matrix remain authoritative.
+- Stack form grids, keep page tabs horizontally scrollable, contain wide tables in their own scroll regions, respect device safe-area insets, and prevent document-level horizontal overflow.
+- Verify both roles at 320px, 360px, and 390px in light and dark themes. Exercise every navigation destination permitted by the existing role policy, deep links, refresh, back/forward, Account, Sign out, forms, dialogs, and long tables using disposable accounts/data. Test the browser workspace, not a resized Electron window.
+- Keep the Worker phone navigation and its restricted reporting-only routes unchanged. See docs/responsive-layout-audit.md and docs/frontend-navigation.md.

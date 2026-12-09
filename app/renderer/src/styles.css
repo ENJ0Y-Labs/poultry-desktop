@@ -1955,3 +1955,284 @@ body { min-width: 1100px; }
 [data-role="VIEWER"] button[class*="create"] {
   display: none !important;
 }
+
+
+/* Manager and Administrator browser workspaces support phone widths.
+   Electron remains constrained to its existing desktop minimum size. */
+@media (max-width: 760px) {
+  body:has(.app-shell[data-role="MANAGER"]),
+  body:has(.app-shell[data-role="ADMINISTRATOR"]) {
+    min-width: 320px;
+    overflow-x: hidden;
+  }
+
+  .app-shell[data-role="MANAGER"],
+  .app-shell[data-role="ADMINISTRATOR"] {
+    display: block;
+    min-width: 0;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0;
+    display: flex;
+    width: 100%;
+    height: auto;
+    max-height: 88px;
+    flex-direction: row;
+    align-items: stretch;
+    border-top: 1px solid var(--border);
+    border-right: 0;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    background: var(--sidebar);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, .18);
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar .brand,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar .brand {
+    display: none;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar-nav,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar-nav {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 5px 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar-nav::-webkit-scrollbar,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar-nav::-webkit-scrollbar {
+    height: 3px;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar-nav::-webkit-scrollbar-thumb,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar-nav::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--muted-2);
+  }
+
+  .app-shell[data-role="MANAGER"] .nav-group,
+  .app-shell[data-role="ADMINISTRATOR"] .nav-group {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    gap: 3px;
+    margin: 0;
+  }
+
+  .app-shell[data-role="MANAGER"] .nav-group > p,
+  .app-shell[data-role="ADMINISTRATOR"] .nav-group > p,
+  .app-shell[data-role="MANAGER"] .nav-item kbd,
+  .app-shell[data-role="ADMINISTRATOR"] .nav-item kbd {
+    display: none;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar .nav-item,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar .nav-item {
+    display: flex;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 66px;
+    min-height: 60px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 7px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar .nav-label,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar .nav-label {
+    display: block;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar .nav-item.active,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar .nav-item.active {
+    border-color: var(--border);
+    background: var(--panel-raised);
+    color: var(--cyan);
+    box-shadow: inset 0 2px 0 var(--cyan);
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar .nav-icon-wrap,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar .nav-icon-wrap {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    place-items: center;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar .nav-glyph,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar .nav-glyph {
+    width: 19px;
+    height: 19px;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar-footer,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar-footer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    gap: 2px;
+    min-height: 0;
+    padding: 5px 4px;
+    border-left: 1px solid var(--border);
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar-footer .nav-item,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar-footer .nav-item {
+    min-width: 58px;
+    padding-inline: 4px;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar-toggle,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar-toggle {
+    display: none;
+  }
+
+  .app-shell[data-role="MANAGER"] .app-main,
+  .app-shell[data-role="ADMINISTRATOR"] .app-main,
+  .app-shell[data-role="MANAGER"].sidebar-collapsed .app-main,
+  .app-shell[data-role="ADMINISTRATOR"].sidebar-collapsed .app-main {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .app-shell[data-role="MANAGER"] .shell,
+  .app-shell[data-role="ADMINISTRATOR"] .shell {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 12px 12px 24px;
+  }
+
+  .app-shell[data-role="MANAGER"] .app-topbar,
+  .app-shell[data-role="ADMINISTRATOR"] .app-topbar {
+    position: static;
+    display: flex;
+    min-height: 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0 14px;
+  }
+
+  .app-shell[data-role="MANAGER"] .topbar-title,
+  .app-shell[data-role="ADMINISTRATOR"] .topbar-title {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .app-shell[data-role="MANAGER"] .topbar-title h1,
+  .app-shell[data-role="ADMINISTRATOR"] .topbar-title h1 {
+    margin-bottom: 3px;
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell[data-role="MANAGER"] .topbar-title > .muted,
+  .app-shell[data-role="ADMINISTRATOR"] .topbar-title > .muted {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell[data-role="MANAGER"] .topbar-actions,
+  .app-shell[data-role="ADMINISTRATOR"] .topbar-actions {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .app-shell[data-role="MANAGER"] .keyboard-shortcuts-trigger,
+  .app-shell[data-role="ADMINISTRATOR"] .keyboard-shortcuts-trigger {
+    display: none;
+  }
+
+  .app-shell[data-role="MANAGER"] .page-tabs,
+  .app-shell[data-role="ADMINISTRATOR"] .page-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-shell[data-role="MANAGER"] .page-tab,
+  .app-shell[data-role="ADMINISTRATOR"] .page-tab {
+    min-height: 44px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .app-shell[data-role="MANAGER"] .card,
+  .app-shell[data-role="ADMINISTRATOR"] .card,
+  .app-shell[data-role="MANAGER"] .section-head,
+  .app-shell[data-role="ADMINISTRATOR"] .section-head {
+    min-width: 0;
+  }
+
+  .app-shell[data-role="MANAGER"] .form-grid,
+  .app-shell[data-role="ADMINISTRATOR"] .form-grid,
+  .app-shell[data-role="MANAGER"] .inline-form,
+  .app-shell[data-role="ADMINISTRATOR"] .inline-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell[data-role="MANAGER"] .table,
+  .app-shell[data-role="ADMINISTRATOR"] .table,
+  .app-shell[data-role="MANAGER"] .table-wrap,
+  .app-shell[data-role="ADMINISTRATOR"] .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-shell[data-role="MANAGER"] input:not([type="checkbox"]):not([type="radio"]),
+  .app-shell[data-role="ADMINISTRATOR"] input:not([type="checkbox"]):not([type="radio"]),
+  .app-shell[data-role="MANAGER"] select,
+  .app-shell[data-role="ADMINISTRATOR"] select,
+  .app-shell[data-role="MANAGER"] textarea,
+  .app-shell[data-role="ADMINISTRATOR"] textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .app-shell[data-role="MANAGER"] .system-status-bar,
+  .app-shell[data-role="ADMINISTRATOR"] .system-status-bar {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-shell[data-role="MANAGER"] .shell,
+  .app-shell[data-role="ADMINISTRATOR"] .shell {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .app-shell[data-role="MANAGER"] .sidebar .nav-item,
+  .app-shell[data-role="ADMINISTRATOR"] .sidebar .nav-item {
+    min-width: 60px;
+    padding-inline: 5px;
+  }
+}

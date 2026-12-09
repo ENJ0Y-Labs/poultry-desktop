@@ -187,11 +187,11 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 
 ## Worker phone browser workspace (Issue #315)
 
-- The production same-origin browser workspace supports Worker sessions on phone viewports from 320px wide. The Electron desktop app retains its 1100×650 minimum and existing desktop navigation.
-- The Worker phone shell provides bottom navigation for My Reports, Alerts, and Sign out. Routes remain #my-reports/overview and #incidents/overview; browser refresh and history continue to use the existing hash router.
-- Worker phone styling is scoped by the authenticated role on the app shell. Manager and Administrator layouts are not converted to the phone shell.
-- Worker pages use single-column forms, touch-sized controls, safe-area-aware bottom navigation, and horizontally scrollable record tables. The layout does not change report payloads, draft persistence, attachment handling, incident APIs, or backend permissions.
-- Test at 320px, 360px, and 390px in light and dark themes. Confirm Worker route restrictions, direct links, refresh, back/forward, sign out, and no document-level horizontal overflow. Test Manager and Administrator at the supported desktop widths to ensure their shell remains unchanged.
+- The production same-origin browser workspace supports Worker, Manager, and Administrator sessions on phone viewports from 320px wide. The installed Electron desktop app retains its 1100×650 minimum.
+- Worker phone navigation remains limited to My Reports, Alerts, and Sign out. Manager and Administrator use a separate horizontally scrollable bottom navigation containing every destination allowed by the existing role-filtered sidebar, plus Account and Sign out.
+- Role-specific mobile styling is scoped to the authenticated role on the app shell. It does not change the existing hash routes, report payloads, operational data, or backend authorization.
+- Manager and Administrator pages use stacked forms, horizontally scrollable tabs, touch-sized controls, safe-area-aware navigation, and horizontally scrollable record tables. Preserve the existing role-filtered destination and action rules exactly.
+- Test Worker, Manager, and Administrator browser sessions at 320px, 360px, and 390px in light and dark themes. Confirm role-specific navigation, direct links, refresh, back/forward, sign out, and no document-level horizontal overflow. Test Electron only at its supported 1100×650 minimum and desktop sizes.
 
 
 ## Dismissing dashboard attention alerts (Issue #338)
@@ -218,3 +218,11 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 - Health content is unmounted while another top-level page is active. Do not fetch into an unmounted page or rely on cached arrays; the next navigation to Health must resolve the current batch selection and fetch all three collections again.
 - Failed imports must not emit a successful mutation event or trigger a success refresh. Preview requests are read-only and must not invalidate Health history.
 - Vitest covers successful import invalidation both while Health is active and while another page is active, including the next-navigation reload.
+
+
+## Manager and Administrator phone browser workspace (Issue #406)
+
+- On phone widths, MANAGER and ADMINISTRATOR retain their existing role-filtered destination list in a horizontally scrollable bottom navigation. Destinations are not removed to fit the viewport; users can scroll the navigation. Account and Sign out remain available.
+- Keep the Worker navigation and permissions separate. The browser role determines which shell is rendered; CSS never grants a route or API permission.
+- The same hash router, deep-link behavior, active state, page tabs, forms, dialogs, and existing data flows are reused. Mobile layout changes presentation only.
+- Manager and Administrator browser sessions support 320px and above. Electron remains desktop-first at 1100×650 minimum.
