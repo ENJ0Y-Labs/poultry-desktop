@@ -1888,7 +1888,7 @@ export default function App() {
                     <small>3–32 characters. Letters, numbers, dots, underscores, and hyphens.</small>
                   </label>
                   <label className="auth-field placeholder-field-label" htmlFor="auth-email">Email <span className="auth-optional">(optional)</span>
-                    <input id="auth-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={authForm.email} onChange={e => setAuthForm({...authForm, email:e.target.value})}/>
+                    <input id="auth-email" name="email" type="email" autoComplete="email" placeholder="Email address (optional)" value={authForm.email} onChange={e => setAuthForm({...authForm, email:e.target.value})}/>
                   </label>
                 </>
               ) : (
