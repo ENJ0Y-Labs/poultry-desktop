@@ -17,8 +17,10 @@ export function formatChartNumber(value, maximumFractionDigits = 3) {
 
   // Recharts calls tooltip formatters with (value, payload). Ignore that payload
   // when it is passed as the optional precision argument.
-  const requestedDigits = Number.isInteger(maximumFractionDigits) ? maximumFractionDigits : 3;
-  const safeFractionDigits = Math.min(100, Math.max(0, requestedDigits));
+  const isValidPrecision = Number.isInteger(maximumFractionDigits)
+    && maximumFractionDigits >= 0
+    && maximumFractionDigits <= 100;
+  const safeFractionDigits = isValidPrecision ? maximumFractionDigits : 3;
   return Number(value).toLocaleString("en-NG", { maximumFractionDigits: safeFractionDigits });
 }
 
