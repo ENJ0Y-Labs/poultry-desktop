@@ -276,27 +276,39 @@ export function BatchComparison({ batches, houses, dateRange, setDateRange, farm
     <section className="card full batch-comparison">
       <div className="section-head">
         <div><p className="eyebrow">FLOCK ANALYSIS</p><h2>Compare batch performance</h2></div>
-        <DateRangeFilter value={dateRange} timezone={farm?.timezone} dateFormat={applicationSettings?.dateFormat} onChange={setDateRange} />
       </div>
       <p className="muted">Select 2–8 batches. Activity metrics use the same inclusive date range. Population and average weight are snapshots at the end date; FCR remains the backend's batch-to-date calculation.</p>
 
-      <div className="inline-form comparison-filters">
-        <label className="field"><span>Bird type</span><select aria-label="Filter batches by bird type" value={typeFilter} onChange={event => setTypeFilter(event.target.value)}>
-          <option value="ALL">All types</option><option value="LAYER">Layers</option><option value="BROILER">Broilers</option><option value="TURKEY">Turkeys</option>
-        </select></label>
-        <label className="field"><span>House / pen</span><select aria-label="Filter batches by house" value={houseFilter} onChange={event => setHouseFilter(event.target.value)}>
-          <option value="ALL">All houses</option>{houses.map(house => <option key={house.id} value={house.id}>{house.name} ({house.code})</option>)}
-        </select></label>
-        <span className="muted comparison-count">{filteredIds.length} selected for comparison · maximum 8</span>
-      </div>
+      <div className="comparison-layout">
+        <section className="comparison-panel comparison-period-panel" aria-labelledby="comparison-period-heading">
+          <h3 id="comparison-period-heading">Report period</h3>
+          <DateRangeFilter value={dateRange} timezone={farm?.timezone} dateFormat={applicationSettings?.dateFormat} onChange={setDateRange} />
+        </section>
 
-      <div className="comparison-selection" aria-label="Select batches to compare">
-        {filteredBatches.length ? filteredBatches.map(batch => (
-          <label className="comparison-option" key={batch.id}>
-            <input type="checkbox" checked={selectedIds.includes(batch.id)} disabled={!selectedIds.includes(batch.id) && selectedIds.length >= 8} onChange={event => toggleBatch(batch.id, event.target.checked)} />
-            <span><strong>{batch.code}</strong><small>{batch.type} · {batch.placementDate} · {houses.find(house => house.id === batch.houseId)?.name || "House not recorded"}</small></span>
-          </label>
-        )) : <p className="muted">No batches match these filters.</p>}
+        <section className="comparison-panel comparison-filters-panel" aria-labelledby="comparison-filters-heading">
+          <h3 id="comparison-filters-heading">Batch filters</h3>
+          <div className="inline-form comparison-filters">
+            <label className="field"><span>Bird type</span><select aria-label="Filter batches by bird type" value={typeFilter} onChange={event => setTypeFilter(event.target.value)}>
+              <option value="ALL">All types</option><option value="LAYER">Layers</option><option value="BROILER">Broilers</option><option value="TURKEY">Turkeys</option>
+            </select></label>
+            <label className="field"><span>House / pen</span><select aria-label="Filter batches by house" value={houseFilter} onChange={event => setHouseFilter(event.target.value)}>
+              <option value="ALL">All houses</option>{houses.map(house => <option key={house.id} value={house.id}>{house.name} ({house.code})</option>)}
+            </select></label>
+            <span className="muted comparison-count">{filteredIds.length} selected for comparison · maximum 8</span>
+          </div>
+        </section>
+
+        <section className="comparison-panel comparison-selection-panel" aria-labelledby="comparison-selection-heading">
+          <h3 id="comparison-selection-heading">Select batches</h3>
+          <div className="comparison-selection" aria-label="Select batches to compare">
+            {filteredBatches.length ? filteredBatches.map(batch => (
+              <label className="comparison-option" key={batch.id}>
+                <input type="checkbox" checked={selectedIds.includes(batch.id)} disabled={!selectedIds.includes(batch.id) && selectedIds.length >= 8} onChange={event => toggleBatch(batch.id, event.target.checked)} />
+                <span><strong>{batch.code}</strong><small>{batch.type} · {batch.placementDate} · {houses.find(house => house.id === batch.houseId)?.name || "House not recorded"}</small></span>
+              </label>
+            )) : <p className="muted">No batches match these filters.</p>}
+          </div>
+        </section>
       </div>
       {hiddenSelectedCount > 0 && <p className="muted">{hiddenSelectedCount} selected batch(es) are temporarily excluded by the current filters.</p>}
 
