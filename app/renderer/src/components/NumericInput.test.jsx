@@ -32,6 +32,12 @@ describe("NumericInput", () => {
     expect(onChange.mock.calls[onChange.mock.calls.length - 1][0].target.value).toBe("2345678.5");
   });
 
+  it("keeps native form submission values ungrouped", () => {
+    render(<form aria-label="Entry"><NumericInput aria-label="Quantity" name="quantity" defaultValue="12345.25" /></form>);
+    const form = screen.getByRole("form", { name: "Entry" });
+    expect(new FormData(form).get("quantity")).toBe("12345.25");
+  });
+
   it("supports uncontrolled defaultValue inputs", () => {
     render(<NumericInput aria-label="Weight" defaultValue="12345.25" />);
     const input = screen.getByLabelText("Weight");
