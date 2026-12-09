@@ -53,8 +53,9 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
 
     if (child.type?.name === "FormField" && typeof child.props.label === "string") {
       const key = normalizeFieldKey(child.props.label);
-      const fieldLabel = child.props.required ? `${child.props.label} (required)` : child.props.label;
       const control = findSingleControl(child.props.children);
+      const required = child.props.required || control?.props.required;
+      const fieldLabel = required ? `${child.props.label} (required)` : child.props.label;
       const placeholderMode = supportsPlaceholder(control);
       return React.cloneElement(child, { error: errors[key], placeholderMode }, enhanceChildren(child.props.children, errors, clearError, pending, fieldLabel));
     }
@@ -88,14 +89,24 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
     if (typeof child.type === "string" && ["input", "select", "textarea"].includes(child.type)) {
       const key = fieldKey(child, inheritedLabel);
       const error = errors[key];
+      const basePlaceholder = child.props.placeholder || inheritedLabel;
       const placeholder = inheritedLabel && child.type !== "select" && supportsPlaceholder(child)
-        ? child.props.placeholder || inheritedLabel
+        ? child.props.required && !/\\(required\\)/i.test(basePlaceholder)
+          ? `${basePlaceholder} (required)`
+          : basePlaceholder
         : child.props.placeholder;
       let controlChildren = child.props.children;
-      if (inheritedLabel && child.type === "select" && !React.Children.toArray(controlChildren).some(option =>
-        React.isValidElement(option) && option.type === "option" && String(option.props.value ?? "") === ""
-      )) {
-        controlChildren = [<option key="placeholder" value="" disabled>{inheritedLabel}</option>, controlChildren];
+      if (inheritedLabel && child.type === "select") {
+        const options = React.Children.toArray(controlChildren);
+        const emptyOptionIndex = options.findIndex(option =>
+          React.isValidElement(option) && option.type === "option" && String(option.props.value ?? "") === ""
+        );
+        if (emptyOptionIndex === -1) {
+          controlChildren = [<option key="placeholder" value="" disabled>{inheritedLabel}</option>, controlChildren];
+        } else if (child.props.required && !/\\(required\\)/i.test(childText(options[emptyOptionIndex].props.children))) {
+          options[emptyOptionIndex] = React.cloneElement(options[emptyOptionIndex], {}, `${childText(options[emptyOptionIndex].props.children)} (required)`);
+          controlChildren = options;
+        }
       }
       return React.cloneElement(child, {
         placeholder,
