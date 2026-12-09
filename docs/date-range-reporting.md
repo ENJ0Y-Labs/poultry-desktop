@@ -12,6 +12,8 @@ Custom ranges require both dates and from <= to. An invalid range is shown inlin
 
 The reporting date-range control keeps the preset selector and both custom date inputs in one aligned panel. The preset occupies the first column; From and To share the second column; the inclusive range summary or validation message spans the full panel below. At narrower available widths, the control stacks into one column while keeping From and To side by side. Keep all controls labelled and keyboard-operable.
 
+The Batch comparison page places its Report period panel across the full layout above two peer panels: Batch filters and Select batches. Keep those two panels side by side at desktop widths and stack them when the available layout width is 900px or less.
+
 ## Farm-local calendar rules
 
 Preset boundaries are derived from the farm's IANA timezone, not the computer's timezone. Date-only values remain YYYY-MM-DD calendar dates through the API; they are not parsed as UTC instants in the renderer.

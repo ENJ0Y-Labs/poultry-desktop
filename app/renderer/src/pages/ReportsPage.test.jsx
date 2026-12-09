@@ -79,6 +79,20 @@ describe("ReportsPage filters", () => {
     vi.clearAllMocks();
   });
 
+  it("places the report period above side-by-side batch filters and selection panels", () => {
+    const { container } = renderReports("batch-comparison");
+    const layout = container.querySelector(".comparison-layout");
+    const panels = Array.from(layout.children);
+
+    expect(panels).toHaveLength(3);
+    expect(panels[0]).toHaveClass("comparison-period-panel");
+    expect(panels[1]).toHaveClass("comparison-filters-panel");
+    expect(panels[2]).toHaveClass("comparison-selection-panel");
+    expect(within(panels[0]).getByRole("combobox", { name: "Reporting period" })).toBeInTheDocument();
+    expect(within(panels[1]).getByRole("combobox", { name: "Filter batches by bird type" })).toBeInTheDocument();
+    expect(within(panels[2]).getByLabelText("Select batches to compare")).toBeInTheDocument();
+  });
+
   it("narrows the batch selector by house and prevents exporting a batch outside that house", async () => {
     const { container } = renderReports("batch-report");
     const batchSection = container.querySelector("#batch-reports");
