@@ -5,6 +5,7 @@ import { dailyApi } from "../services/api.js";
 import {
   buildDailyFeedConsumptionData,
   DailyOperationsAnalytics,
+  ProductionDistributionCharts,
   getChartSeriesColor,
   getFlockDistributionColor,
   formatChartNumber,
@@ -29,7 +30,7 @@ vi.mock("recharts", () => {
     ResponsiveContainer: passthrough,
     Scatter: passthrough,
     ScatterChart: passthrough,
-    Tooltip: passthrough,
+    Tooltip: ({ content }) => <div data-testid="recharts-tooltip" data-content-component={content?.type?.name || "default"} />,
     XAxis: passthrough,
     YAxis: passthrough,
   };
@@ -168,5 +169,19 @@ describe("formatChartNumber", () => {
     expect(formatChartNumber(1234.5678)).toBe("1,234.568");
     expect(formatChartNumber(-12345.5)).toBe("-12,345.5");
     expect(formatChartNumber(null)).toBe("—");
+  });
+});
+
+
+describe("ProductionDistributionCharts theme-aware tooltips", () => {
+  it("uses the shared application-themed tooltip for scatter and weight-band charts", () => {
+    render(createElement(ProductionDistributionCharts, {
+      batch: { type: "BROILER", placementDate: "2026-11-01" },
+      weights: [{ recordDate: "2026-12-01", averageWeightKg: 1.25 }],
+      dateRange: { from: "2026-11-01", to: "2026-12-31" },
+    }));
+    const tooltips = screen.getAllByTestId("recharts-tooltip");
+    expect(tooltips).toHaveLength(2);
+    expect(tooltips.every(tooltip => tooltip.dataset.contentComponent === "ChartTooltip")).toBe(true);
   });
 });
