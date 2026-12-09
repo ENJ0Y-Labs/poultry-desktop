@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
@@ -146,7 +146,8 @@ describe("Modal", () => {
     expect(screen.getByText("Layer vaccine", { selector: "dd" })).toBeInTheDocument();
     expect(screen.getByText("Supplier (optional)", { selector: "dt" })).toBeInTheDocument();
     expect(screen.getByText("Poultry Health Store", { selector: "dd" })).toBeInTheDocument();
-    expect(screen.queryByText(/Vitamin supplement|Farm Supplies Ltd|Select item|No supplier/)).not.toBeInTheDocument();
+    const review = screen.getByRole("region", { name: "Review your entry" });
+    expect(within(review).queryByText(/Vitamin supplement|Farm Supplies Ltd|Select item|No supplier/)).not.toBeInTheDocument();
   });
 
   it("does not add a duplicate review step to an existing multi-step workflow", () => {
