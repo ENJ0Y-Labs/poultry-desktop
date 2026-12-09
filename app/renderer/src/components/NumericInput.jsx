@@ -29,6 +29,7 @@ export default function NumericInput({ value, defaultValue, onChange, onFocus, o
     inputMode={resolvedInputMode}
     step={step ?? 1}
     data-numeric-input="true"
+    data-form-field-name={name}
     value={displayValue}
     onFocus={event => { setFocused(true); onFocus?.(event); }}
     onChange={event => {
