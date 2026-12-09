@@ -259,7 +259,7 @@ export default function ReviewCentrePage({ currentUser }) {
               <section className="review-payload"><h4>Submitted report snapshot</h4><pre>{JSON.stringify(selected.versions?.find(item => item.version === (selected.submittedVersion || selected.currentVersion))?.payload || {}, null, 2)}</pre></section>
               {(selected.attachments || []).length > 0 && <section className="review-evidence"><h4>Evidence attachments</h4>{selected.attachments.map(attachment => <article key={attachment.id}><strong>{attachment.fileName}</strong><span>{Math.round(attachment.fileSize / 1024)} KB · {attachment.mimeType}</span><button type="button" className="secondary-button" onClick={() => downloadEvidence(attachment)}>Download evidence</button></article>)}</section>}
               <section className="review-checks"><h4>Automated checks</h4>{(selected.checks || []).length === 0 ? <p className="muted">No automated checks have been recorded for this version yet.</p> : selected.checks.map(check => <article key={check.id}><span className={"check-outcome check-" + check.outcome.toLowerCase()}>{label(check.outcome)}</span><strong>{label(check.code)}</strong><p>{check.explanation}</p>
-                {check.outcome === "WARNING" && check.overrideable && !(selected.history || []).some(event => event.event === "WARNING_OVERRIDDEN" && event.details?.checkId === check.id) && <div className="warning-override-form"><label htmlFor={"override-" + check.id}>Reviewer authorization reason</label><textarea id={"override-" + check.id} rows={2} maxLength={1000} value={overrideReasons[check.id] || ""} onChange={event => setOverrideReasons(current => ({ ...current, [check.id]: event.target.value }))} /><button type="button" className="secondary-button" disabled={saving || !(overrideReasons[check.id] || "").trim()} onClick={() => authorizeWarning(check)}>Authorize this warning</button></div>}
+                {check.outcome === "WARNING" && check.overrideable && !(selected.history || []).some(event => event.event === "WARNING_OVERRIDDEN" && event.details?.checkId === check.id) && <div className="warning-override-form placeholder-form"><label className="placeholder-field-label" htmlFor={"override-" + check.id}>Reviewer authorization reason</label><textarea placeholder="Authorization reason (required)" id={"override-" + check.id} rows={2} maxLength={1000} value={overrideReasons[check.id] || ""} onChange={event => setOverrideReasons(current => ({ ...current, [check.id]: event.target.value }))} /><button type="button" className="secondary-button" disabled={saving || !(overrideReasons[check.id] || "").trim()} onClick={() => authorizeWarning(check)}>Authorize this warning</button></div>}
                 {check.outcome === "WARNING" && (selected.history || []).some(event => event.event === "WARNING_OVERRIDDEN" && event.details?.checkId === check.id) && <small>Reviewer authorization recorded.</small>}
               </article>)}</section>
               <section className="review-assignment"><h4>Reviewer assignment</h4><form className="inline-form" onSubmit={assignReviewer}>
@@ -272,12 +272,12 @@ export default function ReviewCentrePage({ currentUser }) {
                 {!assignmentAllowed && <p className="muted">Reviewer assignment is available only while a report is awaiting review.</p>}
               </section>
               <section className="review-discussion"><h4>Discussion</h4>{(selected.comments || []).map(item => <article key={item.id}><strong>{item.authorName || "Farm user"}</strong><p>{item.body}</p><small>{item.createdAt}</small></article>)}
-                <form onSubmit={postComment}><label htmlFor="reviewer-comment">Add review comment</label><textarea id="reviewer-comment" rows={3} maxLength={4000} value={comment} onChange={event => setComment(event.target.value)} /><button type="submit" className="secondary-button" disabled={saving || !comment.trim()}>Add comment</button></form>
+                <form className="placeholder-form" onSubmit={postComment}><label className="placeholder-field-label" htmlFor="reviewer-comment">Add review comment</label><textarea placeholder="Write a review comment" id="reviewer-comment" rows={3} maxLength={4000} value={comment} onChange={event => setComment(event.target.value)} /><button type="submit" className="secondary-button" disabled={saving || !comment.trim()}>Add comment</button></form>
               </section>
-              <section className="review-decision"><h4>Review decision</h4>
+              <section className="review-decision placeholder-form"><h4>Review decision</h4>
                 {decisionAllowed ? <>
-                  <label htmlFor="review-reason">Reason for returning or rejecting (required for those decisions)</label>
-                  <textarea id="review-reason" rows={3} maxLength={2000} value={reason} onChange={event => setReason(event.target.value)} />
+                  <label className="placeholder-field-label" htmlFor="review-reason">Reason for returning or rejecting (required for those decisions)</label>
+                  <textarea placeholder="Reason for return or rejection (required)" id="review-reason" rows={3} maxLength={2000} value={reason} onChange={event => setReason(event.target.value)} />
                   <div className="inline-form">
                     <button type="button" className="secondary-button" disabled={saving || !reason.trim()} onClick={() => decide("CHANGES_REQUESTED")}>Request changes</button>
                     <button type="button" className="danger-button" disabled={saving || !reason.trim()} onClick={() => decide("REJECTED")}>Reject report</button>
@@ -294,17 +294,17 @@ export default function ReviewCentrePage({ currentUser }) {
               {((selected.lifecycleStatus || selected.status) === "MERGED") && <section className="review-merge">
                 <h4>Official records and correction history</h4>
                 {(selected.links || []).map(link => <article key={link.id}><strong>{label(link.recordType)}</strong><span>{link.recordId}</span><small>Version {link.version} · {link.createdAt}</small></article>)}
-                {selected.reportType === "WEIGHT_RECORD" && (selected.links || []).filter(link => link.recordType === "WEIGHT_RECORD").length >= 1 && <form className="review-correction-form" onSubmit={correctMergedWeight}>
+                {selected.reportType === "WEIGHT_RECORD" && (selected.links || []).filter(link => link.recordType === "WEIGHT_RECORD").length >= 1 && <form className="review-correction-form placeholder-form" onSubmit={correctMergedWeight}>
                   <h4>Correct latest effective weight record</h4>
                   <p className="muted">Each correction preserves the previous row and creates a replacement through the existing production service. The next correction targets the latest effective replacement. Corrections are rejected when later measurements depend on the record. The original measurement date is retained: {selectedPayload.recordDate || selectedPayload.eventDate || "Unavailable"}.</p>
-                  <label htmlFor="weight-correction-reason">Correction reason</label>
-                  <textarea id="weight-correction-reason" rows={2} maxLength={500} value={correctionReason} onChange={event => setCorrectionReason(event.target.value)} required />
-                  <label htmlFor="weight-correction-sample">Corrected birds sampled</label>
-                  <input id="weight-correction-sample" type="number" min="1" step="1" value={correctionSampleQuantity} onChange={event => setCorrectionSampleQuantity(event.target.value)} required />
-                  <label htmlFor="weight-correction-total">Corrected total sample weight (kg)</label>
-                  <input id="weight-correction-total" type="number" min="0.001" step="0.001" value={correctionTotalWeightKg} onChange={event => setCorrectionTotalWeightKg(event.target.value)} required />
-                  <label htmlFor="weight-correction-notes">Replacement notes</label>
-                  <textarea id="weight-correction-notes" rows={2} maxLength={1000} value={correctionNotes} onChange={event => setCorrectionNotes(event.target.value)} />
+                  <label className="placeholder-field-label" htmlFor="weight-correction-reason">Correction reason</label>
+                  <textarea placeholder="Correction reason (required)" id="weight-correction-reason" rows={2} maxLength={500} value={correctionReason} onChange={event => setCorrectionReason(event.target.value)} required />
+                  <label className="placeholder-field-label" htmlFor="weight-correction-sample">Corrected birds sampled</label>
+                  <input placeholder="Birds sampled (required)" id="weight-correction-sample" type="number" min="1" step="1" value={correctionSampleQuantity} onChange={event => setCorrectionSampleQuantity(event.target.value)} required />
+                  <label className="placeholder-field-label" htmlFor="weight-correction-total">Corrected total sample weight (kg)</label>
+                  <input placeholder="Total sample weight in kg (required)" id="weight-correction-total" type="number" min="0.001" step="0.001" value={correctionTotalWeightKg} onChange={event => setCorrectionTotalWeightKg(event.target.value)} required />
+                  <label className="placeholder-field-label" htmlFor="weight-correction-notes">Replacement notes</label>
+                  <textarea placeholder="Replacement notes (optional)" id="weight-correction-notes" rows={2} maxLength={1000} value={correctionNotes} onChange={event => setCorrectionNotes(event.target.value)} />
                   <button type="submit" disabled={saving || !correctionReason.trim() || !correctionSampleQuantity || !correctionTotalWeightKg}>Record correction</button>
                 </form>}
                 {selected.reportType !== "WEIGHT_RECORD" && <p className="muted">Post-merge correction is not yet available for this report type. Its official record remains unchanged.</p>}

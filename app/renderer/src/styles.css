@@ -2236,3 +2236,35 @@ body { min-width: 1100px; }
     padding-inline: 5px;
   }
 }
+
+
+/* Placeholder-first farm forms: labels remain in the accessibility tree. */
+.placeholder-form .placeholder-field-label {
+  gap: 0;
+  font-size: 0;
+}
+
+.placeholder-form .placeholder-field-label input,
+.placeholder-form .placeholder-field-label select,
+.placeholder-form .placeholder-field-label textarea {
+  font-size: 13px;
+}
+
+.placeholder-form .placeholder-field-label small {
+  font-size: 11px;
+}
+
+.placeholder-form .required-indicator {
+  display: none;
+}
+
+.placeholder-form input::placeholder,
+.placeholder-form textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+  font-size: 12px;
+}
+
+.placeholder-form .placeholder-field-label button {
+  font-size: 12px;
+}

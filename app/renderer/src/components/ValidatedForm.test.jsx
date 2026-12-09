@@ -7,6 +7,31 @@ import ValidatedForm from "./ValidatedForm.jsx";
 import FormField from "./FormField.jsx";
 
 describe("ValidatedForm", () => {
+  it("uses placeholders and select prompts while retaining accessible field names", () => {
+    render(<ValidatedForm onSubmit={vi.fn()}>
+      <label>Farm name<input name="farmName" required /></label>
+      <label>Batch<select name="batch" required value="" onChange={vi.fn()}><option value=""> </option><option value="batch-1">Batch 1</option></select></label>
+      <button type="submit">Save</button>
+    </ValidatedForm>);
+
+    const farmName = screen.getByLabelText("Farm name");
+    const batch = screen.getByLabelText("Batch");
+    expect(farmName.placeholder).toBe("Farm name (required)");
+    expect(farmName.closest("label").classList.contains("placeholder-field-label")).toBe(true);
+    expect(batch.querySelectorAll('option[value=""]')).toHaveLength(1);
+    expect(batch.querySelector('option[value=""]').textContent).toBe("Batch (required)");
+    expect(batch.value).toBe("");
+  });
+
+  it("keeps example hints after the field name in placeholders", () => {
+    render(<ValidatedForm onSubmit={vi.fn()}>
+      <label>Feed reason (optional)<input placeholder="e.g. Morning feeding" /></label>
+      <button type="submit">Save</button>
+    </ValidatedForm>);
+
+    expect(screen.getByLabelText("Feed reason (optional)").placeholder).toBe("Feed reason (optional), e.g. Morning feeding");
+  });
+
   it("shows a summary and inline required-field error while preserving entered values", async () => {
     const submit = vi.fn();
     render(<ValidatedForm onSubmit={submit}>
@@ -32,15 +57,16 @@ describe("ValidatedForm", () => {
       <button type="submit">Save</button>
     </ValidatedForm>);
 
-    expect(document.querySelectorAll(".required-indicator")).toHaveLength(1);
+    expect(document.querySelectorAll(".required-indicator")).toHaveLength(0);
     expect(screen.getByLabelText("Farm name").required).toBe(true);
-    const farmNameLabel = screen.getByLabelText("Farm name").closest("label");
+    const farmNameInput = screen.getByLabelText("Farm name");
     const farmCodeInput = document.querySelector('input[name="farmCode"]');
     const farmCodeField = farmCodeInput.closest(".form-field");
-    expect(farmNameLabel.parentElement.querySelector(".required-indicator").textContent).toBe(" *");
+    expect(farmNameInput.placeholder).toBe("Farm name (required)");
     expect(farmCodeField).not.toBeNull();
     expect(farmCodeField.querySelector(".required-indicator")).toBeNull();
-    expect(farmCodeField.querySelector("label").textContent).toContain("*");
+    expect(farmCodeInput.placeholder).toBe("Farm code (required)");
+    expect(farmCodeField.querySelector("label").classList.contains("placeholder-field-label")).toBe(true);
   });
 
   it("summarizes multiple invalid fields before sending a request", () => {
@@ -51,6 +77,9 @@ describe("ValidatedForm", () => {
       <button type="submit">Save</button>
     </ValidatedForm>);
 
+    const placementDate = screen.getByLabelText("Placement date");
+    expect(placementDate.closest("label").classList.contains("placeholder-field-label")).toBe(false);
+    expect(placementDate.placeholder).toBe("");
     fireEvent.submit(screen.getByRole("button", { name: "Save" }).closest("form"));
     expect(screen.getByRole("alert").querySelectorAll("li")).toHaveLength(2);
     expect(submit).not.toHaveBeenCalled();

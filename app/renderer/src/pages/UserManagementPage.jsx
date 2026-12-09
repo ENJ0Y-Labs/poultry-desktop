@@ -85,11 +85,11 @@ export default function UserManagementPage({ currentUser }) {
         {notice && <p className="form-success" role="status">{notice}</p>}
         <section className="user-create-section">
           <h3>Create account</h3>
-          <form className="form-grid" onSubmit={createUser}>
-            <label>Full name<input value={form.fullName} onChange={event => setForm(current => ({ ...current, fullName: event.target.value }))} required maxLength={120} /></label>
-            <label>Username<input value={form.username} onChange={event => setForm(current => ({ ...current, username: event.target.value }))} required minLength={3} maxLength={32} pattern="[a-zA-Z0-9._-]+" /></label>
-            <label>Email (optional)<input type="email" value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} /></label>
-            <label>Temporary password<input type="password" value={form.password} onChange={event => setForm(current => ({ ...current, password: event.target.value }))} required minLength={10} maxLength={200} autoComplete="new-password" /></label>
+          <form className="form-grid placeholder-form" onSubmit={createUser}>
+            <label className="placeholder-field-label">Full name<input placeholder="Full name (required)" value={form.fullName} onChange={event => setForm(current => ({ ...current, fullName: event.target.value }))} required maxLength={120} /></label>
+            <label className="placeholder-field-label">Username<input placeholder="Username (required)" value={form.username} onChange={event => setForm(current => ({ ...current, username: event.target.value }))} required minLength={3} maxLength={32} pattern="[a-zA-Z0-9._-]+" /></label>
+            <label className="placeholder-field-label">Email (optional)<input placeholder="Email address (optional)" type="email" value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} /></label>
+            <label className="placeholder-field-label">Temporary password<input placeholder="Temporary password (required)" type="password" value={form.password} onChange={event => setForm(current => ({ ...current, password: event.target.value }))} required minLength={10} maxLength={200} autoComplete="new-password" /></label>
             <label>Role<select value={form.role} onChange={event => setForm(current => ({ ...current, role: event.target.value }))}>{roles.map(role => <option key={role} value={role}>{role}</option>)}</select></label>
             <div className="form-actions"><button type="submit" disabled={saving}>{saving ? "Creating…" : "Create user"}</button></div>
           </form>

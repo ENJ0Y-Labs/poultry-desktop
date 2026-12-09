@@ -47,7 +47,7 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 ## Farm-worker form usability
 
 - Money fields are entered in naira (₦), not kobo. The renderer parses the input string into integer kobo before sending the existing backend API payload; no floating-point money arithmetic is used.
-- Fields use persistent visible labels instead of relying on placeholders that disappear during typing.
+- Supported text, numeric, and textarea fields use concise placeholders as their visible names; associated labels remain available to assistive technology. Date/time, file, and other controls without reliable placeholder support retain visible labels. Required prompts must remain explicit.
 - Batch creation and feed purchases select registered suppliers by name instead of asking operators to type database IDs.
 - Tables, table headings, navigation labels, and keyboard shortcut hints use readable text sizes intended for the 1366×768 desktop target.
 - The shell name and initials are derived from the saved farm profile.

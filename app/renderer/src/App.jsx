@@ -1877,28 +1877,28 @@ export default function App() {
 
           {error && <div className="error auth-error" role="alert">{error}</div>}
           {authStatus ? (
-            <form className="auth-form" onSubmit={submitAuth}>
+            <form className="auth-form placeholder-form" onSubmit={submitAuth}>
               {authStatus.setupRequired ? (
                 <>
-                  <label className="auth-field" htmlFor="auth-full-name">Full name
-                    <input id="auth-full-name" name="fullName" required maxLength="120" autoComplete="name" placeholder="e.g. Noble Ekwere" value={authForm.fullName} onChange={e => setAuthForm({...authForm, fullName:e.target.value})}/>
+                  <label className="auth-field placeholder-field-label" htmlFor="auth-full-name">Full name
+                    <input id="auth-full-name" name="fullName" required maxLength="120" autoComplete="name" placeholder="Full name (required)" value={authForm.fullName} onChange={e => setAuthForm({...authForm, fullName:e.target.value})}/>
                   </label>
-                  <label className="auth-field" htmlFor="auth-username">Username
-                    <input id="auth-username" name="username" required minLength="3" maxLength="32" autoComplete="username" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" placeholder="Choose a username" value={authForm.username} onChange={e => setAuthForm({...authForm, username:e.target.value})}/>
+                  <label className="auth-field placeholder-field-label" htmlFor="auth-username">Username
+                    <input id="auth-username" name="username" required minLength="3" maxLength="32" autoComplete="username" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" placeholder="Username (required)" value={authForm.username} onChange={e => setAuthForm({...authForm, username:e.target.value})}/>
                     <small>3–32 characters. Letters, numbers, dots, underscores, and hyphens.</small>
                   </label>
-                  <label className="auth-field" htmlFor="auth-email">Email <span className="auth-optional">(optional)</span>
-                    <input id="auth-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={authForm.email} onChange={e => setAuthForm({...authForm, email:e.target.value})}/>
+                  <label className="auth-field placeholder-field-label" htmlFor="auth-email">Email <span className="auth-optional">(optional)</span>
+                    <input id="auth-email" name="email" type="email" autoComplete="email" placeholder="Email address (optional)" value={authForm.email} onChange={e => setAuthForm({...authForm, email:e.target.value})}/>
                   </label>
                 </>
               ) : (
-                <label className="auth-field" htmlFor="auth-identifier">Username or email
-                  <input id="auth-identifier" name="identifier" required autoComplete="username" placeholder="Enter your username or email" value={authForm.identifier} onChange={e => setAuthForm({...authForm, identifier:e.target.value})}/>
+                <label className="auth-field placeholder-field-label" htmlFor="auth-identifier">Username or email
+                  <input id="auth-identifier" name="identifier" required autoComplete="username" placeholder="Username or email (required)" value={authForm.identifier} onChange={e => setAuthForm({...authForm, identifier:e.target.value})}/>
                 </label>
               )}
-              <label className="auth-field" htmlFor="auth-password">Password
+              <label className="auth-field placeholder-field-label" htmlFor="auth-password">Password
                 <span className="auth-password-wrap">
-                  <input id="auth-password" name="password" required type={showAuthPassword ? "text" : "password"} minLength={authStatus.setupRequired ? 10 : undefined} autoComplete={authStatus.setupRequired ? "new-password" : "current-password"} placeholder={authStatus.setupRequired ? "Create a strong password" : "Enter your password"} value={authForm.password} onChange={e => setAuthForm({...authForm, password:e.target.value})}/>
+                  <input id="auth-password" name="password" required type={showAuthPassword ? "text" : "password"} minLength={authStatus.setupRequired ? 10 : undefined} autoComplete={authStatus.setupRequired ? "new-password" : "current-password"} placeholder={authStatus.setupRequired ? "Create a strong password (required)" : "Password (required)"} value={authForm.password} onChange={e => setAuthForm({...authForm, password:e.target.value})}/>
                   <button className="auth-password-toggle" type="button" onClick={() => setShowAuthPassword(value => !value)} aria-label={showAuthPassword ? "Hide password" : "Show password"}>{showAuthPassword ? "Hide" : "Show"}</button>
                 </span>
                 {authStatus.setupRequired && <small>Use at least 10 characters.</small>}

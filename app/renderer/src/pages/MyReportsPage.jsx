@@ -725,9 +725,9 @@ export default function MyReportsPage({ userId = "" }) {
         ? ["LAYER"] : reportType === "WEIGHT_RECORD" || reportType === "BIRD_SALE"
           ? ["BROILER", "TURKEY"] : null;
       const options = references.batches.filter(batch => !allowedTypes || allowedTypes.includes(batch.type));
-      return <label key={key}>{label}
+      return <label className={kind === "batch" ? "placeholder-field-label" : ""} key={key}>{label}
         <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
-          <option value="">{kind === "batchOptional" ? "Farm-wide / no batch" : "Select an active batch"}</option>
+          <option value="">{kind === "batchOptional" ? "Farm-wide / no batch" : `Select an active batch${required ? " (required)" : ""}`}</option>
           {options.map(batch => <option key={batch.id} value={batch.id}>{batch.code} · {batch.type}</option>)}
         </select>
       </label>;
@@ -735,9 +735,9 @@ export default function MyReportsPage({ userId = "" }) {
     if (kind === "feed") {
       const selectedBatch = references.batches.find(item => item.id === fields.batchId);
       const options = references.feedTypes.filter(feed => !selectedBatch || feed.applicableTypes?.includes(selectedBatch.type));
-      return <label key={key}>{label}
+      return <label className="placeholder-field-label" key={key}>{label}
         <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
-          <option value="">Select an active feed type</option>
+          <option value="">Select an active feed type{required ? " (required)" : ""}</option>
           {options.map(feed => <option key={feed.id} value={feed.id}>{feed.name} · {feed.unit}</option>)}
         </select>
       </label>;
@@ -752,10 +752,10 @@ export default function MyReportsPage({ userId = "" }) {
     const minimum = kind === "number"
       ? (reportType === "EGG_COLLECTION" && ["good", "cracked"].includes(key) ? "0" : "1")
       : kind === "decimal" || kind === "money" ? "0.01" : undefined;
-    return <label className={kind === "textarea" ? "field-span-2" : ""} key={key}>{label}
+    return <label className={[!["date", "time", "datetime-local", "file"].includes(kind) ? "placeholder-field-label" : "", kind === "textarea" ? "field-span-2" : ""].filter(Boolean).join(" ")} key={key}>{label}
       {kind === "textarea"
-        ? <textarea value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} rows={3} required={required} />
-        : <input type={kind === "money" ? "number" : kind} step={kind === "decimal" || kind === "money" ? "0.01" : "1"} min={minimum} value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} required={required} />}
+        ? <textarea placeholder={label + (required ? " (required)" : "")} value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} rows={3} required={required} />
+        : <input placeholder={["date", "time", "datetime-local"].includes(kind) ? undefined : label + (required ? " (required)" : "")} type={kind === "money" ? "number" : kind} step={kind === "decimal" || kind === "money" ? "0.01" : "1"} min={minimum} value={fields[key] || ""} onChange={event => setFields(current => ({ ...current, [key]: event.target.value }))} required={required} />}
     </label>;
   }
 
@@ -820,17 +820,17 @@ export default function MyReportsPage({ userId = "" }) {
           isDirty={formDirty}
         >
           <div className="report-composer">
-            <form onSubmit={submitReport}>
+            <form className="placeholder-form" onSubmit={submitReport}>
               <div className="form-grid">
-                <label>Report title
-                  <input value={title} onChange={event => { setTitle(event.target.value); setFormDirty(true); }} maxLength={160} required placeholder="e.g. Morning mortality report" />
+                <label className="placeholder-field-label">Report title
+                  <input value={title} onChange={event => { setTitle(event.target.value); setFormDirty(true); }} maxLength={160} required placeholder="Report title (required)" />
                 </label>
                 {selectedDefinition.fields.map(renderField)}
                 <label>Time of event
                   <input type="time" value={fields.eventTime || ""} onChange={event => { setFields(current => ({ ...current, eventTime: event.target.value })); setFormDirty(true); }} required />
                 </label>
-                <label className="field-span-2">Reason for late report (if more than 24 hours)
-                  <textarea rows={2} value={fields.lateReason || ""} onChange={event => { setFields(current => ({ ...current, lateReason: event.target.value })); setFormDirty(true); }} maxLength={1000} />
+                <label className="field-span-2 placeholder-field-label">Reason for late report (if more than 24 hours)
+                  <textarea placeholder="Reason for late report (optional)" rows={2} value={fields.lateReason || ""} onChange={event => { setFields(current => ({ ...current, lateReason: event.target.value })); setFormDirty(true); }} maxLength={1000} />
                 </label>
               </div>
               <p className="muted report-draft-hint">Save draft stores a recovery copy on this device and syncs a server draft when connected. It never updates official farm ledgers or submits the report.</p>
@@ -897,9 +897,9 @@ export default function MyReportsPage({ userId = "" }) {
             {(selected.history || []).map(item => <div key={item.id}><strong>{String(item.event || "").replaceAll("_", " ")}</strong><span>{item.occurredAt}</span></div>)}
           </div>
           {(selected.comments || []).length > 0 && <div className="report-comments"><h4>Discussion</h4>{selected.comments.map(item => <article key={item.id}><strong>{item.authorName || "Farm user"}</strong><p>{item.body}</p><small>{item.createdAt}</small></article>)}</div>}
-          {["SUBMITTED", "PENDING_REVIEW", "CHANGES_REQUESTED", "BLOCKED", "FLAGGED"].includes(selected.lifecycleStatus || selected.status) && <form className="report-comment-form" onSubmit={postComment}>
-            <label htmlFor="report-comment">Add a comment</label>
-            <textarea id="report-comment" rows={2} value={comment} onChange={event => setComment(event.target.value)} maxLength={4000} />
+          {["SUBMITTED", "PENDING_REVIEW", "CHANGES_REQUESTED", "BLOCKED", "FLAGGED"].includes(selected.lifecycleStatus || selected.status) && <form className="report-comment-form placeholder-form" onSubmit={postComment}>
+            <label className="placeholder-field-label" htmlFor="report-comment">Add a comment</label>
+            <textarea id="report-comment" placeholder="Write a comment" rows={2} value={comment} onChange={event => setComment(event.target.value)} maxLength={4000} />
             <button type="submit" disabled={saving || !comment.trim()}>Send comment</button>
           </form>}
         </section>}
