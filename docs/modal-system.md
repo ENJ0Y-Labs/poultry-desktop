@@ -78,8 +78,7 @@ Use a disposable farm database. Never reset or modify a real farm database for
 this test.
 
 1. Run `npm run dev:browser:all` and open the local Pomas UI.
-2. Open each migrated form from its trigger. Confirm the form fields and labels
-   are unchanged and submit a valid mock record.
+2. Open each migrated form from its trigger. Confirm supported controls use clear placeholders, associated accessible names remain available, native date/time and file controls retain visible labels, and submit a valid mock record.
 3. Cause a validation/API error. Confirm the dialog remains open, the error is
    announced, and entered values remain available for correction.
 4. Enter data, then press Escape. Confirm the discard choice appears and the
