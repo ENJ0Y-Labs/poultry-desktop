@@ -8,7 +8,7 @@ The repeatable build check in `scripts/verify-a11y.mjs` computes WCAG relative-l
 
 ## Text-size policy
 
-- Primary navigation and persistent form labels: at least 12 px, with navigation raised to 13 px.
+- Primary navigation: at least 12 px, with navigation raised to 13 px. Supported farm-form controls use concise visible placeholders while their associated labels remain available to assistive technology. Native date/time controls and controls that cannot safely use placeholders retain visible labels.
 - Table headers and metric labels: at least 12 px.
 - Shortcut hints: 12 px and secondary-text contrast; visually subordinate through muted color and compact treatment, not illegibility.
 - Status bar and connection metadata: 11 px because they are secondary metadata, not primary workflow instructions.
@@ -45,7 +45,7 @@ Automated token checks are a guardrail, not a substitute for checking the actual
 
 Verify:
 - Main navigation labels are readable and keyboard shortcuts are visible without competing with the labels.
-- Form labels remain visible when fields contain values; helper text and validation errors are legible.
+- Placeholder-first form fields retain programmatic accessible names after values are entered; native date/time controls retain visible labels. Placeholder text, select prompts, helper text, and validation errors are legible in both themes.
 - Status, warning, critical, and error messages remain distinguishable in both themes.
 - Tables, metric cards, tabs, and focus indicators remain legible without clipping or horizontal layout damage.
 - Keyboard-only navigation has a visible focus indicator and logical Tab order.
