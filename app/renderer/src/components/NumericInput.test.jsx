@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- JSX component references are used by the renderer. */
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
