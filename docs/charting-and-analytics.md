@@ -29,7 +29,7 @@ The current implementation reuses bounded report and daily-record requests, prod
 ## Numeric chart labels
 
 - Format numeric axis ticks and tooltip values with the shared `formatChartNumber` helper using the `en-NG` locale, including thousands separators and up to three meaningful decimal places.
-- Recharts tooltip formatters receive a value and a payload object; `formatChartNumber` must ignore non-numeric precision arguments and clamp explicit fraction digits to the supported Intl range (0–100).
+- Recharts tooltip formatters receive a value and a payload object; `formatChartNumber` must ignore non-numeric precision arguments. Accept only integer precision values from 0–100; fall back to three digits for non-integers or out-of-range values.
 - Financial chart axes and tooltips continue to use the configured-currency money formatter. Formatting is display-only; chart source values and calculations remain unchanged.
 
 
