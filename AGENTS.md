@@ -1722,3 +1722,10 @@ review the error.
 - Keep the implicit-submit guard on a wrapper outside `ValidatedForm`, not on the form itself. It must intercept Enter/native submit attempts before `ValidatedForm` runs whole-form validation or invokes the creation callback.
 - Earlier wizard steps validate only their visible controls and advance to the next step; only the final review step may invoke the existing submit callback. Preserve textarea Enter as a newline and keep modal discard/recovery behavior unchanged.
 - Cover the combined `ModalForm` + `MultiStepForm` event path in `Modal.test.jsx`, not only the wizard component in isolation. See `docs/multi-step-forms.md`.
+
+
+## Theme-aware chart hover tooltips (Issue #413)
+
+- Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. The default Recharts tooltip uses its own fixed visual defaults and does not follow Pomas theme tokens consistently.
+- Keep tooltip surface, border, and text tied to `--panel-raised`, `--border`, and `--text` in `styles.css`. Reuse the shared formatter for currency, counts, and units; do not duplicate tooltip markup or hardcode theme colors in chart components.
+- Add regression coverage for each chart family that previously omitted custom tooltip content. See `docs/charting-and-analytics.md`.
