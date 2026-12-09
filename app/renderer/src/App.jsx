@@ -178,6 +178,19 @@ const emptyInventoryMovement = {
   quantity: "", reason: "", source: "", batchId: ""
 };
 
+function restoreEggCollectionDraft(form, crateSize) {
+  if ("goodCrates" in form) return form;
+  const good = splitEggQuantity(Number(form.good || 0), crateSize);
+  const cracked = splitEggQuantity(Number(form.cracked || 0), crateSize);
+  return {
+    ...form,
+    goodCrates: good.crates,
+    goodLoose: good.loose,
+    crackedCrates: cracked.crates,
+    crackedLoose: cracked.loose,
+  };
+}
+
 export default function App() {
   const notify = useToast();
   const batchCreateKeyRef = useRef(null);
@@ -426,15 +439,8 @@ export default function App() {
         const statuses = {};
         for (const [id, draft] of Object.entries(saved)) {
           if (!setters[id] || !draft?.form) continue;
-          const restoredForm = id === "eggCollection" && !("goodCrates" in draft.form)
-            ? {
-                ...draft.form,
-                ...splitEggQuantity(Number(draft.form.good || 0), crateSize),
-                goodCrates: splitEggQuantity(Number(draft.form.good || 0), crateSize).crates,
-                goodLoose: splitEggQuantity(Number(draft.form.good || 0), crateSize).loose,
-                crackedCrates: splitEggQuantity(Number(draft.form.cracked || 0), crateSize).crates,
-                crackedLoose: splitEggQuantity(Number(draft.form.cracked || 0), crateSize).loose,
-              }
+          const restoredForm = id === "eggCollection"
+            ? restoreEggCollectionDraft(draft.form, crateSize)
             : draft.form;
           setters[id](restoredForm);
           const currentReferences = draftReferences(restoredForm);
