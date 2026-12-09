@@ -190,7 +190,7 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 - The production same-origin browser workspace supports Worker, Manager, and Administrator sessions on phone viewports from 320px wide. The installed Electron desktop app retains its 1100×650 minimum.
 - Worker phone navigation remains limited to My Reports, Alerts, and Sign out. Manager and Administrator use a separate horizontally scrollable bottom navigation containing every destination allowed by the existing role-filtered sidebar, plus Account and Sign out.
 - Role-specific mobile styling is scoped to the authenticated role on the app shell. It does not change the existing hash routes, report payloads, operational data, or backend authorization.
-- Manager and Administrator pages use stacked forms, horizontally scrollable tabs, touch-sized controls, safe-area-aware navigation, and horizontally scrollable record tables. Administrator-only destinations must remain unavailable to Managers.
+- Manager and Administrator pages use stacked forms, horizontally scrollable tabs, touch-sized controls, safe-area-aware navigation, and horizontally scrollable record tables. Preserve the existing role-filtered destination and action rules exactly.
 - Test Worker, Manager, and Administrator browser sessions at 320px, 360px, and 390px in light and dark themes. Confirm role-specific navigation, direct links, refresh, back/forward, sign out, and no document-level horizontal overflow. Test Electron only at its supported 1100×650 minimum and desktop sizes.
 
 
