@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { dailyApi } from "../services/api.js";
 import {
   buildDailyFeedConsumptionData,
@@ -19,8 +19,8 @@ vi.mock("recharts", () => {
     CartesianGrid: passthrough,
     Cell: passthrough,
     Legend: passthrough,
-    Line: ({ stroke, strokeWidth, activeDot }) => (
-      <div data-testid="line-series" data-stroke={stroke} data-stroke-width={strokeWidth} data-active-dot={activeDot?.r} />
+    Line: ({ name, stroke, strokeWidth, activeDot }) => (
+      <div data-testid="line-series" data-name={name} data-stroke={stroke} data-stroke-width={strokeWidth} data-active-dot={activeDot?.r} />
     ),
     LineChart: ({ children }) => <div data-testid="line-chart">{children}</div>,
     Pie: passthrough,
@@ -101,6 +101,38 @@ describe("buildDailyFeedConsumptionData", () => {
     expect(buildDailyFeedConsumptionData(rows, "layer-mash")).toEqual([
       { date: "2026-12-01", quantity: 2 },
     ]);
+  });
+});
+
+describe("DailyOperationsAnalytics mortality chart", () => {
+  it("keeps all eight selectable batch legend colours distinct", async () => {
+    const batches = Array.from({ length: 8 }, (_, index) => ({
+      id: `batch-${index + 1}`,
+      code: `B-${index + 1}`,
+    }));
+    dailyApi.list.mockImplementation(async () => [{
+      date: "2026-12-01",
+      feed: [],
+      mortality: 1,
+    }]);
+
+    render(createElement(DailyOperationsAnalytics, {
+      batches,
+      initialBatchId: "batch-1",
+      dateRange: { from: "2026-12-01", to: "2026-12-07", preset: "custom" },
+      setDateRange: vi.fn(),
+      timezone: "Africa/Lagos",
+      dateFormat: "DD/MM/YYYY",
+    }));
+
+    batches.forEach(batch => fireEvent.click(screen.getByLabelText(batch.code)));
+
+    await waitFor(() => {
+      const mortalitySeries = screen.getAllByTestId("line-series")
+        .filter(series => batches.some(batch => batch.code === series.dataset.name));
+      expect(mortalitySeries).toHaveLength(8);
+      expect(new Set(mortalitySeries.map(series => series.dataset.stroke)).size).toBe(8);
+    });
   });
 });
 
