@@ -13,7 +13,7 @@ export function formatGroupedNumber(value) {
   return sign + integer.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + fraction;
 }
 
-export default function NumericInput({ value, defaultValue, onChange, onFocus, onBlur, inputMode, step, ...props }) {
+export default function NumericInput({ value, defaultValue, onChange, onFocus, onBlur, inputMode, step, name, disabled, ...props }) {
   const [focused, setFocused] = useState(false);
   const [internalValue, setInternalValue] = useState(defaultValue ?? "");
   const controlled = value !== undefined;
