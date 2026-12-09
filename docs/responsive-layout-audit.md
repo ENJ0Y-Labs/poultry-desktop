@@ -13,7 +13,7 @@ The phone layouts apply to the production browser workspace, including trusted L
 | 320×640 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
 | 360×800 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
 | 390×844 | Supported for authenticated browser roles | Manager/Administrator use their responsive browser workspace. |
-| 768×1024 (tablet portrait width) | Worker layout uses desktop breakpoint | Manager/Administrator use their responsive browser workspace. |
+| 768×1024 (tablet portrait width) | Supported browser layout | All authenticated roles use responsive layouts. |
 | 1024×768 | Unsupported | Electron cannot be resized this narrow. Browser rendering is diagnostic only. |
 | 1100×650 | **Supported minimum** | All primary areas remain reachable; dashboard and forms fit the available content area; wide tables scroll inside their table container rather than expanding the page. |
 | 1366×768 | **Default target** | Full desktop layout with the collapsible sidebar, dashboard, forms, and tables. |
@@ -115,7 +115,7 @@ Automated renderer tests cover role-scoped navigation and CSS contracts. They do
 | 768×1024 | Supported responsive browser layout | Supported responsive browser layout | Not supported |
 | 1100×650 and above | Supported desktop workspace | Supported desktop workspace | Supported |
 
-On phone widths, the existing role-filtered sidebar becomes a horizontally scrollable bottom navigation. It retains every destination allowed for that role, plus Account and Sign out. The Manager and Administrator navigation sets must not be silently truncated or combined; Administrator-only destinations remain unavailable to Manager accounts. The active page remains synchronized with the existing hash route.
+On phone widths, the existing role-filtered sidebar becomes a horizontally scrollable bottom navigation. It retains every destination allowed for that role, plus Account and Sign out. The Manager and Administrator navigation sets must not be silently truncated or combined. Keep the existing role-filtered destination set exactly as defined by the application; do not add or remove destinations as part of this presentation change. The active page remains synchronized with the existing hash route.
 
 The content workspace becomes single-column where appropriate, page tabs scroll horizontally, forms stack, and wide tables scroll inside their own containers. Attention remains available through its existing drawer control. The layout must respect bottom safe-area insets and keep the main content above the navigation.
 
@@ -127,6 +127,6 @@ The content workspace becomes single-column where appropriate, page tabs scroll 
 4. Confirm Account and Sign out remain reachable and work. Confirm active navigation state follows direct deep links, refresh, and browser back/forward.
 5. Exercise representative forms, dialogs, page tabs, dashboard cards, attention drawer, and long tables. Inputs must remain touch-usable and wide tables must scroll within their own containers.
 6. Confirm no document-level horizontal overflow, clipped primary actions, or content hidden behind the bottom navigation.
-7. Confirm Manager cannot access Administrator-only user-management actions by changing the hash or calling protected APIs. Backend authorization remains authoritative.
+7. Verify that each role sees only the destinations and actions permitted by the existing role policy. Attempting a restricted hash or API request must still be rejected by backend authorization.
 8. Repeat at desktop browser width and verify the existing desktop shell remains intact. Do not resize Electron below its enforced minimum.
 9. Record screenshots, browser/device, theme, role, commit SHA, and pass/fail outcome. Automated CSS tests do not replace browser acceptance.
