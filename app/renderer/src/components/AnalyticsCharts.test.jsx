@@ -5,6 +5,7 @@ import { dailyApi } from "../services/api.js";
 import {
   buildDailyFeedConsumptionData,
   DailyOperationsAnalytics,
+  ProductionDistributionCharts,
   DashboardAnalyticsCharts,
   FinancialAnalytics,
   getChartSeriesColor,
@@ -31,7 +32,7 @@ vi.mock("recharts", () => {
     ResponsiveContainer: passthrough,
     Scatter: passthrough,
     ScatterChart: passthrough,
-    Tooltip: passthrough,
+    Tooltip: ({ content }) => <div data-testid="recharts-tooltip" data-content-component={content?.type?.name || "default"} />,
     XAxis: passthrough,
     YAxis: passthrough,
   };
@@ -229,5 +230,18 @@ describe("FinancialAnalytics empty data", () => {
     expect(screen.getByText("No meaningful sales or expense amounts were recorded in this period.")).toBeInTheDocument();
     expect(screen.getByText("No meaningful expense amounts were recorded in this period.")).toBeInTheDocument();
     expect(screen.getByText("No meaningful financial amounts were recorded in this period.")).toBeInTheDocument();
+  });
+});
+
+describe("ProductionDistributionCharts theme-aware tooltips", () => {
+  it("uses the shared application-themed tooltip for scatter and weight-band charts", () => {
+    render(createElement(ProductionDistributionCharts, {
+      batch: { type: "BROILER", placementDate: "2026-11-01" },
+      weights: [{ recordDate: "2026-12-01", averageWeightKg: 1.25 }],
+      dateRange: { from: "2026-11-01", to: "2026-12-31" },
+    }));
+    const tooltips = screen.getAllByTestId("recharts-tooltip");
+    expect(tooltips).toHaveLength(2);
+    expect(tooltips.every(tooltip => tooltip.dataset.contentComponent === "ChartTooltip")).toBe(true);
   });
 });
