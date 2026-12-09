@@ -49,3 +49,19 @@ describe("form validation", () => {
     expect(mapBackendFieldErrors({ fields: { recordDate: "Date is outside the allowed range.", phone: "Invalid phone", missing: "Not found" } }, form)).toEqual({ record_date: "Date is outside the allowed range.", phone: "Invalid phone" });
   });
 });
+
+
+describe("formatted numeric inputs", () => {
+  it("validates grouped quantity and decimal values", () => {
+    const form = formWith('<label>Bird count<input type="text" data-numeric-input="true" min="1" step="1" value="12,345"></label><label>Weight<input type="text" data-numeric-input="true" min="0.001" step="0.001" value="1,234.125"></label>');
+    expect(validateForm(form)).toEqual({});
+  });
+  it("rejects grouped values outside numeric bounds", () => {
+    const form = formWith('<label>Bird count<input type="text" data-numeric-input="true" min="1" max="1000" step="1" value="1,234"></label>');
+    expect(Object.values(validateForm(form))).toEqual(["Bird count must be no more than 1000."]);
+  });
+  it("accepts grouped naira amounts after removing display separators", () => {
+    const form = formWith('<label>Amount (₦)<input type="text" data-numeric-input="true" inputmode="decimal" value="1,250.50"></label>');
+    expect(validateForm(form)).toEqual({});
+  });
+});

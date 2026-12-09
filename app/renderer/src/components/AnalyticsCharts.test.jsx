@@ -7,6 +7,7 @@ import {
   DailyOperationsAnalytics,
   getChartSeriesColor,
   getFlockDistributionColor,
+  formatChartNumber,
 } from "./AnalyticsCharts.jsx";
 
 vi.mock("recharts", () => {
@@ -157,5 +158,15 @@ describe("DailyOperationsAnalytics feed chart", () => {
     expect(screen.queryByTestId("bar-chart")).not.toBeInTheDocument();
     expect(screen.getByTestId("line-series")).toHaveAttribute("data-stroke-width", "2");
     expect(screen.getByTestId("line-series")).toHaveAttribute("data-active-dot", "4");
+  });
+});
+
+
+describe("formatChartNumber", () => {
+  it("groups thousands and preserves useful decimal precision", () => {
+    expect(formatChartNumber(1234567)).toBe("1,234,567");
+    expect(formatChartNumber(1234.5678)).toBe("1,234.568");
+    expect(formatChartNumber(-12345.5)).toBe("-12,345.5");
+    expect(formatChartNumber(null)).toBe("—");
   });
 });

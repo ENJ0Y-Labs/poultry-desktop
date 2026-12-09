@@ -24,6 +24,7 @@ import PageTemplate from "../components/PageTemplate.jsx";
 import MetricHelp from "../components/MetricHelp.jsx";
 // eslint-disable-next-line no-unused-vars
 import { ProductionDistributionCharts } from "../components/AnalyticsCharts.jsx";
+import NumericInput from "../components/NumericInput.jsx";
 
 export default function ProductionPage() {
   const { error } = useContext(FarmManagerContext);
@@ -98,10 +99,10 @@ export default function ProductionPage() {
 <ValidatedForm className="inline-form" onSubmit={saveEggCollection}>
                   <label className="field"><span>Collection date</span><input required type="date" value={eggCollectionForm.date} onChange={e=>setEggCollectionForm({...eggCollectionForm,date:e.target.value})}/></label>
                   <div className="form-grid egg-collection-quantity-grid">
-                    <label className="field"><span>Good crates</span><input required min="0" step="1" type="number" value={eggCollectionForm.goodCrates} onChange={e=>setEggCollectionForm({...eggCollectionForm,goodCrates:e.target.value})}/></label>
-                    <label className="field"><span>Good loose eggs (0–{crateSize - 1})</span><input required min="0" max={crateSize - 1} step="1" type="number" value={eggCollectionForm.goodLoose} onChange={e=>setEggCollectionForm({...eggCollectionForm,goodLoose:e.target.value})}/></label>
-                    <label className="field"><span>Cracked crates</span><input required min="0" step="1" type="number" value={eggCollectionForm.crackedCrates} onChange={e=>setEggCollectionForm({...eggCollectionForm,crackedCrates:e.target.value})}/></label>
-                    <label className="field"><span>Cracked loose eggs (0–{crateSize - 1})</span><input required min="0" max={crateSize - 1} step="1" type="number" value={eggCollectionForm.crackedLoose} onChange={e=>setEggCollectionForm({...eggCollectionForm,crackedLoose:e.target.value})}/></label>
+                    <label className="field"><span>Good crates</span><NumericInput required min="0" step="1" value={eggCollectionForm.goodCrates} onChange={e=>setEggCollectionForm({...eggCollectionForm,goodCrates:e.target.value})} /></label>
+                    <label className="field"><span>Good loose eggs (0–{crateSize - 1})</span><NumericInput required min="0" max={crateSize - 1} step="1" value={eggCollectionForm.goodLoose} onChange={e=>setEggCollectionForm({...eggCollectionForm,goodLoose:e.target.value})} /></label>
+                    <label className="field"><span>Cracked crates</span><NumericInput required min="0" step="1" value={eggCollectionForm.crackedCrates} onChange={e=>setEggCollectionForm({...eggCollectionForm,crackedCrates:e.target.value})} /></label>
+                    <label className="field"><span>Cracked loose eggs (0–{crateSize - 1})</span><NumericInput required min="0" max={crateSize - 1} step="1" value={eggCollectionForm.crackedLoose} onChange={e=>setEggCollectionForm({...eggCollectionForm,crackedLoose:e.target.value})} /></label>
                   </div>
                   <p className="muted">Good and cracked quantities are converted separately and saved as individual eggs. Loose eggs must be less than one crate.</p>
                   <label className="field"><span>Notes</span><input value={eggCollectionForm.notes} onChange={e=>setEggCollectionForm({...eggCollectionForm,notes:e.target.value})}/></label>
@@ -125,8 +126,8 @@ export default function ProductionPage() {
                     {customers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
                   </select></label>
                   {!eggSaleForm.customerId && <label className="field"><span>Walk-in customer name</span><input required maxLength="120" value={eggSaleForm.customer} onChange={e=>setEggSaleForm({...eggSaleForm,customer:e.target.value})} placeholder="Enter buyer name"/></label>}
-                  <label className="field"><span>Crates e.g. 0.5 or 2.5</span><input required min="0.001" step="0.001" type="number" value={eggSaleForm.crates} onChange={e=>setEggSaleForm({...eggSaleForm,crates:e.target.value})}/></label>
-                  <label className="field"><span>Price per crate (₦)</span><input required type="text" inputMode="decimal" value={eggSaleForm.pricePerCrateMinor} onChange={e=>setEggSaleForm({...eggSaleForm,pricePerCrateMinor:e.target.value})}/></label>
+                  <label className="field"><span>Crates e.g. 0.5 or 2.5</span><NumericInput required min="0.001" step="0.001" value={eggSaleForm.crates} onChange={e=>setEggSaleForm({...eggSaleForm,crates:e.target.value})} inputMode="decimal" /></label>
+                  <label className="field"><span>Price per crate (₦)</span><NumericInput required value={eggSaleForm.pricePerCrateMinor} onChange={e=>setEggSaleForm({...eggSaleForm,pricePerCrateMinor:e.target.value})} /></label>
                   <button disabled={saving}>Record sale</button>
                 </ValidatedForm>
 </ModalForm>
@@ -195,8 +196,8 @@ export default function ProductionPage() {
                 <ModalForm title="Weight record" description="Record the sampled bird count and total sample weight." triggerLabel="Record weight" loading={saving} error={error} onDiscard={() => setWeightForm(form => ({ ...emptyWeight, batchId: form.batchId }))}>
 <ValidatedForm className="inline-form" onSubmit={saveWeight}>
                   <label className="field"><span>Record date</span><input required type="date" value={weightForm.date} onChange={e=>setWeightForm({...weightForm,date:e.target.value})}/></label>
-                  <label className="field"><span>Sampled birds</span><input required min="1" type="number" value={weightForm.sampleQuantity} onChange={e=>setWeightForm({...weightForm,sampleQuantity:e.target.value})}/></label>
-                  <label className="field"><span>Total sample weight (kg)</span><input required min="0.001" step="0.001" type="number" value={weightForm.totalWeightKg} onChange={e=>setWeightForm({...weightForm,totalWeightKg:e.target.value})}/></label>
+                  <label className="field"><span>Sampled birds</span><NumericInput required min="1" value={weightForm.sampleQuantity} onChange={e=>setWeightForm({...weightForm,sampleQuantity:e.target.value})} /></label>
+                  <label className="field"><span>Total sample weight (kg)</span><NumericInput required min="0.001" step="0.001" value={weightForm.totalWeightKg} onChange={e=>setWeightForm({...weightForm,totalWeightKg:e.target.value})} inputMode="decimal" /></label>
                   <label className="field"><span>Notes</span><input value={weightForm.notes} onChange={e=>setWeightForm({...weightForm,notes:e.target.value})}/></label>
                   <button disabled={saving}>Record weight</button>
                 </ValidatedForm>
@@ -211,7 +212,7 @@ export default function ProductionPage() {
                 <h3>Cost-based pricing</h3>
                 <p className="muted">Actual cost comes from the backend bird-cost ledger. Prices are calculated by Spring Boot.</p>
                 <ValidatedForm className="inline-form" onSubmit={async e=>{e.preventDefault(); await loadPricingForBatch(broilerBatchId, pricingForm.quantity, pricingForm.date);}}>
-                  <label className="field"><span>Bird quantity</span><input required min="1" type="number" value={pricingForm.quantity} onChange={e=>setPricingForm({...pricingForm,quantity:e.target.value})}/></label>
+                  <label className="field"><span>Bird quantity</span><NumericInput required min="1" value={pricingForm.quantity} onChange={e=>setPricingForm({...pricingForm,quantity:e.target.value})} /></label>
                   <label className="field"><span>Pricing date</span><input required type="date" value={pricingForm.date} onChange={e=>setPricingForm({...pricingForm,date:e.target.value})}/></label>
                   <button disabled={saving}>Calculate price</button>
                 </ValidatedForm>
@@ -230,8 +231,8 @@ export default function ProductionPage() {
 <ValidatedForm className="inline-form" onSubmit={saveBirdSale}>
                   <label className="field"><span>Sale date</span><input required type="date" value={birdSaleForm.date} onChange={e=>{const date=e.target.value;setBirdSaleForm(form=>({...form,date}));loadBirdSalePopulation(broilerBatchId,date);}}/></label>
                   <div className="field"><span>Available birds on sale date</span><strong aria-live="polite">{birdSalePopulation ? `${Number(birdSalePopulation.currentBirds).toLocaleString()} birds` : "Loading population…"}</strong><small className="muted">The available count is calculated for the selected sale date.</small></div>
-                  <label className="field"><span>Quantity</span><input required min="1" max={birdSalePopulation?.currentBirds ?? undefined} type="number" value={birdSaleForm.quantity} onChange={e=>setBirdSaleForm({...birdSaleForm,quantity:e.target.value})}/>{birdSalePopulation && <small className="muted">{birdSaleForm.quantity && Number(birdSaleForm.quantity)>0 && Number(birdSaleForm.quantity)<=birdSalePopulation.currentBirds ? `${(birdSalePopulation.currentBirds-Number(birdSaleForm.quantity)).toLocaleString()} birds will remain after this sale.` : `Enter 1 to ${Number(birdSalePopulation.currentBirds).toLocaleString()} birds.`}</small>}</label>
-                  <label className="field"><span>Price per bird (₦)</span><input required type="text" inputMode="decimal" value={birdSaleForm.pricePerBirdMinor} onChange={e=>setBirdSaleForm({...birdSaleForm,pricePerBirdMinor:e.target.value})}/></label>
+                  <label className="field"><span>Quantity</span><NumericInput required min="1" max={birdSalePopulation?.currentBirds ?? undefined} value={birdSaleForm.quantity} onChange={e=>setBirdSaleForm({...birdSaleForm,quantity:e.target.value})} />{birdSalePopulation && <small className="muted">{birdSaleForm.quantity && Number(birdSaleForm.quantity)>0 && Number(birdSaleForm.quantity)<=birdSalePopulation.currentBirds ? `${(birdSalePopulation.currentBirds-Number(birdSaleForm.quantity)).toLocaleString()} birds will remain after this sale.` : `Enter 1 to ${Number(birdSalePopulation.currentBirds).toLocaleString()} birds.`}</small>}</label>
+                  <label className="field"><span>Price per bird (₦)</span><NumericInput required value={birdSaleForm.pricePerBirdMinor} onChange={e=>setBirdSaleForm({...birdSaleForm,pricePerBirdMinor:e.target.value})} /></label>
                   <div className="field"><span>Estimated total sale amount</span><strong aria-live="polite">{birdSaleTotalMinor == null ? "Enter a valid quantity and price." : formatMoney(birdSaleTotalMinor, farm.currency)}</strong><small className="muted">Calculated as quantity × price per bird. This is the amount that will be recorded as sale revenue.</small></div>
                   <label className="field"><span>Saved customer</span><select value={birdSaleForm.customerId} onChange={e=>{const id=e.target.value;const customer=customers.find(c=>c.id===id);setBirdSaleForm({...birdSaleForm,customerId:id,customer:customer?.name||""});}}>
                     <option value="">Walk-in sale / no saved customer</option>

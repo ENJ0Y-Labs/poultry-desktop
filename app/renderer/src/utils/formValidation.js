@@ -63,15 +63,15 @@ export function validateForm(form) {
       ? !control.checked
       : control.required && !value) {
       message = `${label} is required.`;
-    } else if (value && control.type === "number") {
-      const number = Number(value);
+    } else if (value && (control.type === "number" || control.dataset.numericInput === "true") && !/₦|\b(amount|price|cost|revenue)\b/i.test(label)) {
+      const number = Number(value.replaceAll(",", ""));
       if (!Number.isFinite(number)) message = `Enter a valid number for ${label.toLowerCase()}.`;
       else if (number < 0 && !control.hasAttribute("min")) message = `${label} cannot be negative.`;
       else if (control.min !== "" && number < Number(control.min)) message = `${label} must be at least ${control.min}.`;
       else if (control.max !== "" && number > Number(control.max)) message = `${label} must be no more than ${control.max}.`;
-      else if (control.validity?.stepMismatch) message = `Enter a valid value for ${label.toLowerCase()}.`;
+      else if (control.step && control.step !== "any") { const step = Number(control.step); const base = control.min !== "" ? Number(control.min) : 0; const quotient = (number - base) / step; if (Math.abs(quotient - Math.round(quotient)) > 1e-8) message = `Enter a valid value for ${label.toLowerCase()}.`; }
     } else if (value && /₦|\b(amount|price|cost|revenue)\b/i.test(label) && control.type !== "number") {
-      try { parseNairaToKobo(value, { allowZero: /purchase cost/i.test(label) }); }
+      try { parseNairaToKobo(value.replaceAll(",", ""), { allowZero: /purchase cost/i.test(label) }); }
       catch (error) { message = error.message; }
     } else if (value && control.type === "email" && control.validity?.typeMismatch) {
       message = `Enter a valid email address for ${label.toLowerCase()}.`;
