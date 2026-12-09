@@ -727,7 +727,7 @@ export default function MyReportsPage({ userId = "" }) {
       const options = references.batches.filter(batch => !allowedTypes || allowedTypes.includes(batch.type));
       return <label className={kind === "batch" ? "placeholder-field-label" : ""} key={key}>{label}
         <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
-          <option value="">{kind === "batchOptional" ? "Farm-wide / no batch" : "Select an active batch"}</option>
+          <option value="">{kind === "batchOptional" ? "Farm-wide / no batch" : `Select an active batch${required ? " (required)" : ""}`}</option>
           {options.map(batch => <option key={batch.id} value={batch.id}>{batch.code} · {batch.type}</option>)}
         </select>
       </label>;
@@ -737,7 +737,7 @@ export default function MyReportsPage({ userId = "" }) {
       const options = references.feedTypes.filter(feed => !selectedBatch || feed.applicableTypes?.includes(selectedBatch.type));
       return <label className="placeholder-field-label" key={key}>{label}
         <select value={fields[key] || ""} onChange={event => { setFields(current => ({ ...current, [key]: event.target.value })); setFormDirty(true); }} required={required}>
-          <option value="">Select an active feed type</option>
+          <option value="">Select an active feed type{required ? " (required)" : ""}</option>
           {options.map(feed => <option key={feed.id} value={feed.id}>{feed.name} · {feed.unit}</option>)}
         </select>
       </label>;
