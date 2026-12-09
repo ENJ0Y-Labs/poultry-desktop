@@ -194,7 +194,7 @@ export default function FeedStockPage() {
 
   async function saveConversion(event, type) {
     event.preventDefault();
-    const raw = event.currentTarget.elements.kgPerUnit.value.trim();
+    const raw = event.currentTarget.elements.kgPerUnit.value.replaceAll(",", "").trim();
     const kgPerUnit = raw === "" ? null : Number(raw);
     if (kgPerUnit !== null && (!Number.isFinite(kgPerUnit) || kgPerUnit <= 0)) {
       setError("Kilograms per unit must be greater than zero, or left blank when unknown.");
