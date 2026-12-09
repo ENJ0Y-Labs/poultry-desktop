@@ -124,10 +124,10 @@ export default function OnboardingWizard({ account, farmForm, setFarmForm, onSav
               <p className="onboarding-eyebrow">STEP 1 · USER PROFILE</p>
               <h1>Welcome to Pomas!</h1><p className="onboarding-subtitle">Let's get to know you.</p>
               <div className="onboarding-avatar" aria-label="Profile initials">{initials}</div>
-              <div className="onboarding-fields">
-                <label>First name<input autoFocus value={progress.firstName} onChange={e => update("firstName", e.target.value)} placeholder="First name" /></label>
-                <label>Family name<input value={progress.familyName} onChange={e => update("familyName", e.target.value)} placeholder="Family name" /></label>
-                <label><span>Email address</span><input value={account?.email || ""} readOnly placeholder="Not provided" /></label><small>Managed through your Pomas account.</small>
+              <div className="onboarding-fields placeholder-form">
+                <label className="placeholder-field-label">First name<input autoFocus value={progress.firstName} onChange={e => update("firstName", e.target.value)} placeholder="First name" /></label>
+                <label className="placeholder-field-label">Family name<input value={progress.familyName} onChange={e => update("familyName", e.target.value)} placeholder="Family name" /></label>
+                <label className="placeholder-field-label"><span>Email address</span><input value={account?.email || ""} readOnly placeholder="Email address not provided" /></label><small>Managed through your Pomas account.</small>
               </div>
               <button className="onboarding-primary" onClick={saveProfileAndContinue} disabled={saving}>{saving ? "SAVING PROFILE…" : "NEXT"} <span>→</span></button>
             </>}
@@ -154,11 +154,11 @@ export default function OnboardingWizard({ account, farmForm, setFarmForm, onSav
                   <button className="onboarding-primary" type="button" onClick={next}>CONTINUE <span>→</span></button>
                 </div>
               ) : (
-                <form className="onboarding-fields" onSubmit={createFarm}>
+                <form className="onboarding-fields placeholder-form" onSubmit={createFarm}>
                   <div className="onboarding-create-label">CREATE NEW FARM</div>
                   <h2>About your farm</h2>
-                  <label>Farm name<input required autoFocus value={farmForm.name} onChange={e => setFarmForm(current => ({ ...current, name: e.target.value }))} placeholder="e.g. Grantino Farms" /></label>
-                  <label>Farm location<input value={farmForm.location} onChange={e => setFarmForm(current => ({ ...current, location: e.target.value }))} placeholder="Town, city or address" /></label>
+                  <label className="placeholder-field-label">Farm name<input required autoFocus value={farmForm.name} onChange={e => setFarmForm(current => ({ ...current, name: e.target.value }))} placeholder="Farm name (required)" /></label>
+                  <label className="placeholder-field-label">Farm location<input value={farmForm.location} onChange={e => setFarmForm(current => ({ ...current, location: e.target.value }))} placeholder="Town, city or address (optional)" /></label>
                   <div className="onboarding-two-fields">
                     <label>Country<input value="Nigeria" readOnly /></label>
                     <label>Currency<input value="₦ Naira (NGN)" readOnly /></label>
