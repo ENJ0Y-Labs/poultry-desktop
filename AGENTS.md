@@ -1723,9 +1723,14 @@ review the error.
 - Earlier wizard steps validate only their visible controls and advance to the next step; only the final review step may invoke the existing submit callback. Preserve textarea Enter as a newline and keep modal discard/recovery behavior unchanged.
 - Cover the combined `ModalForm` + `MultiStepForm` event path in `Modal.test.jsx`, not only the wizard component in isolation. See `docs/multi-step-forms.md`.
 
+## Numeric input and chart formatting (Issue #412)
+
+- Render quantity, count, weight, and monetary entry fields with the shared `NumericInput` component. It displays grouped thousands separators when not being edited, but emits an ungrouped numeric string to existing form state and API conversion code. Never store commas or formatted strings in domain/API values.
+- Preserve decimal precision and each field's min, max, step, required, and disabled constraints. Shared form validation must apply numeric constraints to formatted text controls.
+- Format numeric chart axis ticks and tooltip values with `formatChartNumber`; keep money charts on the configured-currency formatter. These are presentation-only changes. See `docs/charting-and-analytics.md` and `docs/numeric-formatting.md`.
 
 ## Theme-aware chart hover tooltips (Issue #413)
 
-- Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. The default Recharts tooltip uses its own fixed visual defaults and does not follow Pomas theme tokens consistently.
-- Keep tooltip surface, border, and text tied to `--panel-raised`, `--border`, and `--text` in `styles.css`. Reuse the shared formatter for currency, counts, and units; do not duplicate tooltip markup or hardcode theme colors in chart components.
-- Add regression coverage for each chart family that previously omitted custom tooltip content. See `docs/charting-and-analytics.md`.
+- Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. Do not leave the default Recharts tooltip active on any chart type, including scatter charts.
+- Keep tooltip surface, border, and text tied to the semantic theme tokens `--panel-raised`, `--border`, and `--text`. Reuse the shared formatter for currency, counts, and units; do not duplicate tooltip markup or hardcode theme colors in chart components.
+- Add regression coverage for chart families that previously omitted custom tooltip content. See `docs/charting-and-analytics.md`.
