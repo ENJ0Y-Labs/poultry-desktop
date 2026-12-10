@@ -42,6 +42,7 @@ export default function FeedStockPage() {
   const [usageHistoryError, setUsageHistoryError] = useState("");
   const [usageFilters, setUsageFilters] = useState({ batchId: "", feedTypeId: "", from: "", to: "" });
   const [usageOffset, setUsageOffset] = useState(0);
+  const [usageReloadKey, setUsageReloadKey] = useState(0);
   const usageLimit = 20;
   const activeBatches = batches.filter(batch => batch.status === "ACTIVE");
   const usageBatch = activeBatches.find(batch => batch.id === feedUsageForm.batchId);
@@ -100,24 +101,19 @@ export default function FeedStockPage() {
       })
       .finally(() => { if (active) setUsageHistoryLoading(false); });
     return () => { active = false; };
-  }, [usageFilters, usageOffset]);
+  }, [usageFilters, usageOffset, usageReloadKey]);
 
   useEffect(() => {
     const refreshUsage = event => {
-      if (String(event?.detail?.path || "").includes("/feed/batches/") && String(event?.detail?.path || "").endsWith("/usage")) {
+      const path = String(event?.detail?.path || "");
+      if (path.includes("/feed/batches/") && path.endsWith("/usage")) {
         setUsageOffset(0);
-        feedApi.usageHistory({ ...usageFilters, limit: usageLimit, offset: 0 })
-          .then(result => {
-            setUsageHistory(Array.isArray(result?.items) ? result.items : []);
-            setUsageHistoryTotal(Number(result?.total || 0));
-            setUsageHistoryError("");
-          })
-          .catch(loadError => setUsageHistoryError(loadError.message || "Could not refresh feed usage history."));
+        setUsageReloadKey(value => value + 1);
       }
     };
     window.addEventListener("pomas:data-mutated", refreshUsage);
     return () => window.removeEventListener("pomas:data-mutated", refreshUsage);
-  }, [usageFilters]);
+  }, []);
 
   function feedProductLabel(type) {
     const brand = type.brand ? ` · ${type.brand}` : "";
@@ -375,13 +371,13 @@ export default function FeedStockPage() {
               <label className="field"><span>To</span><input type="date" value={usageFilters.to} onChange={event => { setUsageFilters(filters => ({ ...filters, to: event.target.value })); setUsageOffset(0); }}/></label>
               <button type="button" className="secondary-button" onClick={() => { setUsageFilters({ batchId: "", feedTypeId: "", from: "", to: "" }); setUsageOffset(0); }}>Clear filters</button>
             </div>
-            <DataTable caption="Recent feed usage" loading={usageHistoryLoading} error={usageHistoryError} onRetry={() => setUsageOffset(value => value)} columns={[
+            <DataTable caption="Recent feed usage" loading={usageHistoryLoading} error={usageHistoryError} onRetry={() => setUsageReloadKey(value => value + 1)} filtered={Boolean(usageFilters.batchId || usageFilters.feedTypeId || usageFilters.from || usageFilters.to)} emptyMessage={usageFilters.batchId || usageFilters.feedTypeId || usageFilters.from || usageFilters.to ? "No feed usage matches these filters." : "No feed usage recorded yet."} columns={[
               { key: "usageDate", label: "Usage date" },
               { key: "batchCode", label: "Batch" },
               { key: "feedTypeName", label: "Feed product", render: row => row.brand ? `${row.feedTypeName} · ${row.brand}` : row.feedTypeName },
               { key: "quantityMilli", label: "Quantity", render: row => `${feedQuantity(row.quantityMilli)} ${row.unit}` },
               { key: "createdAt", label: "Recorded at", render: row => row.createdAt ? new Date(row.createdAt).toLocaleString() : "—" },
-            ]} rows={usageHistory} emptyMessage={usageHistoryLoading ? "Loading feed usage…" : usageHistoryError ? "Feed usage could not be loaded." : "No feed usage matches these filters."}/>
+            ]} rows={usageHistory}/>
             <div className="table-pagination">
               <span className="muted">Showing {usageHistoryTotal === 0 ? 0 : usageOffset + 1}–{Math.min(usageOffset + usageHistory.length, usageHistoryTotal)} of {usageHistoryTotal}</span>
               <button type="button" className="secondary-button" disabled={usageOffset === 0 || usageHistoryLoading} onClick={() => setUsageOffset(value => Math.max(0, value - usageLimit))}>Previous</button>
