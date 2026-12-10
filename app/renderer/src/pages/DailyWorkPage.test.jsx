@@ -34,7 +34,6 @@ describe("DailyWorkPage feed workflow ownership", () => {
       feedQuantity: value => String(Number(value) / 1000),
       dataLoadError: "",
       retryData: vi.fn(),
-      error: "",
     };
     render(
       <NavigationContext.Provider value={{ activePage: "daily-work", activeTab: "daily-record" }}>
