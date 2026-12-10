@@ -976,9 +976,6 @@ describe("App", () => {
     await waitFor(() => expect(window.location.hash).toBe(
       "#daily-work/daily-record/batchId=layer-1/date=2026-10-25"
     ));
-    dashboardNav();
-    fireEvent.click(await screen.findByRole("button", { name: "Daily Work" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Save daily notes" }));
     const dailyRecordDialog = screen.getByRole("dialog", { name: "Daily record" });
     expect(within(dailyRecordDialog).getByLabelText("Batch")).toHaveValue("layer-1");
     expect(within(dailyRecordDialog).getByLabelText("Date")).toHaveValue("2026-10-25");
@@ -1139,6 +1136,8 @@ describe("App", () => {
     expect(within(feedUsageDialog).getByRole("combobox", { name: "Feed type" })).toHaveValue("feed-layer");
     fireEvent.click(within(feedUsageDialog).getByRole("button", { name: "Close dialog" }));
 
+    dashboardNav();
+    fireEvent.click(await screen.findByRole("button", { name: "Daily Work" }));
     fireEvent.click(await screen.findByRole("button", { name: "Save daily notes" }));
     const dailyRecordDialog = await screen.findByRole("dialog", { name: "Daily record" });
     expect(within(dailyRecordDialog).getByRole("combobox", { name: "Batch" })).toHaveValue("layer-1");
