@@ -564,4 +564,53 @@ class FeedManagementIntegrationTest {
         farmService.create(new FarmCreateRequest(
                 "Grantino Farms", "Port Harcourt", "Africa/Lagos", "NGN"));
     }
+
+    @Test
+    void feedUsageHistoryIsFarmScopedFilteredNewestFirstAndBounded() {
+        setupFarm();
+        var house = houseService.create(new HouseCreateRequest("Usage History House", "UHH1", null));
+        var layer = batchService.create(new BatchCreateRequest(
+                "LAYER", LocalDate.of(2026,1,1), house.id(), 100, null, 1_000_000L));
+        var broiler = batchService.create(new BatchCreateRequest(
+                "BROILER", LocalDate.of(2026,1,1), house.id(), 100, null, 1_000_000L));
+        var type = feedService.createType(new FeedTypeCreateRequest(
+                "Usage History Feed", "kg", "BOTH", BigDecimal.ONE));
+        feedService.purchase(new FeedPurchaseRequest(
+                type.id(), null, LocalDate.of(2026,1,1), new BigDecimal("20"), "kg", 200_000L));
+        feedService.use(layer.id(), new FeedUsageRequest(
+                type.id(), LocalDate.of(2026,1,2), new BigDecimal("1"), "kg", "Layer morning"));
+        feedService.use(broiler.id(), new FeedUsageRequest(
+                type.id(), LocalDate.of(2026,1,3), new BigDecimal("2"), "kg", "Broiler morning"));
+
+        @SuppressWarnings("unchecked")
+        List<FeedUsageHistoryResponse> all = (List<FeedUsageHistoryResponse>) feedService
+                .usageHistory(null, null, null, null, 20, 0).get("items");
+        assertThat(all).hasSize(2);
+        assertThat(all.get(0).batchId()).isEqualTo(broiler.id());
+        assertThat(all.get(0).batchCode()).isEqualTo(broiler.code());
+        assertThat(all.get(0).feedTypeName()).isEqualTo("Usage History Feed");
+        assertThat(all.get(0).quantityMilli()).isEqualTo(2_000L);
+
+        @SuppressWarnings("unchecked")
+        List<FeedUsageHistoryResponse> filtered = (List<FeedUsageHistoryResponse>) feedService
+                .usageHistory(layer.id(), type.id(), LocalDate.of(2026,1,2),
+                        LocalDate.of(2026,1,2), 20, 0).get("items");
+        assertThat(filtered).hasSize(1);
+        assertThat(filtered.get(0).batchId()).isEqualTo(layer.id());
+
+        var firstPage = feedService.usageHistory(null, null, null, null, 1, 0);
+        assertThat(firstPage.get("total")).isEqualTo(2);
+        assertThat(firstPage.get("hasMore")).isEqualTo(true);
+        @SuppressWarnings("unchecked")
+        List<FeedUsageHistoryResponse> firstItems = (List<FeedUsageHistoryResponse>) firstPage.get("items");
+        assertThat(firstItems).hasSize(1);
+
+        assertThatThrownBy(() -> feedService.usageHistory(null, null, null, null, 101, 0))
+                .hasMessage("Feed usage history supports page sizes from 1 to 100 and offsets up to 100000.");
+        assertThatThrownBy(() -> feedService.usageHistory(null, null,
+                LocalDate.of(2026,1,4), LocalDate.of(2026,1,3), 20, 0))
+                .hasMessage("The feed usage start date must be on or before the end date.");
+    }
+
+
 }

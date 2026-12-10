@@ -10,7 +10,7 @@ const actionGroups = [
       { id: "daily-record", label: "Daily record", description: "Record notes and water", page: "daily-work", tab: "daily-record", requiresBatch: true },
       { id: "mortality", label: "Mortality", description: "Record birds that died", page: "daily-work", tab: "mortality", requiresBatch: true },
       { id: "culling", label: "Culling", description: "Record birds removed", page: "daily-work", tab: "culling", requiresBatch: true },
-      { id: "feed-usage", label: "Feed usage", description: "Record feed given to a batch", page: "daily-work", tab: "daily-record", requiresBatch: true, requiresApplicableFeed: true },
+      { id: "feed-usage", label: "Feed usage", description: "Record and review feed consumption", page: "feed-stock", tab: "feed", requiresBatch: true, requiresApplicableFeed: true },
     ],
   },
   {

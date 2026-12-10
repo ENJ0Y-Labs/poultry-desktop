@@ -14,7 +14,7 @@ The issue was opened without a description or acceptance criteria. Findings belo
 | Population count adjustments | Flocks → Batch dashboard | Dedicated append-only physical-count adjustment history is visible for the selected batch. |
 | Batch lifecycle and houses | Flocks → Batches / Houses | Batch rows remain visible, including historical/cancelled statuses; house details expose related batch history. |
 | Feed purchases | Feed & Stock → Purchases | Farm-scoped, newest-first purchase history is displayed. Opening-stock history is separate by design. |
-| Feed usage and remaining stock | Feed & Stock → Feed & usage; Daily Work | Stock is summarized from the FIFO ledger; usage is entered against a batch/day. The ledger remains authoritative. |
+| Feed usage and remaining stock | Feed & Stock → Feed & usage | Feed consumption is entered and reviewed in one farm-scoped, newest-first history backed by bounded server-side pagination. Daily Work may display feed rows from a selected daily-record response as read-only historical context. The existing FIFO ledger remains authoritative. |
 | Non-feed inventory purchases and movements | Feed & Stock → Other stock → Inventory item → View; or movement form after selecting an item | A movement history can be opened for an individual item. There is no farm-wide movement/purchase history table on the page, so users must know which item to open to trace a purchase. |
 | Health, drugs/treatments, vaccinations | Health | Three separate history tables share a selected batch. Historical batches can be selected. |
 | Egg collections and egg sales | Production → Egg production | Separate date-range tables; good/cracked egg quantities and sales remain distinct. |
@@ -61,7 +61,7 @@ The issue was opened without a description or acceptance criteria. Findings belo
 
 - Health records, drug/treatment records, and vaccination records each have a history table and shared batch context.
 - Egg collections, egg sales, meat-bird weight records, and bird sales have separate tables controlled by the production date range.
-- Feed purchases have a dedicated newest-first history; opening feed stock is deliberately shown separately.
+- Feed purchases have a dedicated newest-first history; opening feed stock is deliberately shown separately. Feed usage has its own bounded newest-first history and entry form in Feed & Stock → Feed & usage.
 - Sales and expenses have dedicated ledgers; customer details show customer-specific sales history.
 - Physical population adjustments and house-related batch history are visible from Flocks.
 - Audit rows expose details and snapshots without editing the immutable source events.
@@ -82,3 +82,10 @@ The issue was opened without a description or acceptance criteria. Findings belo
 - Confirm history views are read-only and do not expose destructive actions for posted records.
 - Preserve void/reversal and append-only audit semantics. Never delete or rewrite posted farm transactions to make history look tidy.
 - Test with disposable farm data and include empty, one-record, and multi-record histories.
+
+
+## Issue #441 — Feed usage single workflow
+
+Feed consumption entry and review now belong to Feed & Stock → Feed & usage, beside feed types, purchases, and stock. Daily Work no longer offers a second feed-usage write form. Its daily-record response and read-only historical feed summary remain available so existing daily records, reports, worker submissions, audit history, and exports are not discarded.
+
+The Feed & usage page requests the latest 20 entries by default. Batch, feed type, and date-range filters are sent to the backend; pagination is bounded and ordered by usage date, creation timestamp, and transaction ID descending. The read-only endpoint joins usage to batches and feed types within the active farm. It does not create a new ledger or alter FIFO costing. Successful usage writes refresh both the usage history and stock summary through the existing mutation event.

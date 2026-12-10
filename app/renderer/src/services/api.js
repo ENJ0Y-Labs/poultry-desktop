@@ -235,6 +235,13 @@ export const feedApi = {
   createOpeningBalance: (data) => request("/feed/opening-balances", { method: "POST", body: JSON.stringify(data) }),
   purchase: (data) => request("/feed/purchases", { method: "POST", body: JSON.stringify(data) }),
   purchases: () => request("/feed/purchases"),
+  usageHistory: (params = {}) => {
+    const query = new URLSearchParams();
+    for (const key of ["batchId", "feedTypeId", "from", "to", "limit", "offset"]) {
+      if (params[key] !== undefined && params[key] !== null && params[key] !== "") query.set(key, String(params[key]));
+    }
+    return request("/feed/usage" + (query.toString() ? "?" + query.toString() : ""));
+  },
   inventory: (asOf) => request("/feed/inventory" + (asOf ? "?asOf=" + asOf : "")),
   use: (batchId, data) => request("/feed/batches/" + batchId + "/usage", { method: "POST", body: JSON.stringify(data) }),
   batchCost: (batchId, asOf) => request("/feed/batches/" + batchId + "/cost" + (asOf ? "?asOf=" + asOf : "")),
