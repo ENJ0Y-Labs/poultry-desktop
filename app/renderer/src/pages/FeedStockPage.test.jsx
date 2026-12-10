@@ -305,4 +305,40 @@ describe("FeedStockPage", () => {
     expect(context.purchaseFeed).toHaveBeenCalledTimes(1);
   });
 
+
+  it("shows recent feed usage with the batch, product, quantity and recorded time", async () => {
+    feedApi.usageHistory.mockResolvedValue({
+      items: [{
+        id: "usage-1", batchId: "batch-1", batchCode: "L-2026-001",
+        feedTypeId: "feed-1", feedTypeName: "Layer Mash", brand: "Hybrid",
+        usageDate: "2026-12-09", quantityMilli: 12500, unit: "bag",
+        reason: "Morning feeding", createdAt: "2026-12-09T08:30:00Z",
+      }],
+      total: 1, limit: 20, offset: 0, hasMore: false,
+    });
+    const context = {
+      ...contextValue,
+      batches: [{ id: "batch-1", code: "L-2026-001", type: "LAYER", status: "ACTIVE" }],
+      feedTypes: [{ id: "feed-1", name: "Layer Mash", brand: "Hybrid", unit: "bag", status: "ACTIVE", applicableTypes: ["LAYER"] }],
+    };
+    render(
+      <NavigationContext.Provider value={{ activePage: "feed-stock", activeTab: "feed" }}>
+        <FarmManagerContext.Provider value={context}>
+          <FeedStockPage />
+        </FarmManagerContext.Provider>
+      </NavigationContext.Provider>
+    );
+
+    expect(await screen.findByRole("table", { name: "Recent feed usage" })).toBeInTheDocument();
+    expect(screen.getByText("L-2026-001")).toBeInTheDocument();
+    expect(screen.getByText("Layer Mash · Hybrid")).toBeInTheDocument();
+    expect(screen.getByText("12.5 bag")).toBeInTheDocument();
+    expect(feedApi.usageHistory).toHaveBeenCalledWith({
+      batchId: "", feedTypeId: "", from: "", to: "", limit: 20, offset: 0,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Record feed usage" }));
+    expect(screen.getByRole("dialog", { name: "Record feed usage" })).toBeInTheDocument();
+  });
+
+
 });
