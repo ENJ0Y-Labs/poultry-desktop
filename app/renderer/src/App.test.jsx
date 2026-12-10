@@ -1132,8 +1132,8 @@ describe("App", () => {
 
     dashboardNav();
     await chooseQuickAction(/^Feed usage/);
-    expect(window.location.hash).toContain("daily-work/daily-record");
-    const feedUsageDialog = await screen.findByRole("dialog", { name: "Feed usage" });
+    expect(window.location.hash).toContain("feed-stock/feed");
+    const feedUsageDialog = await screen.findByRole("dialog", { name: "Record feed usage" });
     expect(within(feedUsageDialog).getByRole("combobox", { name: "Feed type" })).toHaveValue("feed-layer");
     fireEvent.click(within(feedUsageDialog).getByRole("button", { name: "Close dialog" }));
 
