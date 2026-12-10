@@ -1749,8 +1749,9 @@ review the error.
 
 ## Theme-aware chart hover tooltips (Issue #413)
 
-- Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. Do not leave the default Recharts tooltip active on any chart type, including scatter charts.
+- Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. Do not leave the default Recharts tooltip active on any chart type, including scatter charts and ProductionTrendChart (HDP / average-weight trends).
 - Keep tooltip surface, border, and text tied to the semantic theme tokens `--panel-raised`, `--border`, and `--text`. Reuse the shared formatter for currency, counts, and units; do not duplicate tooltip markup or hardcode theme colors in chart components.
+- Production trend line dots and active dots must explicitly set both fill and stroke to the series theme colour. Never rely on Recharts default white dot fills.
 - Add regression coverage for chart families that previously omitted custom tooltip content. See `docs/charting-and-analytics.md`.
 
 
