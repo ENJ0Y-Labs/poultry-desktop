@@ -976,7 +976,7 @@ describe("App", () => {
     await waitFor(() => expect(window.location.hash).toBe(
       "#daily-work/daily-record/batchId=layer-1/date=2026-10-25"
     ));
-    const dailyRecordDialog = await screen.findByRole("dialog", { name: "Daily record" });
+    const dailyRecordDialog = screen.getByRole("dialog", { name: "Daily record" });
     expect(within(dailyRecordDialog).getByLabelText("Batch")).toHaveValue("layer-1");
     expect(within(dailyRecordDialog).getByLabelText("Date")).toHaveValue("2026-10-25");
   });
