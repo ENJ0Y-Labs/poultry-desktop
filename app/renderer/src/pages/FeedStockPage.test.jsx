@@ -6,7 +6,6 @@ vi.mock("../services/api.js", () => ({
   feedApi: {
     openingBalances: vi.fn().mockResolvedValue([]),
     purchases: vi.fn().mockResolvedValue([]),
-  usageHistory: vi.fn().mockResolvedValue({ items: [], total: 0, limit: 20, offset: 0, hasMore: false }),
     usageHistory: vi.fn().mockResolvedValue({ items: [], total: 0, limit: 20, offset: 0, hasMore: false }),
     createOpeningBalance: vi.fn().mockResolvedValue({}),
     updateConversion: vi.fn().mockResolvedValue({}),
