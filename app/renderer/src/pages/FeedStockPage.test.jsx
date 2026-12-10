@@ -6,6 +6,8 @@ vi.mock("../services/api.js", () => ({
   feedApi: {
     openingBalances: vi.fn().mockResolvedValue([]),
     purchases: vi.fn().mockResolvedValue([]),
+  usageHistory: vi.fn().mockResolvedValue({ items: [], total: 0, limit: 20, offset: 0, hasMore: false }),
+    usageHistory: vi.fn().mockResolvedValue({ items: [], total: 0, limit: 20, offset: 0, hasMore: false }),
     createOpeningBalance: vi.fn().mockResolvedValue({}),
     updateConversion: vi.fn().mockResolvedValue({}),
     updateType: vi.fn().mockResolvedValue({}),
@@ -30,6 +32,10 @@ const contextValue = {
   feedTypes: [],
   setFeedTypes: vi.fn(),
   feedInventory: [],
+  feedUsageForm: { batchId: "", feedTypeId: "", usageDate: "2026-12-10", quantity: "", unit: "bag", reason: "" },
+  setFeedUsageForm: vi.fn(),
+  useFeed: vi.fn(),
+  feedUsageModalSignal: 0,
   feedTypeForm: {
     name: "", brand: "", packagingName: "", packageWeightKg: "",
     unit: "bag", kgPerUnit: "", applicableTypes: ["LAYER", "BROILER", "TURKEY"],
