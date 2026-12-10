@@ -329,9 +329,10 @@ describe("FeedStockPage", () => {
       </NavigationContext.Provider>
     );
 
-    expect(await screen.findByRole("table", { name: "Recent feed usage" })).toBeInTheDocument();
-    expect(screen.getByText("L-2026-001")).toBeInTheDocument();
-    expect(screen.getByText("Layer Mash · Hybrid")).toBeInTheDocument();
+    const usageTable = await screen.findByRole("table", { name: "Recent feed usage" });
+    expect(usageTable).toBeInTheDocument();
+    expect(within(usageTable).getByText("L-2026-001")).toBeInTheDocument();
+    expect(within(usageTable).getByText("Layer Mash · Hybrid")).toBeInTheDocument();
     expect(screen.getByText("12.5 bag")).toBeInTheDocument();
     expect(feedApi.usageHistory).toHaveBeenCalledWith({
       batchId: "", feedTypeId: "", from: "", to: "", limit: 20, offset: 0,
