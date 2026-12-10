@@ -10,6 +10,7 @@ import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 // eslint-disable-next-line no-unused-vars
 import DateRangeFilter from "../components/DateRangeFilter.jsx";
 import { calculatePeriodProfitMinor } from "../utils/reportMetrics.js";
+import { formatEggQuantity } from "../utils/eggFormatting.js";
 // eslint-disable-next-line no-unused-vars
 import ProductionTrendChart from "../components/ProductionTrendChart.jsx";
 import { rememberLastBatchId } from "../utils/farmUx.js";
@@ -23,7 +24,7 @@ import MetricHelp from "../components/MetricHelp.jsx";
 import { FinancialAnalytics, FlockAnalytics } from "../components/AnalyticsCharts.jsx";
 
 export default function ReportsPage() {
-  const { formatMoney, formatQuantity, formatPercent, formatKg, formatMetric, formatCount, feedQuantity, farm, houses, batches, selectedBatchId, setSelectedBatchId, farmReport, batchReport, dateRange, setDateRange, applicationSettings, loadReport, loadBatchReport, exportCsv, exportPdf, reportLoading, batchReportLoading, reportExporting, dataLoadError, retryData } = useContext(FarmManagerContext);
+  const { formatMoney, formatQuantity, formatPercent, formatKg, formatMetric, formatCount, feedQuantity, crateSize, farm, houses, batches, selectedBatchId, setSelectedBatchId, farmReport, batchReport, dateRange, setDateRange, applicationSettings, loadReport, loadBatchReport, exportCsv, exportPdf, reportLoading, batchReportLoading, reportExporting, dataLoadError, retryData } = useContext(FarmManagerContext);
   const [reportHouseId, setReportHouseId] = useState("");
   const visibleBatches = batches.filter(batch => batch.status !== "CANCELLED" && (!reportHouseId || batch.houseId === reportHouseId));
   const selectedBatchIsVisible = visibleBatches.some(batch => batch.id === selectedBatchId);
@@ -115,8 +116,8 @@ export default function ReportsPage() {
               <div className="subsection"><h3>Production</h3>
                 {batchReport.production?.type === "LAYER" ? <>
                   <div className="dashboard-list">
-                    <div><span>Good eggs collected (period)</span><strong>{batchReport.period?.eggsGood ?? "—"}</strong></div>
-                    <div><span>Egg inventory</span><strong>{batchReport.production.eggInventory?.goodRemaining ?? "—"}</strong></div>
+                    <div><span>Good eggs collected (period)</span><strong>{formatEggQuantity(batchReport.period?.eggsGood, crateSize)}</strong></div>
+                    <div><span>Egg inventory</span><strong>{formatEggQuantity(batchReport.production.eggInventory?.goodRemaining, crateSize)}</strong></div>
                     <div><span>Good egg rate</span><strong>{formatPercent(batchReport.production.eggQuality?.goodRatePercent)}</strong></div>
                   </div>
                 </> : <>
@@ -188,13 +189,13 @@ const COMPARISON_METRICS = [
   { key: "feedCostMinor", label: "Feed cost", unit: "__CURRENCY__", kind: "money" },
   { key: "averageWeightKg", label: "Average weight at period end", unit: "kg", kind: "kg", types: ["BROILER", "TURKEY"] },
   { key: "fcr", label: "FCR (batch-to-date)", unit: "kg feed / kg gain", kind: "metric", types: ["BROILER", "TURKEY"] },
-  { key: "eggProduction", label: "Eggs collected", unit: "eggs in period", kind: "count", types: ["LAYER"] },
+  { key: "eggProduction", label: "Eggs collected", unit: "crates / loose eggs in period", kind: "eggQuantity", types: ["LAYER"] },
   { key: "revenueMinor", label: "Revenue", unit: "__CURRENCY__", kind: "money" },
   { key: "expensesMinor", label: "Expenses", unit: "__CURRENCY__", kind: "money" },
   { key: "profitMinor", label: "Profit", unit: "__CURRENCY__", kind: "money" },
 ];
 
-export function BatchComparison({ batches, houses, dateRange, setDateRange, farm, applicationSettings, formatMoney, formatKg, formatMetric, formatCount, formatPercent, feedQuantity }) {
+export function BatchComparison({ crateSize, batches, houses, dateRange, setDateRange, farm, applicationSettings, formatMoney, formatKg, formatMetric, formatCount, formatPercent, feedQuantity }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [houseFilter, setHouseFilter] = useState("ALL");
@@ -257,6 +258,7 @@ export function BatchComparison({ batches, houses, dateRange, setDateRange, farm
     if (value == null || !Number.isFinite(Number(value))) return "—";
     switch (metric.kind) {
       case "count": return formatCount(value);
+      case "eggQuantity": return formatEggQuantity(value, crateSize);
       case "percent": return formatPercent(value);
       case "quantity": return feedQuantity(value);
       case "money": return formatMoney(value, farm.currency);
