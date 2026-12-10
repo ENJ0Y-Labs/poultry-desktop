@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
 
 @Service
 public class FeedService {
@@ -260,6 +261,30 @@ public class FeedService {
 
     public List<FeedPurchaseHistoryResponse> purchaseHistory() {
         return repository.findPurchaseHistory(repository.farmId());
+    }
+
+    public Map<String, Object> usageHistory(String batchId, String feedTypeId,
+                                           LocalDate from, LocalDate to, int limit, int offset) {
+        String farmId = repository.farmId();
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_USAGE_RANGE",
+                    "The feed usage start date must be on or before the end date.");
+        }
+        if (limit < 1 || limit > 100 || offset < 0 || offset > 100_000) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_USAGE_PAGE",
+                    "Feed usage history supports page sizes from 1 to 100 and offsets up to 100000.");
+        }
+        if (batchId != null && !farmId.equals(repository.batchFarmId(batchId))) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "BATCH_NOT_FOUND", "Batch not found.");
+        }
+        if (feedTypeId != null && !farmId.equals(repository.typeFarmId(feedTypeId))) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "FEED_TYPE_NOT_FOUND", "Feed type not found.");
+        }
+        List<FeedUsageHistoryResponse> items = repository.findUsageHistory(
+                farmId, batchId, feedTypeId, from, to, limit, offset);
+        int total = repository.countUsageHistory(farmId, batchId, feedTypeId, from, to);
+        return Map.of("items", items, "limit", limit, "offset", offset, "total", total,
+                "hasMore", offset + items.size() < total);
     }
 
     public List<FeedInventoryResponse> inventory(LocalDate asOf) {
