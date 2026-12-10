@@ -4,8 +4,8 @@
 
 1. Dashboard: farm metrics, attention items, and recent audit activity.
 2. Flocks: batch dashboard, batches, houses/pens, and bird-cost controls.
-3. Daily Work: daily records, feed usage, mortality, culling, and water.
-4. Feed & Stock: feed definitions, purchases, remaining feed stock, suppliers, and non-feed inventory. Daily feed consumption is entered in Daily Work and still uses the authoritative FIFO feed ledger.
+3. Daily Work: daily records, mortality, culling, and water.
+4. Feed & Stock: feed definitions, feed usage and recent usage history, purchases, remaining feed stock, suppliers, and non-feed inventory. Feed consumption is recorded and reviewed here against the authoritative FIFO feed ledger.
 5. Health: health records, drugs, and vaccinations.
 6. Production: layer egg workflows and broiler weight/growth and sales workflows.
 7. Sales & Money: customers, the common sales ledger, and expenses.
@@ -18,9 +18,9 @@
 - The current page and subpage are stored in the URL hash, for example `#daily-work/mortality` or `#feed-stock/suppliers`.
 - Back/forward and direct hash navigation are supported.
 - The saved start page is applied after application settings load, unless the app is opened with an explicit route hash. Import / Export is a routable destination but is intentionally not an available saved start page; the saved start-page allow-list remains aligned across Settings, backend validation, and the database constraint.
-- Daily Work has separate Daily record, Mortality, Culling, and Water tabs. The Daily record tab uses one selected batch/date for notes and feed usage; feed usage remains a separate transaction in the authoritative FIFO feed ledger.
+- Daily Work has separate Daily record, Mortality, Culling, and Water tabs. The Daily record tab uses one selected batch/date for notes and water. Historical feed usage remains visible in the daily-record response where applicable, but new feed transactions are entered only in Feed & Stock.
 - Health has separate Health records, Drugs & treatments, and Vaccination tabs. All three tabs share one Health-page selected batch, chosen outside the record-entry modals. Changing a form batch only changes the target of that new record; it must not change the history context. Opening Health or changing its selected batch loads all three histories for that batch. Successful health-history CSV imports invalidate the visible Health history, and returning to Health always loads current records.
-- Feed & Stock has separate Feed & usage, Purchases, Other stock, and Suppliers tabs. The Feed & usage tab manages feed types and stock visibility; daily consumption is recorded from Daily Work. Purchases includes the purchase form and a farm-scoped, newest-first history of recorded purchases; opening stock remains a separate ledger. Purchases includes the purchase form and a farm-scoped, newest-first history of recorded purchases; opening stock remains a separate ledger.
+- Feed & Stock has separate Feed & usage, Purchases, Other stock, and Suppliers tabs. The Feed & usage tab manages feed types, stock visibility, feed consumption entry, and recent feed usage history. Purchases includes the purchase form and a farm-scoped, newest-first history of recorded purchases; opening stock remains a separate ledger. Purchases includes the purchase form and a farm-scoped, newest-first history of recorded purchases; opening stock remains a separate ledger.
 - Supplier records are loaded and managed through the existing supplier API; feed purchases can reference a registered supplier.
 - The connection indicator probes the backend health endpoint and refreshes periodically. It reports healthy status only when the backend responds successfully and reports a valid database schema.
 - The API base can be configured with `VITE_API_BASE_URL` or the desktop bridge's `getApiBaseUrl`. The production browser workspace is served by Spring Boot and uses its own origin for same-origin API requests; Vite development keeps its explicit loopback API fallback.
@@ -34,7 +34,7 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 
 ## Farm dashboard presentation
 - Keep the dashboard focused on farm status, attention, and recent activity. Do not render a second page-level Quick actions grid; task shortcuts belong in the single global Quick actions menu in the top bar.
-- The global Quick actions menu is the single entry point for common tasks: daily record, mortality, culling, feed usage, egg collection, vaccination, health event, feed purchase, sale, expense, inventory item, and stock movement. Show batch-dependent actions only when a compatible active batch is available. Egg collection is available whenever an active Layer batch exists; prefer the selected active Layer batch, otherwise use the first active Layer batch and route with that batch ID. Show feed and inventory actions only when their required active records and stock exist.
+- The global Quick actions menu is the single entry point for common tasks: daily record, mortality, culling, feed usage, egg collection, vaccination, health event, feed purchase, sale, expense, inventory item, and stock movement. Feed usage routes to Feed & Stock → Feed & usage and opens the same form used by that page. Show batch-dependent actions only when a compatible active batch is available. Egg collection is available whenever an active Layer batch exists; prefer the selected active Layer batch, otherwise use the first active Layer batch and route with that batch ID. Show feed and inventory actions only when their required active records and stock exist.
 - Quick action routes must preserve the batch context actually used by the workflow and open the existing form. Do not create duplicate forms, duplicate business logic, or alternate API paths for quick actions.
 
 - The farm dashboard provides the shared reporting-period selector used by farm and batch reports. Preset dates are derived from the farm's IANA timezone and the active application date-format preference.
@@ -239,3 +239,12 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 - Daily feed consumption and Mortality trends occupy the two equal-width columns beneath it, in that order.
 - At the analytics grid's narrow-layout breakpoint, all three panels stack vertically.
 - Keep the date range shared by both charts. This is a presentation-only layout change; preserve the existing batch selection, feed-type selection, data loading, and chart calculations.
+
+
+## Feed usage ownership and recent history (Issue #441)
+
+- Feed consumption is entered and reviewed only in Feed & Stock → Feed & usage. Daily Work keeps daily notes, water, mortality, and culling entry; its saved daily-record response may continue to display historical feed usage read-only.
+- The Feed & usage tab shows a Record feed usage action and a Recent feed usage table on the same screen. The table is newest-first, defaults to 20 rows, and uses bounded server-side pagination.
+- Batch, feed type, and inclusive date filters are applied by the backend and remain scoped to the active farm. The server orders by usage date, recorded timestamp, then transaction ID to make ties deterministic.
+- Successful usage writes invalidate and refresh recent usage and inventory. Failed writes do not create history rows. The existing POST /feed/batches/{batchId}/usage path and FIFO ledger remain the only write/costing path.
+- Quick actions route to the Feed & Stock form with the selected active batch context. They must not create another form or write path.
