@@ -12,6 +12,7 @@ import { FarmManagerContext } from "../components/FarmManagerContext.jsx";
 import { ModalForm } from "../components/Modal.jsx";
 import { todayLocalDate } from "../utils/farmUx.js";
 import { calculateBirdSaleTotalMinor } from "../utils/moneyInput.js";
+import { formatEggQuantity } from "../utils/eggFormatting.js";
 // eslint-disable-next-line no-unused-vars
 import EmptyState from "../components/EmptyState.jsx";
 // eslint-disable-next-line no-unused-vars
@@ -88,9 +89,9 @@ export default function ProductionPage() {
                 <h3>Egg inventory</h3>
                 <p className="muted">Current egg balances are a live snapshot and are not rewound by the selected activity period.</p>
                 <DataTable caption="Egg inventory" columns={[
-                    { key: "goodCollected", label: "Good collected" }, { key: "goodSold", label: "Good sold" },
-                    { key: "goodRemaining", label: "Good remaining" }, { key: "crackedCollected", label: "Cracked" },
-                    { key: "totalCollected", label: "Total collected" },
+                    { key: "goodCollected", label: "Good collected", render: row => formatEggQuantity(row.goodCollected, crateSize) }, { key: "goodSold", label: "Good sold", render: row => formatEggQuantity(row.goodSold, crateSize) },
+                    { key: "goodRemaining", label: "Good remaining", render: row => formatEggQuantity(row.goodRemaining, crateSize) }, { key: "crackedCollected", label: "Cracked", render: row => formatEggQuantity(row.crackedCollected, crateSize) },
+                    { key: "totalCollected", label: "Total collected", render: row => formatEggQuantity(row.totalCollected, crateSize) },
                   ]} rows={[{ id: "egg-inventory", goodCollected: eggInventory?.goodCollected ?? "—", goodSold: eggInventory?.goodSold ?? "—", goodRemaining: eggInventory?.goodRemaining ?? "—", crackedCollected: eggInventory?.crackedCollected ?? "—", totalCollected: eggInventory?.totalCollected ?? "—" }]} />
               </div>
 
@@ -111,8 +112,8 @@ export default function ProductionPage() {
                 </ValidatedForm>
 </ModalForm>
                 <DataTable caption="Egg collections" columns={[
-                    { key: "recordDate", label: "Date" }, { key: "good", label: "Good" }, { key: "cracked", label: "Cracked" },
-                    { key: "total", label: "Total" }, { key: "notes", label: "Notes", render: row => row.notes || "—" },
+                    { key: "recordDate", label: "Date" }, { key: "good", label: "Good", render: row => formatEggQuantity(row.good, crateSize) }, { key: "cracked", label: "Cracked", render: row => formatEggQuantity(row.cracked, crateSize) },
+                    { key: "total", label: "Total", render: row => formatEggQuantity(row.total, crateSize) }, { key: "notes", label: "Notes", render: row => row.notes || "—" },
                   ]} rows={periodEggCollections} emptyMessage="No egg collections recorded for this layer batch. Record the first collection above." loading={eggRecordsLoading} error={eggRecordsError} onRetry={() => loadEggsForBatch(eggBatchId)} />
               </div>
 
