@@ -43,6 +43,7 @@ The current implementation reuses bounded report and daily-record requests, prod
 
 ## Daily operations analytics T-layout spacing
 
+- Keep the Daily Operations analytics wrapper spanning the full width of its parent page grid; a two-column parent grid must not constrain the analytics grid to its first column.
 - Keep the Reporting period panel full-width above Daily feed consumption and Mortality trends.
 - Use explicit grid areas for the three panels so the two chart panels remain aligned directly below the reporting-period panel; do not allow implicit grid placement to create empty tracks or large corner gaps.
 - Keep the vertical gap between the report-period panel and chart row compact and consistent with the horizontal chart gap. At narrow widths, stack the panels in report-period, feed, mortality order.
