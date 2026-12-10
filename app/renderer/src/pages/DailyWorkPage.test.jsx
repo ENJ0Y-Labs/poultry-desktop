@@ -46,6 +46,8 @@ describe("DailyWorkPage feed workflow ownership", () => {
     expect(screen.queryByRole("button", { name: "Record feed usage" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Feed usage" })).not.toBeInTheDocument();
     expect(screen.getByText("Layer Mash: 2 bag")).toBeInTheDocument();
+    expect(document.querySelector(".daily-operations-analytics-full-width")).toHaveClass("full");
+    expect(document.querySelector(".daily-operations-analytics-full-width .analytics-t-layout")).toBeInTheDocument();
     expect(screen.getByText(/Feed consumption is managed in Feed & Stock/)).toBeInTheDocument();
   });
 });
