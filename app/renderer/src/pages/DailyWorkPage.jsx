@@ -22,7 +22,7 @@ import NumericInput from "../components/NumericInput.jsx";
 export default function DailyWorkPage() {
   const { error } = useContext(FarmManagerContext);
   const {
-    batches, dateRange, setDateRange, farm, applicationSettings, dailyForm, setDailyForm, emptyDaily, emptyFeedUsage, emptyPopulationEvent, dailyRecord, dailyRecordLoading, waterUnitLabel,
+    batches, dateRange, setDateRange, farm, applicationSettings, dailyForm, setDailyForm, emptyDaily, emptyPopulationEvent, dailyRecord, dailyRecordLoading, waterUnitLabel,
     mortalityForm, setMortalityForm, mortalityModalSignal, cullingForm, setCullingForm, saving,
     saveDailyRecord, recordPopulationEvent, feedQuantity, dataLoadError, retryData,
   } = useContext(FarmManagerContext);
