@@ -44,6 +44,7 @@ function findSingleControl(children) {
 
 function supportsPlaceholder(control) {
   if (!control) return false;
+  if (control.type?.name === "NumericInput") return true;
   if (control.type === "textarea" || control.type === "select") return true;
   if (control.type !== "input") return false;
   return !["date", "datetime-local", "month", "time", "week", "file", "checkbox", "radio", "range", "color", "hidden", "image", "button", "submit", "reset"].includes(String(control.props.type || "text").toLowerCase());
