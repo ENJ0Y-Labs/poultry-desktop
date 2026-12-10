@@ -19,6 +19,7 @@ public class FeedController {
  @GetMapping("/types/{feedTypeId}/opening-balances") public Map<String,Object> openingBalances(@PathVariable String feedTypeId){return ok(service.openingBalances(feedTypeId));}
  @PostMapping("/purchases") public Map<String,Object> purchase(@Valid @RequestBody FeedPurchaseRequest r){return ok(service.purchase(r));}
  @GetMapping("/purchases") public Map<String,Object> purchaseHistory(){return ok(service.purchaseHistory());}
+ @GetMapping("/usage") public Map<String,Object> usageHistory(@RequestParam(required=false) String batchId,@RequestParam(required=false) String feedTypeId,@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to,@RequestParam(defaultValue="20") int limit,@RequestParam(defaultValue="0") int offset){return ok(service.usageHistory(batchId,feedTypeId,from,to,limit,offset));}
  @GetMapping("/inventory") public Map<String,Object> inventory(@RequestParam(required=false) LocalDate asOf){return ok(service.inventory(asOf));}
  @PostMapping("/batches/{batchId}/usage") public Map<String,Object> use(@PathVariable String batchId,@Valid @RequestBody FeedUsageRequest r){return ok(service.use(batchId,r));}
  @GetMapping("/batches/{batchId}/cost") public Map<String,Object> batchCost(@PathVariable String batchId,@RequestParam(required=false) LocalDate asOf){return ok(service.batchCost(batchId,asOf));}
