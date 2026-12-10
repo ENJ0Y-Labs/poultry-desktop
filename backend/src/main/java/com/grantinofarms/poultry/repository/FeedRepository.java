@@ -282,6 +282,13 @@ public class FeedRepository {
         return jdbc.queryForObject("SELECT farm_id FROM batches WHERE id = ?", String.class, batchId);
     }
 
+    public boolean batchBelongsToFarm(String batchId, String farmId) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM batches WHERE id = ? AND farm_id = ?",
+                Integer.class, batchId, farmId);
+        return count != null && count == 1;
+    }
+
     public String batchType(String batchId) {
         return jdbc.queryForObject("SELECT batch_type FROM batches WHERE id = ?", String.class, batchId);
     }
