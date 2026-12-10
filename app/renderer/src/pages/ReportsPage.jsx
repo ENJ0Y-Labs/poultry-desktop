@@ -162,6 +162,7 @@ export default function ReportsPage() {
         </section></PageSection>
       <PageSection page="reports" tab="batch-comparison">
         <BatchComparison
+          crateSize={crateSize}
           batches={batches}
           houses={houses}
           dateRange={dateRange}
