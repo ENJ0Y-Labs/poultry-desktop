@@ -274,11 +274,14 @@ public class FeedService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_USAGE_PAGE",
                     "Feed usage history supports page sizes from 1 to 100 and offsets up to 100000.");
         }
-        if (batchId != null && !farmId.equals(repository.batchFarmId(batchId))) {
+        if (batchId != null && !repository.batchBelongsToFarm(batchId, farmId)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "BATCH_NOT_FOUND", "Batch not found.");
         }
-        if (feedTypeId != null && !farmId.equals(repository.typeFarmId(feedTypeId))) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "FEED_TYPE_NOT_FOUND", "Feed type not found.");
+        if (feedTypeId != null) {
+            FeedTypeResponse selectedType = requireType(feedTypeId);
+            if (!farmId.equals(repository.typeFarmId(selectedType.id()))) {
+                throw new ApiException(HttpStatus.NOT_FOUND, "FEED_TYPE_NOT_FOUND", "Feed type not found.");
+            }
         }
         List<FeedUsageHistoryResponse> items = repository.findUsageHistory(
                 farmId, batchId, feedTypeId, from, to, limit, offset);
