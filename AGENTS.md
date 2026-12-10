@@ -1780,6 +1780,7 @@ review the error.
 
 ## Daily operations analytics T-layout
 
+- The Daily Operations analytics wrapper must span the full width of its parent page grid; do not let the page's two-column grid constrain analytics to its first column.
 - Keep Reporting period full-width above Daily feed consumption and Mortality trends.
 - Use explicit grid areas and compact, consistent row/column gaps so implicit grid tracks cannot create empty corner space. At narrow widths, stack in reporting-period, feed, mortality order.
 - Keep the date-range control and chart data behavior unchanged; this is a layout-only adjustment. See docs/charting-and-analytics.md.
