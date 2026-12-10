@@ -341,4 +341,47 @@ public class FeedRepository {
                 (rs, n) -> rs.getString("purchase_date"), feedTypeId);
         return dates.isEmpty() ? null : LocalDate.parse(dates.get(0));
     }
+
+    public List<com.grantinofarms.poultry.dto.FeedUsageHistoryResponse> findUsageHistory(
+            String farmId, String batchId, String feedTypeId, LocalDate from, LocalDate to,
+            int limit, int offset) {
+        return jdbc.query("""
+                SELECT u.id, u.batch_id, b.code AS batch_code, u.feed_type_id,
+                       t.name AS feed_type_name, t.brand, u.usage_date, u.quantity_milli,
+                       t.unit, u.reason, u.created_at
+                FROM feed_usage u
+                JOIN batches b ON b.id = u.batch_id AND b.farm_id = ?
+                JOIN feed_types t ON t.id = u.feed_type_id AND t.farm_id = b.farm_id
+                WHERE (? IS NULL OR u.batch_id = ?)
+                  AND (? IS NULL OR u.feed_type_id = ?)
+                  AND (? IS NULL OR u.usage_date >= ?)
+                  AND (? IS NULL OR u.usage_date <= ?)
+                ORDER BY u.usage_date DESC, u.created_at DESC, u.id DESC
+                LIMIT ? OFFSET ?
+                """, (rs, rowNum) -> new com.grantinofarms.poultry.dto.FeedUsageHistoryResponse(
+                rs.getString("id"), rs.getString("batch_id"), rs.getString("batch_code"),
+                rs.getString("feed_type_id"), rs.getString("feed_type_name"), rs.getString("brand"),
+                LocalDate.parse(rs.getString("usage_date")), rs.getLong("quantity_milli"),
+                rs.getString("unit"), rs.getString("reason"), rs.getString("created_at")
+        ), farmId, batchId, batchId, feedTypeId, feedTypeId,
+                from == null ? null : from.toString(), from == null ? null : from.toString(),
+                to == null ? null : to.toString(), to == null ? null : to.toString(), limit, offset);
+    }
+
+    public int countUsageHistory(String farmId, String batchId, String feedTypeId, LocalDate from, LocalDate to) {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*)
+                FROM feed_usage u
+                JOIN batches b ON b.id = u.batch_id AND b.farm_id = ?
+                JOIN feed_types t ON t.id = u.feed_type_id AND t.farm_id = b.farm_id
+                WHERE (? IS NULL OR u.batch_id = ?)
+                  AND (? IS NULL OR u.feed_type_id = ?)
+                  AND (? IS NULL OR u.usage_date >= ?)
+                  AND (? IS NULL OR u.usage_date <= ?)
+                """, Integer.class, farmId, batchId, batchId, feedTypeId, feedTypeId,
+                from == null ? null : from.toString(), from == null ? null : from.toString(),
+                to == null ? null : to.toString(), to == null ? null : to.toString());
+        return count == null ? 0 : count;
+    }
+
 }
