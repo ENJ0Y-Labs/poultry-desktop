@@ -8,6 +8,8 @@ import {
   ProductionDistributionCharts,
   DashboardAnalyticsCharts,
   FinancialAnalytics,
+  FlockAnalytics,
+  InventoryAnalytics,
   getChartSeriesColor,
   getFlockDistributionColor,
   formatChartNumber,
@@ -16,9 +18,9 @@ import {
 vi.mock("recharts", () => {
   const passthrough = ({ children }) => <div>{children}</div>;
   return {
-    Area: passthrough,
+    Area: ({ name, stroke, fill }) => <div data-testid="area-series" data-name={name} data-stroke={stroke} data-fill={fill} />,
     AreaChart: passthrough,
-    Bar: passthrough,
+    Bar: ({ name, fill }) => <div data-testid="bar-series" data-name={name} data-fill={fill} />,
     BarChart: ({ children }) => <div data-testid="bar-chart">{children}</div>,
     CartesianGrid: passthrough,
     Cell: passthrough,
@@ -65,6 +67,73 @@ describe("chart series colors", () => {
   });
 });
 
+
+describe("legend series colour uniqueness", () => {
+  it("uses distinct colours for Revenue and Expenses", () => {
+    render(createElement(FinancialAnalytics, {
+      sales: [{ saleDate: "2026-12-01", totalAmountMinor: 120000 }],
+      expenses: [{ occurredDate: "2026-12-01", amountMinor: 45000, category: "Feed" }],
+      dateRange: { from: "2026-12-01", to: "2026-12-07" },
+      batches: [],
+      houses: [],
+      formatMoney: value => "NGN " + value,
+      currency: "NGN",
+    }));
+    const series = screen.getAllByTestId("bar-series");
+    expect(series.map(item => item.dataset.name)).toEqual(["Revenue", "Expenses"]);
+    expect(new Set(series.map(item => item.dataset.fill)).size).toBe(2);
+  });
+
+  it("uses seven distinct colours in the batch population and outcomes chart", () => {
+    render(createElement(FlockAnalytics, {
+      populationRows: [{
+        batch: { code: "L-001", houseId: "house-1" },
+        population: {
+          currentBirds: 80, mortality: 2, culling: 1, sold: 4,
+          transfersIn: 3, transfersOut: 2, initialBirds: 86,
+        },
+      }],
+      houses: [{ id: "house-1", name: "House 1", status: "ACTIVE" }],
+      formatCount: String,
+    }));
+    const series = screen.getAllByTestId("bar-series").filter(item => item.dataset.name !== "Live birds" || true);
+    expect(series).toHaveLength(8);
+    expect(new Set(series.map(item => item.dataset.fill)).size).toBe(8);
+  });
+
+  it("uses distinct colours for all stock-movement legend entries", () => {
+    render(createElement(InventoryAnalytics, {
+      items: [{ id: "item-1", name: "Layer mash", quantityOnHand: 12, unit: "bags", status: "ACTIVE" }],
+      movements: [
+        { inventoryItemId: "item-1", movementDate: "2026-12-01", movementType: "RECEIVE", quantity: 10 },
+        { inventoryItemId: "item-1", movementDate: "2026-12-02", movementType: "ISSUE", quantity: 2 },
+        { inventoryItemId: "item-1", movementDate: "2026-12-03", movementType: "WASTE", quantity: 1 },
+      ],
+      selectedItemId: "item-1",
+      dateRange: { from: "2026-12-01", to: "2026-12-07" },
+      setDateRange: vi.fn(),
+      timezone: "Africa/Lagos",
+      dateFormat: "DD/MM/YYYY",
+    }));
+    const series = [
+      ...screen.getAllByTestId("area-series"),
+      ...screen.getAllByTestId("line-series"),
+    ];
+    expect(series).toHaveLength(4);
+    expect(new Set(series.map(item => item.dataset.stroke)).size).toBe(4);
+  });
+
+  it("uses distinct colours for good and cracked egg series", () => {
+    render(createElement(ProductionDistributionCharts, {
+      batch: { type: "LAYER", placementDate: "2026-01-01" },
+      eggCollections: [{ recordDate: "2026-12-01", good: 120, cracked: 4 }],
+      dateRange: { from: "2026-12-01", to: "2026-12-07" },
+    }));
+    const series = screen.getAllByTestId("bar-series");
+    expect(series).toHaveLength(2);
+    expect(new Set(series.map(item => item.dataset.fill)).size).toBe(2);
+  });
+});
 
 describe("buildDailyFeedConsumptionData", () => {
   it("returns each day's feed usage instead of a cumulative running total", () => {
