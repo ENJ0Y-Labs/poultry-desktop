@@ -1760,3 +1760,12 @@ review the error.
 - Do not remove, recalculate, or duplicate backend-owned values. Retain existing navigation destinations, date semantics, currency formatting, and population confidence labels.
 - Add renderer regression coverage for the headline count, secondary group counts, and complete retention of all 18 metrics.
 - See docs/dashboard-kpi-hierarchy.md.
+
+## Feed usage ownership and history (Issue #441)
+
+- Feed consumption is a stock transaction and is entered/reviewed only in Feed & Stock → Feed & usage. Daily Work must not expose a second feed-usage write form; it may retain read-only historical feed rows returned by daily-record APIs.
+- Keep the existing POST /feed/batches/{batchId}/usage flow as the only write path. The existing feed_usage ledger, FIFO costing, batch cost allocation, expense behavior, audit events, reports, CSV import/export, and Worker daily submissions remain unchanged.
+- Feed usage history is read-only, authenticated, active-farm scoped, newest-first, deterministic by usage date/created_at/id, and bounded with a default page size of 20 and maximum of 100. Batch, feed type, and inclusive date filters are applied in SQL; never fetch an unbounded farm history.
+- Successful feed usage mutations refresh both the recent usage list and feed inventory. Failed requests must not be added optimistically to history. Do not deduplicate identical legitimate transactions.
+- Quick actions route to Feed & Stock → Feed & usage and open the same form with the selected active batch context. Do not create a second form or alternate API path.
+- Verify history scope, filters, ordering, page bounds, and UI loading/empty/error/success refresh states using disposable farm data only. Never reset or seed the real Grantino farm database.
