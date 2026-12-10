@@ -35,6 +35,7 @@ The current implementation reuses bounded report and daily-record requests, prod
 
 ## Theme-aware chart hover tooltips
 
-- Every Recharts chart must use the shared `ChartTooltip` custom content component, including scatter charts.
+- Every Recharts chart must use the shared `ChartTooltip` custom content component, including scatter charts and the Production page HDP / average-weight trend charts.
 - The shared tooltip uses semantic theme tokens (`--panel-raised`, `--border`, and `--text`) for light/dark consistency. Preserve chart-specific formatting by passing the existing formatter to `ChartTooltip`.
+- Production trend line dots and active dots must explicitly use the line series theme colour for both fill and stroke; do not rely on Recharts default white point fills.
 - Regression tests should cover chart families that previously used the default tooltip.

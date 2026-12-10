@@ -4,12 +4,16 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 // eslint-disable-next-line no-unused-vars
 import ProductionTrendChart from "./ProductionTrendChart.jsx";
 
+vi.mock("./AnalyticsCharts.jsx", () => ({
+  ChartTooltip: function ChartTooltip() { return null; },
+}));
+
 vi.mock("recharts", () => ({
   CartesianGrid: () => null,
-  Line: () => null,
+  Line: props => <div data-testid="line-series" data-dot-fill={props.dot?.fill} data-dot-stroke={props.dot?.stroke} data-active-dot-fill={props.activeDot?.fill} />,
   LineChart: ({ children }) => <div data-testid="line-chart">{children}</div>,
   ResponsiveContainer: ({ children }) => <div>{children}</div>,
-  Tooltip: () => null,
+  Tooltip: ({ content }) => <div data-testid="recharts-tooltip" data-content-component={content?.type?.name || ""} />,
   XAxis: () => null,
   YAxis: () => null,
 }));
@@ -69,6 +73,22 @@ describe("ProductionTrendChart", () => {
       detail: { path: "/batches/batch-1/mortality", method: "POST" },
     }));
     await waitFor(() => expect(loadTrend).toHaveBeenCalledTimes(3));
+  });
+
+
+  it("uses the shared themed tooltip and theme-colored HDP data points", async () => {
+    const loadTrend = vi.fn().mockResolvedValue({
+      from: "2026-10-01",
+      to: "2026-10-02",
+      points: [{ date: "2026-10-01", value: 85, recorded: true }],
+    });
+    render(<ProductionTrendChart batchId="batch-1" title="Layer HDP%" description="Layer trend" unit="percent" loadTrend={loadTrend} dateRange={{ from: "2026-10-01", to: "2026-10-02" }} />);
+
+    expect(await screen.findByTestId("line-chart")).toBeInTheDocument();
+    expect(screen.getByTestId("recharts-tooltip")).toHaveAttribute("data-content-component", "ChartTooltip");
+    expect(screen.getByTestId("line-series")).toHaveAttribute("data-dot-fill", "var(--accent)");
+    expect(screen.getByTestId("line-series")).toHaveAttribute("data-dot-stroke", "var(--accent)");
+    expect(screen.getByTestId("line-series")).toHaveAttribute("data-active-dot-fill", "var(--accent)");
   });
 
   it("shows an explicit empty state when all days have missing records", async () => {

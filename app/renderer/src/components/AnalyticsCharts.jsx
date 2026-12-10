@@ -46,7 +46,7 @@ function ChartPanel({ title, description, empty, error, controls, children }) {
 }
 
 // eslint-disable-next-line no-unused-vars -- Recharts reads the tooltip props.
-function ChartTooltip({ active, payload, label, formatValue = formatChartNumber }) {
+export function ChartTooltip({ active, payload, label, formatValue = formatChartNumber }) {
   if (!active || !payload?.length) return null;
   return <div className="analytics-tooltip"><strong>{label}</strong>{payload.map(row =>
     <div key={row.dataKey}><span style={{ color: row.color }}>{row.name || row.dataKey}</span><b>{formatValue(row.value, row)}</b></div>

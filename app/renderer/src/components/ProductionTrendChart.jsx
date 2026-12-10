@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import EmptyState from "./EmptyState.jsx";
+// eslint-disable-next-line no-unused-vars
+import { ChartTooltip } from "./AnalyticsCharts.jsx";
 // JSX component usage is not counted by the configured core no-unused-vars rule.
 /* eslint-disable no-unused-vars */
 import {
@@ -88,8 +90,8 @@ export default function ProductionTrendChart({ batchId, title, titleHelp, descri
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" minTickGap={24} tick={{ fontSize: 11 }} />
                   <YAxis width={58} tick={{ fontSize: 11 }} unit={unit === "percent" ? "%" : " kg"} />
-                  <Tooltip labelFormatter={label => `Date: ${label}`} formatter={value => [formatValue(value, unit), title]} />
-                  <Line type="monotone" dataKey="value" name={title} stroke="var(--accent)" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
+                  <Tooltip content={<ChartTooltip formatValue={value => formatValue(value, unit)} />} labelFormatter={label => `Date: ${label}`} />
+                  <Line type="monotone" dataKey="value" name={title} stroke="var(--accent)" strokeWidth={2} dot={{ r: 3, fill: "var(--accent)", stroke: "var(--accent)" }} activeDot={{ r: 5, fill: "var(--accent)", stroke: "var(--accent)" }} connectNulls={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>}
