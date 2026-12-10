@@ -91,7 +91,7 @@ export default function ProductionTrendChart({ batchId, title, titleHelp, descri
                   <XAxis dataKey="date" minTickGap={24} tick={{ fontSize: 11 }} />
                   <YAxis width={58} tick={{ fontSize: 11 }} unit={unit === "percent" ? "%" : " kg"} />
                   <Tooltip content={<ChartTooltip formatValue={value => formatValue(value, unit)} />} labelFormatter={label => `Date: ${label}`} />
-                  <Line type="monotone" dataKey="value" name={title} stroke="var(--accent)" strokeWidth={2} dot={{ r: 3, fill: "var(--accent)", stroke: "var(--accent)" }} activeDot={{ r: 5, fill: "var(--accent)", stroke: "var(--accent)" }} connectNulls={false} isAnimationActive={false} />
+                  <Line type="monotone" dataKey="value" name={title} stroke="var(--accent)" strokeWidth={2} dot={{ r: 3, fill: "var(--text)", stroke: "var(--text)" }} activeDot={{ r: 5, fill: "var(--text)", stroke: "var(--text)" }} connectNulls={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>}
