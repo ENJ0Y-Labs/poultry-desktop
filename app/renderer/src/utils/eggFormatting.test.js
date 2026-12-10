@@ -70,7 +70,7 @@ describe("formatEggQuantity", () => {
   });
 
   it("falls back to individual eggs when the crate size is unavailable", () => {
-    expect(formatEggQuantity(31, null)).toBe("1 crate / 1 loose egg");
+    expect(formatEggQuantity(31, null)).toBe("31 eggs");
     expect(formatEggQuantity(31, 0)).toBe("31 eggs");
   });
 
