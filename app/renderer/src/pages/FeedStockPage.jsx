@@ -371,7 +371,7 @@ export default function FeedStockPage() {
               <label className="field"><span>To</span><input type="date" value={usageFilters.to} onChange={event => { setUsageFilters(filters => ({ ...filters, to: event.target.value })); setUsageOffset(0); }}/></label>
               <button type="button" className="secondary-button" onClick={() => { setUsageFilters({ batchId: "", feedTypeId: "", from: "", to: "" }); setUsageOffset(0); }}>Clear filters</button>
             </div>
-            <DataTable caption="Recent feed usage" loading={usageHistoryLoading} error={usageHistoryError} onRetry={() => setUsageReloadKey(value => value + 1)} filtered={Boolean(usageFilters.batchId || usageFilters.feedTypeId || usageFilters.from || usageFilters.to)} emptyMessage={usageFilters.batchId || usageFilters.feedTypeId || usageFilters.from || usageFilters.to ? "No feed usage matches these filters." : "No feed usage recorded yet."} columns={[
+            <DataTable caption="Recent feed usage" loading={usageHistoryLoading} error={usageHistoryError} onRetry={() => setUsageReloadKey(value => value + 1)} enableFilters={false} filtered={Boolean(usageFilters.batchId || usageFilters.feedTypeId || usageFilters.from || usageFilters.to)} emptyMessage={usageFilters.batchId || usageFilters.feedTypeId || usageFilters.from || usageFilters.to ? "No feed usage matches these filters." : "No feed usage recorded yet."} columns={[
               { key: "usageDate", label: "Usage date" },
               { key: "batchCode", label: "Batch" },
               { key: "feedTypeName", label: "Feed product", render: row => row.brand ? `${row.feedTypeName} · ${row.brand}` : row.feedTypeName },
