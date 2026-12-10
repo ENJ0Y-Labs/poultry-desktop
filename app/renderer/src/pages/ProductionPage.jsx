@@ -135,7 +135,7 @@ export default function ProductionPage() {
 </ModalForm>
                 <DataTable caption="Egg sales" columns={[
                     { key: "recordDate", label: "Date" }, { key: "customer", label: "Customer" },
-                    { key: "crates", label: "Crates", render: row => row.crates.toString() }, { key: "soldEggs", label: "Eggs" },
+                    { key: "crates", label: "Crates", render: row => row.crates.toString() }, { key: "soldEggs", label: "Eggs sold", render: row => formatEggQuantity(row.soldEggs, crateSize) },
                     { key: "pricePerCrateMinor", label: "Price / crate", render: row => formatMoney(row.pricePerCrateMinor, farm.currency) },
                     { key: "totalAmountMinor", label: "Total", render: row => formatMoney(row.totalAmountMinor, farm.currency) },
                   ]} rows={periodEggSales} emptyMessage="No egg sales recorded for this layer batch yet." loading={eggRecordsLoading} error={eggRecordsError} onRetry={() => loadEggsForBatch(eggBatchId)} />
