@@ -10,6 +10,7 @@ import PageSection from "../components/PageSection.jsx";
 // eslint-disable-next-line no-unused-vars
 import PageTemplate from "../components/PageTemplate.jsx";
 import { rememberLastBatchId } from "../utils/farmUx.js";
+import { formatEggQuantity } from "../utils/eggFormatting.js";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import MultiStepForm from "../components/MultiStepForm.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
@@ -34,7 +35,7 @@ export default function FlocksPage() {
   const [drawerRecord, setDrawerRecord] = useState(null);
   const [batchToCancel, setBatchToCancel] = useState(null);
   const [cancellationReason, setCancellationReason] = useState("");
-  const { dataLoadError, retryData, batchDashboardLoading, formatMoney, formatQuantity, formatPercent, formatKg, formatMetric, formatCount, farmReport, farm, houses, batches, suppliers, batchCreateError, batchForm, setBatchForm, costForm, setCostForm, houseForm, setHouseForm, saving, selectedBatchId, setSelectedBatchId, batchDashboard, createBatch, resetBatchCreateKey, cancelBatch, addBirdCost, markBatchSold, reopenBatch, addHouse, editHouse, editingHouseId, cancelHouseEdit, populationAdjustmentForm, setPopulationAdjustmentForm, populationAdjustments, savePopulationAdjustment, markPopulationEstimated, editingBatchId, batchSetupForm, setBatchSetupForm, saveBatchSetup, editBatchSetup, cancelBatchSetup } = useContext(FarmManagerContext);
+  const { dataLoadError, retryData, batchDashboardLoading, formatMoney, formatQuantity, formatPercent, formatKg, formatMetric, formatCount, crateSize, farmReport, farm, houses, batches, suppliers, batchCreateError, batchForm, setBatchForm, costForm, setCostForm, houseForm, setHouseForm, saving, selectedBatchId, setSelectedBatchId, batchDashboard, createBatch, resetBatchCreateKey, cancelBatch, addBirdCost, markBatchSold, reopenBatch, addHouse, editHouse, editingHouseId, cancelHouseEdit, populationAdjustmentForm, setPopulationAdjustmentForm, populationAdjustments, savePopulationAdjustment, markPopulationEstimated, editingBatchId, batchSetupForm, setBatchSetupForm, saveBatchSetup, editBatchSetup, cancelBatchSetup } = useContext(FarmManagerContext);
 
   function openBatchDetails(batch) {
     const house = houses.find(item => item.id === batch.houseId);
@@ -115,9 +116,9 @@ export default function FlocksPage() {
           </div>
           <div className="dashboard-columns">
             <div className="subsection"><h3>Production</h3>{batchDashboard.batch.type === "LAYER" ? <div className="dashboard-list">
-              <div><span>Good eggs</span><strong>{batchDashboard.eggInventory?.goodCollected ?? "—"}</strong></div>
-              <div><span>Cracked eggs</span><strong>{batchDashboard.eggInventory?.cracked ?? "—"}</strong></div>
-              <div><span>Egg inventory</span><strong>{batchDashboard.eggInventory?.goodRemaining ?? "—"}</strong></div>
+              <div><span>Good eggs</span><strong>{formatEggQuantity(batchDashboard.eggInventory?.goodCollected, crateSize)}</strong></div>
+              <div><span>Cracked eggs</span><strong>{formatEggQuantity(batchDashboard.eggInventory?.cracked, crateSize)}</strong></div>
+              <div><span>Egg inventory</span><strong>{formatEggQuantity(batchDashboard.eggInventory?.goodRemaining, crateSize)}</strong></div>
               <div><span>Good egg rate</span><strong>{formatPercent(batchDashboard.eggQuality?.goodRatePercent)}</strong></div>
             </div> : <div className="dashboard-list">
               <div><span>Average weight</span><strong>{formatKg(batchDashboard.broilerGrowth?.currentAverageWeightKg)}</strong></div>
