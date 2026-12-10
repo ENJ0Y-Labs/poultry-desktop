@@ -65,7 +65,7 @@ export default function DailyWorkPage() {
             </> : <EmptyState variant="no-records" heading="No daily record for this date" description="Record water or daily notes to begin this day’s activity." compact />}
           </div>
         </section>
-        <DailyOperationsAnalytics batches={activeBatches} initialBatchId={dailyForm.batchId} dateRange={dateRange} setDateRange={setDateRange} timezone={farm?.timezone} dateFormat={applicationSettings?.dateFormat} />
+        <div className="full daily-operations-analytics-full-width"><DailyOperationsAnalytics batches={activeBatches} initialBatchId={dailyForm.batchId} dateRange={dateRange} setDateRange={setDateRange} timezone={farm?.timezone} dateFormat={applicationSettings?.dateFormat} /></div>
       </PageSection>
 
       <PageSection page="daily-work" tab="mortality">
