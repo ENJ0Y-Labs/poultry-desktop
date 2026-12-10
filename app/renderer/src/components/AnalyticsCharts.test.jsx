@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { dailyApi } from "../services/api.js";
 import {
   buildDailyFeedConsumptionData,
@@ -96,9 +96,10 @@ describe("legend series colour uniqueness", () => {
       houses: [{ id: "house-1", name: "House 1", status: "ACTIVE" }],
       formatCount: String,
     }));
-    const series = screen.getAllByTestId("bar-series").filter(item => item.dataset.name !== "Live birds" || true);
-    expect(series).toHaveLength(8);
-    expect(new Set(series.map(item => item.dataset.fill)).size).toBe(8);
+    const batchOutcomeChart = screen.getAllByTestId("bar-chart")[0];
+    const series = within(batchOutcomeChart).getAllByTestId("bar-series");
+    expect(series).toHaveLength(7);
+    expect(new Set(series.map(item => item.dataset.fill)).size).toBe(7);
   });
 
   it("uses distinct colours for all stock-movement legend entries", () => {
