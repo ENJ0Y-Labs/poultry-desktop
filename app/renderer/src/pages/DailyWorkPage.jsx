@@ -22,7 +22,7 @@ import NumericInput from "../components/NumericInput.jsx";
 export default function DailyWorkPage() {
   const { error } = useContext(FarmManagerContext);
   const {
-    batches, dateRange, setDateRange, farm, applicationSettings, dailyForm, setDailyForm, emptyDaily, emptyPopulationEvent, dailyRecord, dailyRecordLoading, waterUnitLabel,
+    batches, dateRange, setDateRange, farm, applicationSettings, dailyForm, setDailyForm, emptyDaily, emptyPopulationEvent, dailyRecordModalSignal, dailyRecord, dailyRecordLoading, waterUnitLabel,
     mortalityForm, setMortalityForm, mortalityModalSignal, cullingForm, setCullingForm, saving,
     saveDailyRecord, recordPopulationEvent, feedQuantity, dataLoadError, retryData,
   } = useContext(FarmManagerContext);
@@ -44,7 +44,7 @@ export default function DailyWorkPage() {
       <PageSection page="daily-work" tab="daily-record">
         <section id="operations" className="card full">
           <div className="section-head"><h2>Daily record</h2><p className="muted">Choose the batch and farm date once, then record daily notes. Feed consumption is managed in Feed & Stock. Population totals come from the backend ledger.</p></div>
-          <ModalForm title="Daily record" description="Save the batch's daily notes for the selected date." triggerLabel="Save daily notes" loading={saving} error={error} onDiscard={() => setDailyForm(form => ({ ...emptyDaily, batchId: form.batchId }))}>
+          <ModalForm title="Daily record" description="Save the batch's daily notes for the selected date." triggerLabel="Save daily notes" openSignal={dailyRecordModalSignal} loading={saving} error={error} onDiscard={() => setDailyForm(form => ({ ...emptyDaily, batchId: form.batchId }))}>
 <ValidatedForm className="form-grid" onSubmit={event => saveDailyRecord(event, "notes")}>
             <label>Batch<select required value={dailyForm.batchId} onChange={event => updateDailyBatch(event.target.value)}>{batchOptions}</select></label>
             <label>Date<input required type="date" value={dailyForm.date} onChange={event => updateDailyDate(event.target.value)}/></label>
