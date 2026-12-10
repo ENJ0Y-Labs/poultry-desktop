@@ -220,6 +220,9 @@ kbd{font-size:11px;font-weight:800;color:var(--muted-2);border:1px solid var(--p
 .dashboard-feed-panel .dashboard-list strong{overflow-wrap:anywhere;text-align:right}
 .analytics-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
 .analytics-chart-panel{min-width:0;margin:0;padding:14px}
+.analytics-t-layout .analytics-report-period{grid-column:1/-1}
+.analytics-t-layout .analytics-report-period .analytics-range-filter{justify-content:flex-start;margin:0}
+.analytics-t-layout .analytics-report-period .date-range-filter{width:min(100%,680px)}
 .analytics-chart-panel .section-head{margin-bottom:8px}
 .analytics-chart-panel .section-head h3{margin:0;font-size:14px}
 .analytics-chart-panel .section-head p{margin:4px 0 0;font-size:11px}
