@@ -226,6 +226,8 @@ kbd{font-size:11px;font-weight:800;color:var(--muted-2);border:1px solid var(--p
 .analytics-t-layout>.analytics-chart-panel:nth-child(3){grid-area:mortality}
 .analytics-t-layout .analytics-report-period .analytics-range-filter{justify-content:flex-start;margin:0}
 .analytics-t-layout .analytics-report-period .date-range-filter{width:min(100%,680px)}
+@media(min-width:721px){.analytics-chart-grid.analytics-t-layout{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"period period" "feed mortality";align-content:start;grid-auto-flow:row}}
+@media(max-width:720px){.analytics-chart-grid.analytics-t-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"period" "feed" "mortality"}}
 @media(max-width:900px){.analytics-t-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"period" "feed" "mortality";row-gap:8px}}
 .analytics-chart-panel .section-head{margin-bottom:8px}
 .analytics-chart-panel .section-head h3{margin:0;font-size:14px}
@@ -250,7 +252,7 @@ kbd{font-size:11px;font-weight:800;color:var(--muted-2);border:1px solid var(--p
 .analytics-tooltip{display:grid;gap:5px;min-width:130px;padding:9px 11px;border:1px solid var(--border);border-radius:7px;background:var(--panel-raised);color:var(--text);font-size:11px;box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .analytics-tooltip>div{display:flex;justify-content:space-between;gap:14px}
 .analytics-tooltip strong{font-variant-numeric:tabular-nums}
-@media(max-width:900px){.analytics-chart-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.analytics-chart-grid:not(.analytics-t-layout){grid-template-columns:1fr}}
 @media(max-width:900px){.dashboard-columns{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.dashboard-as-of{font-size:10px}.metric-card-primary{padding:12px}.metric-card-primary strong{font-size:22px}}
 .dashboard-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dashboard-list{display:grid;gap:0;border:1px solid var(--border-soft);border-radius:7px;overflow:hidden;background:var(--palette-151920)}.dashboard-list>div{display:flex;justify-content:space-between;gap:16px;padding:10px 11px;border-bottom:1px solid var(--palette-202630);font-size:12px}.dashboard-list>div:last-child{border-bottom:0}.dashboard-list span{color:var(--muted)}.dashboard-list strong{color:var(--palette-dbe2ea);font-variant-numeric:tabular-nums}
