@@ -1228,7 +1228,7 @@ describe("App", () => {
     render(<App />);
 
     await screen.findByText("Good eggs");
-    expect(screen.getByText("29 crates, 5 eggs")).toBeInTheDocument();
+    expect(screen.getByText("29 crates / 5 loose eggs")).toBeInTheDocument();
     expect(screen.queryByText("875")).not.toBeInTheDocument();
   });
 
