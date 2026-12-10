@@ -141,6 +141,34 @@ describe("DailyOperationsAnalytics mortality chart", () => {
 });
 
 describe("DailyOperationsAnalytics feed chart", () => {
+  it("places Reporting period above the two operational charts in a T-shaped layout", async () => {
+    dailyApi.list.mockResolvedValue([{
+      date: "2026-12-01",
+      feed: [{ feedTypeId: "layer-mash", feedTypeName: "Layer mash", unit: "kg", quantity: 2.5 }],
+      mortality: 1,
+    }]);
+
+    const { container } = render(createElement(DailyOperationsAnalytics, {
+      batches: [{ id: "batch-1", code: "L-001" }],
+      initialBatchId: "batch-1",
+      dateRange: { from: "2026-12-01", to: "2026-12-07", preset: "custom" },
+      setDateRange: vi.fn(),
+      timezone: "Africa/Lagos",
+      dateFormat: "DD/MM/YYYY",
+    }));
+
+    expect(await screen.findByRole("heading", { name: "Reporting period" })).toBeInTheDocument();
+    const layout = container.querySelector(".analytics-t-layout");
+    expect(layout).not.toBeNull();
+    expect(layout.children).toHaveLength(3);
+    expect(layout.children[0]).toHaveClass("analytics-report-period");
+    expect(layout.children[0].querySelector(".date-range-filter")).not.toBeNull();
+    expect([...layout.children].slice(1).map(panel => panel.querySelector("h3")?.textContent)).toEqual([
+      "Daily feed consumption",
+      "Mortality trends",
+    ]);
+  });
+
   it("renders daily feed consumption as a line chart using the Mortality Trends line styling", async () => {
     dailyApi.list.mockResolvedValue([{
       date: "2026-12-01",
