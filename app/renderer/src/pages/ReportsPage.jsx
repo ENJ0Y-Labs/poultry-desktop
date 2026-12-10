@@ -190,7 +190,7 @@ const COMPARISON_METRICS = [
   { key: "feedCostMinor", label: "Feed cost", unit: "__CURRENCY__", kind: "money" },
   { key: "averageWeightKg", label: "Average weight at period end", unit: "kg", kind: "kg", types: ["BROILER", "TURKEY"] },
   { key: "fcr", label: "FCR (batch-to-date)", unit: "kg feed / kg gain", kind: "metric", types: ["BROILER", "TURKEY"] },
-  { key: "eggProduction", label: "Eggs collected", unit: "crates / loose eggs in period", kind: "eggQuantity", types: ["LAYER"] },
+  { key: "eggProduction", label: "Eggs collected", unit: "individual eggs in period", displayUnit: "crates / loose eggs in period", kind: "eggQuantity", types: ["LAYER"] },
   { key: "revenueMinor", label: "Revenue", unit: "__CURRENCY__", kind: "money" },
   { key: "expensesMinor", label: "Expenses", unit: "__CURRENCY__", kind: "money" },
   { key: "profitMinor", label: "Profit", unit: "__CURRENCY__", kind: "money" },
@@ -358,7 +358,7 @@ export function BatchComparison({ crateSize, batches, houses, dateRange, setDate
                 <caption>Batch performance metrics for {dateRange.from} to {dateRange.to}</caption>
                 <thead><tr><th scope="col">Metric and unit</th>{selectedReports.map(report => <th scope="col" key={report.batch.id}>{report.batch.code}<small>{report.batch.type} · {houses.find(house => house.id === report.batch.houseId)?.name || "House not recorded"} · placed {report.batch.placementDate} · {report.population?.countStatus || "Unknown"} count</small></th>)}</tr></thead>
                 <tbody>{metricDefinitions.map(metric => <tr key={metric.key}>
-                  <th scope="row">{metric.label}<small>{metric.unit}</small></th>
+                  <th scope="row">{metric.label}<small>{metric.displayUnit || metric.unit}</small></th>
                   {selectedReports.map(report => {
                     const value = report.comparisonMetrics?.[metric.key];
                     const unit = metric.key === "feedQuantityMilli"
