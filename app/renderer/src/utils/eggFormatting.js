@@ -38,20 +38,12 @@ export function formatEggQuantity(totalEggs, crateSize) {
     return `${eggs.toLocaleString("en-NG")} ${eggs === 1 ? "egg" : "eggs"}`;
   }
 
-  if (eggs === 0) return "0 eggs";
-
   const crates = Math.floor(eggs / size);
   const remainder = eggs % size;
-  const parts = [];
+  const crateLabel = `${crates.toLocaleString("en-NG")} ${crates === 1 ? "crate" : "crates"}`;
+  const looseLabel = `${remainder.toLocaleString("en-NG")} loose ${remainder === 1 ? "egg" : "eggs"}`;
 
-  if (crates > 0) {
-    parts.push(`${crates.toLocaleString("en-NG")} ${crates === 1 ? "crate" : "crates"}`);
-  }
-  if (remainder > 0 || crates === 0) {
-    parts.push(`${remainder.toLocaleString("en-NG")} ${remainder === 1 ? "egg" : "eggs"}`);
-  }
-
-  return parts.join(", ");
+  return `${crateLabel} / ${looseLabel}`;
 }
 
 export function restoreEggCollectionDraft(form, crateSize) {
