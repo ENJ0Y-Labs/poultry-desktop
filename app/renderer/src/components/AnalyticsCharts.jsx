@@ -14,7 +14,14 @@ import DateRangeFilter from "./DateRangeFilter.jsx";
 
 export function formatChartNumber(value, maximumFractionDigits = 3) {
   if (value == null || value === "") return "—";
-  return Number(value).toLocaleString("en-NG", { maximumFractionDigits });
+
+  // Recharts calls tooltip formatters with (value, payload). Ignore that payload
+  // when it is passed as the optional precision argument.
+  const isValidPrecision = Number.isInteger(maximumFractionDigits)
+    && maximumFractionDigits >= 0
+    && maximumFractionDigits <= 100;
+  const safeFractionDigits = isValidPrecision ? maximumFractionDigits : 3;
+  return Number(value).toLocaleString("en-NG", { maximumFractionDigits: safeFractionDigits });
 }
 
 const CHART_COLORS = ["var(--amber)", "var(--cyan)", "var(--green)", "var(--red)", "#8b7cf6", "#e58ab8"];
