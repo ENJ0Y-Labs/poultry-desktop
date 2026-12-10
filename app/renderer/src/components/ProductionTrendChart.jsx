@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import EmptyState from "./EmptyState.jsx";
+// eslint-disable-next-line no-unused-vars
 import { ChartTooltip } from "./AnalyticsCharts.jsx";
 // JSX component usage is not counted by the configured core no-unused-vars rule.
 /* eslint-disable no-unused-vars */
