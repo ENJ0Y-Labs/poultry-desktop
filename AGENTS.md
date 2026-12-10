@@ -201,6 +201,13 @@ Physical count adjustments are append-only records containing the previous calcu
 - Preserve local recovery drafts created before this form change by converting their existing raw good/cracked egg counts into crate/loose values when restored.
 - Test conversion with default and non-default crate sizes, zero and exact-crate quantities, invalid loose quantities, integer limits, and legacy draft restoration. See docs/decisions/2026-10-02-layer-egg-management.md.
 
+## Egg quantity display contract
+
+- Keep egg quantities stored and calculated as individual eggs in the backend, inventory ledger, imports, and chart data.
+- In user-facing egg collection history, egg inventory balances, flock dashboards, batch reports, and comparison tables, format good, cracked, total, remaining, and sold quantities using the farm's configured crate size as `X crates / Y loose eggs`. Do not silently assume a 30-egg crate.
+- When crate size is unavailable or invalid, fall back to an explicit individual-egg quantity. Never format missing values as zero.
+- Charts whose numeric calculations depend on individual eggs may retain the individual-egg axis unit; make that unit clear. This is a presentation-only distinction and must not alter HDP or inventory calculations.
+
 ## Turkey reporting contract
 
 Turkey is an independent `TURKEY` batch type, not a Broiler subtype. Farm dashboard totals must expose `turkeyBirds` separately from `broilerBirds` and `layerBirds`. Farm reports must keep `broilerGrowth` BROILER-only and expose `turkeyGrowth` for TURKEY-only results; `meatBirdGrowth` is the explicitly combined BROILER + TURKEY view. Turkey uses the shared meat-bird weight/growth and bird-sale services, but egg collection remains LAYER-only and must be rejected by backend validation. See `docs/decisions/2026-11-06-independent-turkey-reporting.md`.
