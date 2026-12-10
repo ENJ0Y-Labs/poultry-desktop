@@ -5,6 +5,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ValidatedForm from "./ValidatedForm.jsx";
 // eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
 import FormField from "./FormField.jsx";
+// eslint-disable-next-line no-unused-vars -- JSX component usage is not detected by the core rule
+import NumericInput from "./NumericInput.jsx";
 
 describe("ValidatedForm", () => {
   it("uses placeholders and select prompts while retaining accessible field names", () => {
@@ -21,6 +23,19 @@ describe("ValidatedForm", () => {
     expect(batch.querySelectorAll('option[value=""]')).toHaveLength(1);
     expect(batch.querySelector('option[value=""]').textContent).toBe("Batch (required)");
     expect(batch.value).toBe("");
+  });
+
+  it("uses the field name as the placeholder for shared numeric inputs", () => {
+    render(<ValidatedForm onSubmit={vi.fn()}>
+      <label>Quantity<NumericInput name="quantity" required value="" onChange={vi.fn()} /></label>
+      <button type="submit">Save</button>
+    </ValidatedForm>);
+
+    const quantity = document.querySelector('[data-numeric-input="true"]');
+    expect(quantity).not.toBeNull();
+    expect(quantity.placeholder).toBe("Quantity (required)");
+    expect(quantity.getAttribute("aria-label")).toBe("Quantity");
+    expect(quantity.closest("label").classList.contains("placeholder-field-label")).toBe(true);
   });
 
   it("keeps example hints after the field name in placeholders", () => {
