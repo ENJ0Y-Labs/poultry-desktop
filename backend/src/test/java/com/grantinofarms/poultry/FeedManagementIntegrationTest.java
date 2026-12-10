@@ -584,7 +584,7 @@ class FeedManagementIntegrationTest {
 
         @SuppressWarnings("unchecked")
         List<FeedUsageHistoryResponse> all = (List<FeedUsageHistoryResponse>) feedService
-                .usageHistory(null, null, null, null, null, 20, 0).get("items");
+                .usageHistory(null, null, null, null, 20, 0).get("items");
         assertThat(all).hasSize(2);
         assertThat(all.get(0).batchId()).isEqualTo(broiler.id());
         assertThat(all.get(0).batchCode()).isEqualTo(broiler.code());
@@ -598,14 +598,14 @@ class FeedManagementIntegrationTest {
         assertThat(filtered).hasSize(1);
         assertThat(filtered.get(0).batchId()).isEqualTo(layer.id());
 
-        var firstPage = feedService.usageHistory(null, null, null, null, null, 1, 0);
+        var firstPage = feedService.usageHistory(null, null, null, null, 1, 0);
         assertThat(firstPage.get("total")).isEqualTo(2);
         assertThat(firstPage.get("hasMore")).isEqualTo(true);
         @SuppressWarnings("unchecked")
         List<FeedUsageHistoryResponse> firstItems = (List<FeedUsageHistoryResponse>) firstPage.get("items");
         assertThat(firstItems).hasSize(1);
 
-        assertThatThrownBy(() -> feedService.usageHistory(null, null, null, null, null, 101, 0))
+        assertThatThrownBy(() -> feedService.usageHistory(null, null, null, null, 101, 0))
                 .hasMessage("Feed usage history supports page sizes from 1 to 100 and offsets up to 100000.");
         assertThatThrownBy(() -> feedService.usageHistory(null, null,
                 LocalDate.of(2026,1,4), LocalDate.of(2026,1,3), 20, 0))
