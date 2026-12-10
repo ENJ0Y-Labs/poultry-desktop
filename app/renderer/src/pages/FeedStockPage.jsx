@@ -26,7 +26,7 @@ export default function FeedStockPage() {
   const { error } = useContext(FarmManagerContext);
   const [inventoryItemOpenSignal, setInventoryItemOpenSignal] = useState(0);
   const [supplierOpenSignal, setSupplierOpenSignal] = useState(0);
-  const { dataLoadError, retryData, setDataLoadError, formatMoney, farm, dateRange, setDateRange, applicationSettings, batches, feedTypes, setFeedTypes, feedInventory, feedTypeForm, setFeedTypeForm, setError, setSaving, feedPurchaseForm, setFeedPurchaseForm, inventoryItems, setInventoryItems, inventoryItemForm, setInventoryItemForm, emptyInventoryItem, emptyInventoryMovement, emptyFeedPurchase, emptySupplier, feedPurchaseModalSignal, editingInventoryItemId, editInventoryItem, cancelInventoryItemEdit, inventoryMovementForm, setInventoryMovementForm, inventoryMovements, suppliers, supplierForm, setSupplierForm, editingSupplierId, editSupplier, cancelSupplierEdit, saveSupplier, archiveSupplier, saving, saveInventoryItem, loadInventoryMovements, saveInventoryMovement, createFeedType, purchaseFeed, feedQuantity } = useContext(FarmManagerContext);
+  const { dataLoadError, retryData, setDataLoadError, formatMoney, farm, dateRange, setDateRange, applicationSettings, batches, feedTypes, setFeedTypes, feedInventory, feedTypeForm, setFeedTypeForm, feedUsageForm, setFeedUsageForm, useFeed, feedUsageModalSignal, feedQuantity, setError, setSaving, feedPurchaseForm, setFeedPurchaseForm, inventoryItems, setInventoryItems, inventoryItemForm, setInventoryItemForm, emptyInventoryItem, emptyInventoryMovement, emptyFeedPurchase, emptySupplier, feedPurchaseModalSignal, editingInventoryItemId, editInventoryItem, cancelInventoryItemEdit, inventoryMovementForm, setInventoryMovementForm, inventoryMovements, suppliers, supplierForm, setSupplierForm, editingSupplierId, editSupplier, cancelSupplierEdit, saveSupplier, archiveSupplier, saving, saveInventoryItem, loadInventoryMovements, saveInventoryMovement, createFeedType, purchaseFeed } = useContext(FarmManagerContext);
   const [purchaseForm, setPurchaseForm] = useState({ itemId: "", purchaseDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), quantity: "", totalCost: "", supplierId: "", batchId: "", notes: "" });
   const [openingStockForm, setOpeningStockForm] = useState({
     feedTypeId: "", effectiveDate: "", quantity: "", reason: "",
@@ -36,6 +36,18 @@ export default function FeedStockPage() {
   const [purchaseHistory, setPurchaseHistory] = useState([]);
   const [purchaseHistoryLoading, setPurchaseHistoryLoading] = useState(true);
   const [purchaseHistoryError, setPurchaseHistoryError] = useState("");
+  const [usageHistory, setUsageHistory] = useState([]);
+  const [usageHistoryTotal, setUsageHistoryTotal] = useState(0);
+  const [usageHistoryLoading, setUsageHistoryLoading] = useState(true);
+  const [usageHistoryError, setUsageHistoryError] = useState("");
+  const [usageFilters, setUsageFilters] = useState({ batchId: "", feedTypeId: "", from: "", to: "" });
+  const [usageOffset, setUsageOffset] = useState(0);
+  const usageLimit = 20;
+  const activeBatches = batches.filter(batch => batch.status === "ACTIVE");
+  const usageBatch = activeBatches.find(batch => batch.id === feedUsageForm.batchId);
+  const applicableUsageTypes = feedTypes.filter(type => type.status === "ACTIVE"
+    && usageBatch && (type.applicableTypes || []).includes(usageBatch.type));
+
   const [editingFeedType, setEditingFeedType] = useState(null);
   const [drawerRecord, setDrawerRecord] = useState(null);
   const [drawerMovementItemId, setDrawerMovementItemId] = useState("");
@@ -68,6 +80,44 @@ export default function FeedStockPage() {
       window.removeEventListener("pomas:data-mutated", handleMutation);
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    setUsageHistoryLoading(true);
+    setUsageHistoryError("");
+    feedApi.usageHistory({ ...usageFilters, limit: usageLimit, offset: usageOffset })
+      .then(result => {
+        if (!active) return;
+        setUsageHistory(Array.isArray(result?.items) ? result.items : []);
+        setUsageHistoryTotal(Number(result?.total || 0));
+      })
+      .catch(loadError => {
+        if (active) {
+          setUsageHistory([]);
+          setUsageHistoryTotal(0);
+          setUsageHistoryError(loadError.message || "Could not load feed usage history.");
+        }
+      })
+      .finally(() => { if (active) setUsageHistoryLoading(false); });
+    return () => { active = false; };
+  }, [usageFilters, usageOffset]);
+
+  useEffect(() => {
+    const refreshUsage = event => {
+      if (String(event?.detail?.path || "").includes("/feed/batches/") && String(event?.detail?.path || "").endsWith("/usage")) {
+        setUsageOffset(0);
+        feedApi.usageHistory({ ...usageFilters, limit: usageLimit, offset: 0 })
+          .then(result => {
+            setUsageHistory(Array.isArray(result?.items) ? result.items : []);
+            setUsageHistoryTotal(Number(result?.total || 0));
+            setUsageHistoryError("");
+          })
+          .catch(loadError => setUsageHistoryError(loadError.message || "Could not refresh feed usage history."));
+      }
+    };
+    window.addEventListener("pomas:data-mutated", refreshUsage);
+    return () => window.removeEventListener("pomas:data-mutated", refreshUsage);
+  }, [usageFilters]);
 
   function feedProductLabel(type) {
     const brand = type.brand ? ` · ${type.brand}` : "";
@@ -294,7 +344,50 @@ export default function FeedStockPage() {
             ]} rows={openingBalances} emptyMessage="No opening stock recorded yet. Enter an opening balance above if the farm already has feed on hand." loading={openingBalancesLoading} error={dataLoadError} onRetry={retryData} />
           </div>
 
-          <p className="muted">Record daily feed consumption in Daily Work. Feed usage still updates this inventory through the existing FIFO ledger.</p>
+          <div className="subsection">
+            <div className="section-head"><h3>Feed usage</h3><p className="muted">Record feed issued to an active batch and review recent transactions before entering another one. Successful entries consume the existing FIFO stock ledger.</p></div>
+            <ModalForm title="Record feed usage" description="Record the feed consumed by an active batch. The backend validates applicability, stock and FIFO costing." triggerLabel="Record feed usage" openSignal={feedUsageModalSignal} loading={saving} error={error} onDiscard={() => setFeedUsageForm(form => ({ ...form, quantity: "", reason: "" }))}>
+              <ValidatedForm className="form-grid" onSubmit={useFeed}>
+                <label>Batch<select required value={feedUsageForm.batchId} onChange={event => {
+                  const batch = activeBatches.find(item => item.id === event.target.value);
+                  const types = feedTypes.filter(type => type.status === "ACTIVE" && batch && (type.applicableTypes || []).includes(batch.type));
+                  setFeedUsageForm(form => ({ ...form, batchId: event.target.value, feedTypeId: types.some(type => type.id === form.feedTypeId) ? form.feedTypeId : "", unit: types.find(type => type.id === form.feedTypeId)?.unit || types[0]?.unit || "bag" }));
+                }}><option value="">Select batch</option>{activeBatches.map(batch => <option key={batch.id} value={batch.id}>{batch.code} · {batch.type}</option>)}</select></label>
+                <label>Usage date<input type="date" required value={feedUsageForm.usageDate} onChange={event => setFeedUsageForm(form => ({ ...form, usageDate: event.target.value }))}/></label>
+                <label>Feed type<select required value={feedUsageForm.feedTypeId} onChange={event => {
+                  const type = applicableUsageTypes.find(item => item.id === event.target.value);
+                  setFeedUsageForm(form => ({ ...form, feedTypeId: event.target.value, unit: type?.unit || form.unit }));
+                }}><option value="">Select feed type</option>{applicableUsageTypes.map(type => <option key={type.id} value={type.id}>{type.name}{type.brand ? ` · ${type.brand}` : ""} (${type.unit})</option>)}</select></label>
+                <label>Quantity<NumericInput required min="0.001" step="0.001" value={feedUsageForm.quantity} onChange={event => setFeedUsageForm(form => ({ ...form, quantity: event.target.value }))} inputMode="decimal"/></label>
+                <label className="full">Reason (optional)<input value={feedUsageForm.reason} onChange={event => setFeedUsageForm(form => ({ ...form, reason: event.target.value }))} placeholder="e.g. Morning feeding"/></label>
+                <button disabled={saving || !feedUsageForm.batchId || !feedUsageForm.feedTypeId}>Record feed usage</button>
+              </ValidatedForm>
+            </ModalForm>
+            {usageBatch && applicableUsageTypes.length === 0 && <p className="muted">No active feed types are configured for this batch. Configure an applicable feed type first.</p>}
+          </div>
+          <div className="subsection">
+            <h3>Recent feed usage</h3>
+            <p className="muted">Latest {usageLimit} entries, newest first. Use filters or pagination to review older transactions.</p>
+            <div className="inline-form">
+              <label className="field"><span>Batch</span><select value={usageFilters.batchId} onChange={event => { setUsageFilters(filters => ({ ...filters, batchId: event.target.value })); setUsageOffset(0); }}><option value="">All batches</option>{batches.map(batch => <option key={batch.id} value={batch.id}>{batch.code}</option>)}</select></label>
+              <label className="field"><span>Feed type</span><select value={usageFilters.feedTypeId} onChange={event => { setUsageFilters(filters => ({ ...filters, feedTypeId: event.target.value })); setUsageOffset(0); }}><option value="">All feed types</option>{feedTypes.map(type => <option key={type.id} value={type.id}>{feedProductLabel(type)}</option>)}</select></label>
+              <label className="field"><span>From</span><input type="date" value={usageFilters.from} onChange={event => { setUsageFilters(filters => ({ ...filters, from: event.target.value })); setUsageOffset(0); }}/></label>
+              <label className="field"><span>To</span><input type="date" value={usageFilters.to} onChange={event => { setUsageFilters(filters => ({ ...filters, to: event.target.value })); setUsageOffset(0); }}/></label>
+              <button type="button" className="secondary-button" onClick={() => { setUsageFilters({ batchId: "", feedTypeId: "", from: "", to: "" }); setUsageOffset(0); }}>Clear filters</button>
+            </div>
+            <DataTable caption="Recent feed usage" loading={usageHistoryLoading} error={usageHistoryError} onRetry={() => setUsageOffset(value => value)} columns={[
+              { key: "usageDate", label: "Usage date" },
+              { key: "batchCode", label: "Batch" },
+              { key: "feedTypeName", label: "Feed product", render: row => row.brand ? `${row.feedTypeName} · ${row.brand}` : row.feedTypeName },
+              { key: "quantityMilli", label: "Quantity", render: row => `${feedQuantity(row.quantityMilli)} ${row.unit}` },
+              { key: "createdAt", label: "Recorded at", render: row => row.createdAt ? new Date(row.createdAt).toLocaleString() : "—" },
+            ]} rows={usageHistory} emptyMessage={usageHistoryLoading ? "Loading feed usage…" : usageHistoryError ? "Feed usage could not be loaded." : "No feed usage matches these filters."}/>
+            <div className="table-pagination">
+              <span className="muted">Showing {usageHistoryTotal === 0 ? 0 : usageOffset + 1}–{Math.min(usageOffset + usageHistory.length, usageHistoryTotal)} of {usageHistoryTotal}</span>
+              <button type="button" className="secondary-button" disabled={usageOffset === 0 || usageHistoryLoading} onClick={() => setUsageOffset(value => Math.max(0, value - usageLimit))}>Previous</button>
+              <button type="button" className="secondary-button" disabled={usageOffset + usageLimit >= usageHistoryTotal || usageHistoryLoading} onClick={() => setUsageOffset(value => value + usageLimit)}>Next</button>
+            </div>
+          </div>
 
           <div className="subsection">
             <h3>Feed inventory</h3>
