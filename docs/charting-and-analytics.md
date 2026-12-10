@@ -37,5 +37,12 @@ The current implementation reuses bounded report and daily-record requests, prod
 
 - Every Recharts chart must use the shared `ChartTooltip` custom content component, including scatter charts and the Production page HDP / average-weight trend charts.
 - The shared tooltip uses semantic theme tokens (`--panel-raised`, `--border`, and `--text`) for light/dark consistency. Preserve chart-specific formatting by passing the existing formatter to `ChartTooltip`.
-- Production trend line dots and active dots must explicitly use the line series theme colour for both fill and stroke; do not rely on Recharts default white point fills.
+- Production trend line dots and active dots must use the semantic `--text` token for both fill and stroke: dark points in light mode and light points in dark mode. Do not hardcode a single colour or rely on Recharts default point fills.
 - Regression tests should cover chart families that previously used the default tooltip.
+
+
+## Daily operations analytics T-layout spacing
+
+- Keep the Reporting period panel full-width above Daily feed consumption and Mortality trends.
+- Use explicit grid areas for the three panels so the two chart panels remain aligned directly below the reporting-period panel; do not allow implicit grid placement to create empty tracks or large corner gaps.
+- Keep the vertical gap between the report-period panel and chart row compact and consistent with the horizontal chart gap. At narrow widths, stack the panels in report-period, feed, mortality order.

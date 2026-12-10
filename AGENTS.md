@@ -1751,7 +1751,7 @@ review the error.
 
 - Every Recharts `Tooltip` must render the shared `ChartTooltip` custom content. Do not leave the default Recharts tooltip active on any chart type, including scatter charts and ProductionTrendChart (HDP / average-weight trends).
 - Keep tooltip surface, border, and text tied to the semantic theme tokens `--panel-raised`, `--border`, and `--text`. Reuse the shared formatter for currency, counts, and units; do not duplicate tooltip markup or hardcode theme colors in chart components.
-- Production trend line dots and active dots must explicitly set both fill and stroke to the series theme colour. Never rely on Recharts default white dot fills.
+- Production trend line dots and active dots must use semantic `--text` for both fill and stroke: dark in light mode, light in dark mode. Never hardcode a single point colour or rely on Recharts defaults.
 - Add regression coverage for chart families that previously omitted custom tooltip content. See `docs/charting-and-analytics.md`.
 
 
@@ -1777,3 +1777,9 @@ review the error.
 - Successful feed usage mutations refresh both the recent usage list and feed inventory. Failed requests must not be added optimistically to history. Do not deduplicate identical legitimate transactions.
 - Quick actions route to Feed & Stock → Feed & usage and open the same form with the selected active batch context. Do not create a second form or alternate API path.
 - Verify history scope, filters, ordering, page bounds, and UI loading/empty/error/success refresh states using disposable farm data only. Never reset or seed the real Grantino farm database.
+
+## Daily operations analytics T-layout
+
+- Keep Reporting period full-width above Daily feed consumption and Mortality trends.
+- Use explicit grid areas and compact, consistent row/column gaps so implicit grid tracks cannot create empty corner space. At narrow widths, stack in reporting-period, feed, mortality order.
+- Keep the date-range control and chart data behavior unchanged; this is a layout-only adjustment. See docs/charting-and-analytics.md.
