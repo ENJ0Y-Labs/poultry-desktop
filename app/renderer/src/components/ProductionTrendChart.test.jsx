@@ -86,9 +86,9 @@ describe("ProductionTrendChart", () => {
 
     expect(await screen.findByTestId("line-chart")).toBeInTheDocument();
     expect(screen.getByTestId("recharts-tooltip")).toHaveAttribute("data-content-component", "ChartTooltip");
-    expect(screen.getByTestId("line-series")).toHaveAttribute("data-dot-fill", "var(--accent)");
-    expect(screen.getByTestId("line-series")).toHaveAttribute("data-dot-stroke", "var(--accent)");
-    expect(screen.getByTestId("line-series")).toHaveAttribute("data-active-dot-fill", "var(--accent)");
+    expect(screen.getByTestId("line-series")).toHaveAttribute("data-dot-fill", "var(--text)");
+    expect(screen.getByTestId("line-series")).toHaveAttribute("data-dot-stroke", "var(--text)");
+    expect(screen.getByTestId("line-series")).toHaveAttribute("data-active-dot-fill", "var(--text)");
   });
 
   it("shows an explicit empty state when all days have missing records", async () => {
