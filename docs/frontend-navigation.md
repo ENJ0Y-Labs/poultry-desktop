@@ -232,3 +232,10 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 
 - The current history coverage and known gaps are documented in `docs/history-activity-visibility-audit.md`. In particular, Dashboard audit activity is currently filtered to today, Daily Work displays one selected batch/date rather than a browsable period, and non-feed inventory movements are currently reviewed item by item.
 - Do not claim a complete historical search where a screen only displays its currently loaded or selected records.
+
+## Daily operations analytics T-layout
+
+- In Daily Work analytics, the Reporting period control occupies a full-width panel above the charts.
+- Daily feed consumption and Mortality trends occupy the two equal-width columns beneath it, in that order.
+- At the analytics grid's narrow-layout breakpoint, all three panels stack vertically.
+- Keep the date range shared by both charts. This is a presentation-only layout change; preserve the existing batch selection, feed-type selection, data loading, and chart calculations.
