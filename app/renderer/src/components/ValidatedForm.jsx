@@ -31,7 +31,8 @@ function findSingleControl(children) {
   const controls = [];
   const visit = nodes => React.Children.forEach(nodes, node => {
     if (!React.isValidElement(node)) return;
-    if (typeof node.type === "string" && ["input", "select", "textarea"].includes(node.type)) {
+    if ((typeof node.type === "string" && ["input", "select", "textarea"].includes(node.type))
+      || node.type?.name === "NumericInput") {
       controls.push(node);
       return;
     }
@@ -85,6 +86,18 @@ function enhanceChildren(children, errors, clearError, pending, inheritedLabel =
         {showRequired && !placeholderMode && <span className="required-indicator" aria-hidden="true"> *</span>}
         {error && <small id={`${controlName}-error`} className="field-error" aria-live="polite">{error}</small>}
       </div>;
+    }
+
+    if (child.type?.name === "NumericInput") {
+      const placeholder = inheritedLabel
+        ? child.props.required && !/\(required\)/i.test(inheritedLabel)
+          ? `${inheritedLabel} (required)`
+          : inheritedLabel
+        : child.props.placeholder;
+      return React.cloneElement(child, {
+        placeholder,
+        "aria-label": child.props["aria-label"] || (inheritedLabel ? inheritedLabel.replace(/\s+\(required\)$/i, "") : undefined),
+      });
     }
 
     if (typeof child.type === "string" && ["input", "select", "textarea"].includes(child.type)) {
