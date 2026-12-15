@@ -178,6 +178,11 @@ public class ReportService {
         Map<String, Object> period = (Map<String, Object>) rangeDashboard.get("period");
         report.put("period", period);
         @SuppressWarnings("unchecked")
+        List<ExpenseResponse> expenseRows = (List<ExpenseResponse>) report.get("expenses");
+        report.put("expenses", expenseRows.stream()
+                .filter(row -> range.includes(row.occurredDate()))
+                .toList());
+        @SuppressWarnings("unchecked")
         List<SaleResponse> salesRows = (List<SaleResponse>) report.get("sales");
         report.put("sales", salesRows.stream()
                 .filter(row -> range.includes(row.saleDate()))
