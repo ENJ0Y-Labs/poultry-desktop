@@ -137,14 +137,22 @@ public class FinancialCalculationService {
                     """, batchId, from.toString(), to.toString());
             known = Math.addExact(known, transferIn);
 
-            Long transferOutTo = birdCosts.get(batchId, to).transferOutCostMinor();
-            Long transferOutBefore = from.isAfter(selected.placementDate())
-                    ? birdCosts.get(batchId, from.minusDays(1)).transferOutCostMinor()
-                    : 0L;
-            if (transferOutTo == null || transferOutBefore == null) {
-                complete = false;
-            } else {
-                known = Math.subtractExact(known, Math.subtractExact(transferOutTo, transferOutBefore));
+            long transferOutCount = scalar("""
+                    SELECT COUNT(*)
+                    FROM bird_population_events
+                    WHERE batch_id = ? AND event_type = 'TRANSFER_OUT'
+                      AND event_date BETWEEN ? AND ?
+                    """, batchId, from.toString(), to.toString());
+            if (transferOutCount > 0) {
+                Long transferOutTo = birdCosts.get(batchId, to).transferOutCostMinor();
+                Long transferOutBefore = from.isAfter(selected.placementDate())
+                        ? birdCosts.get(batchId, from.minusDays(1)).transferOutCostMinor()
+                        : 0L;
+                if (transferOutTo == null || transferOutBefore == null) {
+                    complete = false;
+                } else {
+                    known = Math.subtractExact(known, Math.subtractExact(transferOutTo, transferOutBefore));
+                }
             }
         }
 
