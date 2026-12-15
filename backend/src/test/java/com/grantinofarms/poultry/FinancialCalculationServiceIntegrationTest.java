@@ -89,6 +89,12 @@ class FinancialCalculationServiceIntegrationTest {
                 SELECT COUNT(*) FROM expenses
                 WHERE batch_id = (SELECT id FROM batches WHERE code = 'L-2026-002')
                 """, Integer.class)).isEqualTo(12);
+
+        @SuppressWarnings("unchecked")
+        List<ExpenseResponse> reportExpenses = (List<ExpenseResponse>) reports.farm(AS_OF).get("expenses");
+        assertThat(reportExpenses).noneMatch(row -> duplicateSet.contains(row.id()));
+        assertThat(expenses.list(null, AS_OF)).filteredOn(row -> duplicateSet.contains(row.id()))
+                .hasSize(12);
     }
 
     @Test
