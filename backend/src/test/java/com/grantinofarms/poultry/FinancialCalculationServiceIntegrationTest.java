@@ -147,7 +147,9 @@ class FinancialCalculationServiceIntegrationTest {
         Map<String, Object> reportCosts = (Map<String, Object>) report.get("costs");
         assertThat(reportCosts.get("expensesMinor")).isEqualTo(dashboardBatch.get("expensesMinor"));
         assertThat(reportCosts.get("knownExpensesMinor")).isEqualTo(dashboardBatch.get("knownExpensesMinor"));
+        assertThat(reportCosts.get("minimumLossMinor")).isEqualTo(dashboardBatch.get("minimumLossMinor"));
         assertThat(report.get("profitMinor")).isEqualTo(dashboardBatch.get("profitMinor"));
+        assertThat(report.get("minimumLossMinor")).isEqualTo(dashboardBatch.get("minimumLossMinor"));
     }
 
     @Test
