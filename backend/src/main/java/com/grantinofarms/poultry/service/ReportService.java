@@ -274,11 +274,13 @@ public class ReportService {
         report.put("population", populationData);
         report.put("mortality", populationData.mortality());
         report.put("feed", dashboardData.get("feed"));
-        report.put("costs", Map.of(
-                "birdCost", birdCost.get(id, date),
-                "feed", dashboardData.get("feed"),
-                "expensesMinor", dashboardData.get("expensesMinor")
-        ));
+        Map<String, Object> costs = new LinkedHashMap<>();
+        costs.put("birdCost", birdCost.get(id, date));
+        costs.put("feed", dashboardData.get("feed"));
+        costs.put("expensesMinor", dashboardData.get("expensesMinor"));
+        costs.put("knownExpensesMinor", dashboardData.get("knownExpensesMinor"));
+        costs.put("expensesComplete", dashboardData.get("expensesComplete"));
+        report.put("costs", costs);
         report.put("revenueMinor", dashboardData.get("revenueMinor"));
         report.put("profitMinor", dashboardData.get("profitMinor"));
         report.put("production", production(batch, date, dashboardData));
