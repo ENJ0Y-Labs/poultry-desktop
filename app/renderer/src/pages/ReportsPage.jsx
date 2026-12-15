@@ -105,7 +105,7 @@ export default function ReportsPage() {
                 ["Initial birds", batchReport.population?.initialBirds],
                 ["Current birds", batchReport.population?.currentBirds],
                 ["Mortality", batchReport.period?.mortality ?? batchReport.mortality],
-                ["Feed", formatQuantity(batchReport.feed?.totalQuantityMilli)],
+                ["Feed", formatQuantity(batchReport.feed?.consumedQuantityMilli)],
                 ["Feed cost (included)", batchReport.feed?.feedCostMinor == null ? "Unknown" : formatMoney(batchReport.feed.feedCostMinor, farm.currency)],
                 ["Known feed cost", formatMoney(batchReport.feed?.knownFeedCostMinor, farm.currency)],
                 ["Total costs", formatMoney(batchReport.period ? batchReport.period.expensesMinor : batchReport.costs?.expensesMinor, farm.currency)],
