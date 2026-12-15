@@ -153,10 +153,21 @@ class FinancialCalculationServiceIntegrationTest {
                 WHERE batch_id = ? AND event_type = 'MORTALITY' AND event_date <= ?
                 """, Long.class, turkey.id(), AS_OF.toString());
 
+        long culling = populationEventTotal(turkey.id(), "CULLING");
+        long sold = populationEventTotal(turkey.id(), "SOLD");
+        long transferIn = populationEventTotal(turkey.id(), "TRANSFER_IN");
+        long transferOut = populationEventTotal(turkey.id(), "TRANSFER_OUT");
+        long adjustments = jdbc.queryForObject("""
+                SELECT COALESCE(SUM(difference), 0)
+                FROM bird_population_adjustments
+                WHERE batch_id = ? AND effective_date <= ?
+                """, Long.class, turkey.id(), AS_OF.toString());
+        long expectedCurrent = turkey.initialBirdCount() - mortality - culling - sold
+                + transferIn - transferOut + adjustments;
+
         assertThat((long) populationSnapshot.mortality()).isEqualTo(mortality);
+        assertThat((long) populationSnapshot.currentBirds()).isEqualTo(expectedCurrent);
         assertThat(dashboardBatch.get("population")).isEqualTo(populationSnapshot);
-        assertThat(((com.grantinofarms.poultry.dto.BirdPopulationResponse)
-                dashboardBatch.get("population")).currentBirds()).isEqualTo(populationSnapshot.currentBirds());
     }
 
     @Test
@@ -184,8 +195,41 @@ class FinancialCalculationServiceIntegrationTest {
     private void assertBatchAcquisitionCost(String code, long expectedMinor) {
         BatchResponse batch = batch(code);
         assertThat(batch.purchaseCostMinor()).isEqualTo(expectedMinor);
+
         var summary = financials.batchToDate(batch.id(), AS_OF);
-        assertThat(summary.knownExpensesMinor()).isGreaterThanOrEqualTo(expectedMinor);
+        var feedCost = feed.batchCost(batch.id(), AS_OF);
+        var birdCost = birdCosts.get(batch.id(), AS_OF);
+        Set<String> duplicateIds = new HashSet<>(
+                financials.duplicateInventoryExpenseIds(batch.farmId(), null, AS_OF));
+        long ledgerExpenses = expenses.list(batch.id(), AS_OF).stream()
+                .filter(row -> !duplicateIds.contains(row.id()))
+                .mapToLong(ExpenseResponse::amountMinor)
+                .sum();
+        long additionalNonFeedCosts = jdbc.queryForObject("""
+                SELECT COALESCE(SUM(amount_minor), 0)
+                FROM bird_cost_events
+                WHERE batch_id = ? AND event_type = 'ADDITIONAL_COST'
+                  AND event_date <= ?
+                  AND (reason IS NULL OR reason NOT LIKE 'Feed usage:%')
+                """, Long.class, batch.id(), AS_OF.toString());
+
+        long expected = Math.addExact(expectedMinor, ledgerExpenses);
+        expected = Math.addExact(expected, additionalNonFeedCosts);
+        expected = Math.addExact(expected, feedCost.knownFeedCostMinor());
+        expected = Math.addExact(expected, birdCost.transferInCostMinor());
+        if (birdCost.transferOutCostMinor() != null) {
+            expected = Math.subtractExact(expected, birdCost.transferOutCostMinor());
+        }
+
+        assertThat(summary.knownExpensesMinor()).isEqualTo(expected);
+    }
+
+    private long populationEventTotal(String batchId, String eventType) {
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(quantity), 0)
+                FROM bird_population_events
+                WHERE batch_id = ? AND event_type = ? AND event_date <= ?
+                """, Long.class, batchId, eventType, AS_OF.toString());
     }
 
     private BatchResponse batch(String code) {
