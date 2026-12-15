@@ -146,7 +146,14 @@ export default function DashboardPage() {
                   <DashboardKpiCard label="Mortality" value={formatCount(dashboard.period?.mortality ?? dashboard.mortality)} unit="birds" href="#daily-work/mortality" description="Review today's mortality records" />
                   <DashboardKpiCard label="Good eggs" value={formatEggQuantity(dashboard.period?.eggsGood ?? dashboard.eggsGood, crateSize)} href="#production/eggs" description="Review today's layer egg production" />
                   <DashboardKpiCard label="Revenue today" value={formatMoney(dashboard.period?.revenueMinor ?? dashboard.revenueMinor, farm.currency)} primary href="#sales-money/sales" description="View today's recorded farm sales" />
-                  <DashboardKpiCard label="Expenses today" value={formatMoney(dashboard.period?.expensesMinor ?? dashboard.expensesMinor, farm.currency)} href="#sales-money/expenses" description="Review today's recorded farm expenses" />
+                  <DashboardKpiCard
+                    label="Expenses today"
+                    value={formatMoney(dashboard.period ? dashboard.period.expensesMinor : dashboard.expensesMinor, farm.currency)}
+                    href="#sales-money/expenses"
+                    description={(dashboard.period ? dashboard.period.expensesComplete : dashboard.expensesComplete) === false
+                      ? `Known expenses: ${formatMoney(dashboard.period ? dashboard.period.knownExpensesMinor : dashboard.knownExpensesMinor, farm.currency)}. Profit is unavailable because one or more costs are unknown.`
+                      : "Review today's recorded farm expenses"}
+                  />
                   <DashboardKpiCard label="Inventory alerts" value={formatCount(dashboard.inventoryAlerts)} href="#feed-stock/inventory" description="Review low and insufficient stock alerts" />
                 </div>
               </section>

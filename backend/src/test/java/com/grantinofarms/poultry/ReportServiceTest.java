@@ -34,6 +34,7 @@ class ReportServiceTest {
         HealthManagementService health = mock(HealthManagementService.class);
         FarmService farmService = mock(FarmService.class);
         ApplicationSettingsService applicationSettings = mock(ApplicationSettingsService.class);
+        FinancialCalculationService financials = mock(FinancialCalculationService.class);
         when(farmService.getWaterUnitLabel()).thenReturn("litres");
         when(farmService.get()).thenReturn(new FarmResponse("farm-1", "Grantino Farms", "Port Harcourt", "Africa/Lagos", "NGN", "ACTIVE", null, null));
         when(applicationSettings.get()).thenReturn(Map.of("dateFormat", "DD/MM/YYYY"));
@@ -52,6 +53,7 @@ class ReportServiceTest {
         when(broilerPopulation.mortality()).thenReturn(4);
 
         Map<String, Object> dashboardData = Map.of(
+                "farm", new FarmResponse("farm-1", "Grantino Farms", "Port Harcourt", "Africa/Lagos", "NGN", "ACTIVE", null, null),
                 "totalBirds", 993,
                 "mortality", 7,
                 "revenueMinor", 500000L,
@@ -72,7 +74,7 @@ class ReportServiceTest {
 
         ReportService service = new ReportService(
                 dashboard, batches, population, birdCost, feed, eggs, broilers,
-                expenses, sales, inventory, health, farmService, applicationSettings
+                expenses, sales, inventory, health, farmService, applicationSettings, financials
         );
 
         Map<String, Object> report = service.farm(asOf);
@@ -114,12 +116,14 @@ class ReportServiceTest {
         HealthManagementService health = mock(HealthManagementService.class);
         FarmService farmService = mock(FarmService.class);
         ApplicationSettingsService applicationSettings = mock(ApplicationSettingsService.class);
+        FinancialCalculationService financials = mock(FinancialCalculationService.class);
         when(applicationSettings.get()).thenReturn(Map.of());
         when(farmService.get()).thenReturn(new FarmResponse(
                 "farm-1", "Test Farm", "Port Harcourt", "Africa/Lagos", "NGN",
                 "ACTIVE", "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z"));
         when(farmService.getWaterUnitLabel()).thenReturn("litres");
         when(dashboard.farm(asOf)).thenReturn(Map.of(
+                "farm", new FarmResponse("farm-1", "Test Farm", "Port Harcourt", "Africa/Lagos", "NGN", "ACTIVE", "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z"),
                 "asOf", asOf, "totalBirds", 90, "mortality", 8,
                 "revenueMinor", 9000L, "expensesMinor", 7000L, "profitMinor", 2000L));
         Map<String, Object> period = Map.of(
@@ -149,7 +153,7 @@ class ReportServiceTest {
 
         ReportService service = new ReportService(
                 dashboard, batches, population, birdCost, feed, eggs, broilers,
-                expenses, sales, inventory, health, farmService, applicationSettings);
+                expenses, sales, inventory, health, farmService, applicationSettings, financials);
 
         Map<String, Object> report = service.farm(from, to);
 
@@ -181,6 +185,7 @@ class ReportServiceTest {
         HealthManagementService health = mock(HealthManagementService.class);
         FarmService farmService = mock(FarmService.class);
         ApplicationSettingsService applicationSettings = mock(ApplicationSettingsService.class);
+        FinancialCalculationService financials = mock(FinancialCalculationService.class);
         when(farmService.getWaterUnitLabel()).thenReturn("litres");
         when(farmService.get()).thenReturn(new FarmResponse("farm-1", "Grantino Farms", "Port Harcourt", "Africa/Lagos", "NGN", "ACTIVE", null, null));
         when(applicationSettings.get()).thenReturn(Map.of("dateFormat", "DD/MM/YYYY"));
@@ -215,7 +220,7 @@ class ReportServiceTest {
 
         ReportService service = new ReportService(
                 dashboard, batches, population, birdCost, feed, eggs, broilers,
-                expenses, sales, inventory, health, farmService, applicationSettings
+                expenses, sales, inventory, health, farmService, applicationSettings, financials
         );
 
         Map<String, Object> report = service.batch("batch-1", asOf);
@@ -238,6 +243,7 @@ class ReportServiceTest {
         verify(eggs).collections("batch-1", asOf);
         verify(health).health("batch-1", asOf);
         verify(sales).list("batch-1", null, null, asOf);
-        verifyNoInteractions(feed, expenses, broilers, inventory);
+        verify(expenses).list("batch-1", asOf);
+        verifyNoInteractions(feed, broilers, inventory);
     }
 }

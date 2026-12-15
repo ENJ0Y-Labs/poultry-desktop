@@ -520,6 +520,16 @@ All arithmetic is integer-only. If a proportional allocation is not an exact num
 
 Additional attributable costs are recorded as dated cost events. The cost engine is historical: an `asOf` date includes only cost and population events on or before that date.
 
+### Financial aggregation rules
+
+- Read original bird acquisition cost from `batches.original_purchase_cost_minor` exactly once. `bird_purchases` is the purchase-history mirror and must not be added to the same total.
+- Batch financial totals include original bird acquisition, batch-linked expenses, non-feed attributable bird-cost additions, FIFO feed consumption cost, and net transfer cost (transfer-in less allocated transfer-out).
+- Farm financial totals include farm and batch expense-ledger entries, original bird acquisition costs, and non-feed attributable bird-cost additions. A feed purchase creates one farm-level `FEED_PURCHASE` expense; FIFO feed consumption is attributed to batches but must not be added again to farm expenses.
+- Farm-level inventory purchase expenses remain the recognized purchase cost. Exclude a batch-linked expense from financial totals only when a corresponding posted inventory purchase expense exists and date, amount, and a unique high-confidence normalized item-name match identify the same purchase. Preserve the original expense row; do not delete or rewrite it.
+- Transfers move attributable cost between batches. Include transfer-in and subtract allocated transfer-out in batch totals; do not add either side again to farm-wide costs.
+- Unknown original acquisition or feed cost must not be silently treated as zero. Return the known subtotal separately, mark the total incomplete, and leave profit unavailable.
+- Dashboard, batch reports, farm reports, and comparison metrics must consume the same backend financial summaries. Period acquisition cost is recognized on the batch placement date; period feed cost is batch-attributed FIFO cost, while farm period expenses retain the single purchase expense.
+
 ## 13. Water containers
 
 Water consumption does not need fake precision.

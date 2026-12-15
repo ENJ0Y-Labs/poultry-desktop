@@ -25,12 +25,14 @@ public class DashboardService {
     private final EggManagementService eggs;
     private final BroilerProductionService broilers;
     private final AttentionService attention;
+    private final FinancialCalculationService financials;
 
     public DashboardService(JdbcTemplate jdbc, FarmRepository farms, BirdPopulationService population,
                             FeedService feed, EggManagementService eggs, BroilerProductionService broilers,
-                            AttentionService attention) {
+                            AttentionService attention, FinancialCalculationService financials) {
         this.jdbc = jdbc; this.farms = farms; this.population = population;
         this.feed = feed; this.eggs = eggs; this.broilers = broilers; this.attention = attention;
+        this.financials = financials;
     }
 
     public Map<String, Object> farm(LocalDate asOf) {
@@ -56,10 +58,14 @@ public class DashboardService {
         out.put("feed", feed.inventory(date));
         out.put("eggsGood", scalar("SELECT COALESCE(SUM(good_eggs),0) FROM egg_collections e JOIN batches b ON b.id=e.batch_id WHERE b.farm_id=? AND e.record_date<=?", farm.id(), date.toString()));
         out.put("revenueMinor", scalar("SELECT COALESCE(SUM(total_amount_minor),0) FROM sales WHERE farm_id=? AND sale_date<=?", farm.id(), date.toString()));
-        out.put("expensesMinor", scalar("SELECT COALESCE(SUM(amount_minor),0) FROM expenses WHERE farm_id=? AND occurred_date<=?", farm.id(), date.toString()));
+        FinancialCalculationService.FinancialSummary finances = financials.farmToDate(farm.id(), date);
+        out.put("expensesMinor", finances.expensesMinor());
+        out.put("knownExpensesMinor", finances.knownExpensesMinor());
+        out.put("expensesComplete", finances.complete());
+        out.put("expenseCount", finances.expenseCount());
         long revenue = ((Number) out.get("revenueMinor")).longValue();
-        long expenses = ((Number) out.get("expensesMinor")).longValue();
-        out.put("profitMinor", revenue - expenses);
+        out.put("profitMinor", finances.complete()
+                ? Math.subtractExact(revenue, finances.expensesMinor()) : null);
         out.put("inventoryAlerts", scalar("""
                 SELECT COUNT(*) FROM (
                     SELECT i.id FROM inventory_items i
@@ -126,11 +132,6 @@ public class DashboardService {
                 WHERE farm_id=? AND sale_date BETWEEN ? AND ?
                   AND (? IS NULL OR batch_id=?)
                 """, farmId, range, batchId);
-        long expenses = rangeTotal("""
-                SELECT COALESCE(SUM(amount_minor), 0) FROM expenses
-                WHERE farm_id=? AND occurred_date BETWEEN ? AND ?
-                  AND (? IS NULL OR batch_id=?)
-                """, farmId, range, batchId);
         period.put("mortality", mortality);
         period.put("mortalityEventCount", rangeTotal("""
                 SELECT COUNT(*)
@@ -147,17 +148,17 @@ public class DashboardService {
                   AND (? IS NULL OR b.id=?)
                 """, farmId, range, batchId));
         period.put("revenueMinor", revenue);
-        period.put("expensesMinor", expenses);
+        FinancialCalculationService.FinancialSummary periodFinances = financials.period(
+                farmId, batchId, range.from(), range.to());
+        period.put("expensesMinor", periodFinances.expensesMinor());
+        period.put("knownExpensesMinor", periodFinances.knownExpensesMinor());
+        period.put("expensesComplete", periodFinances.complete());
         period.put("salesCount", rangeTotal("""
                 SELECT COUNT(*) FROM sales
                 WHERE farm_id=? AND sale_date BETWEEN ? AND ?
                   AND (? IS NULL OR batch_id=?)
                 """, farmId, range, batchId));
-        period.put("expenseCount", rangeTotal("""
-                SELECT COUNT(*) FROM expenses
-                WHERE farm_id=? AND occurred_date BETWEEN ? AND ?
-                  AND (? IS NULL OR batch_id=?)
-                """, farmId, range, batchId));
+        period.put("expenseCount", periodFinances.expenseCount());
         period.put("feedUsageCount", rangeTotal("""
                 SELECT COUNT(*)
                 FROM feed_usage u JOIN batches b ON b.id=u.batch_id
@@ -242,10 +243,15 @@ public class DashboardService {
         out.put("population",population.get(batchId,date));
         BatchFeedCostResponse feedCost=feed.batchCost(batchId,date);
         out.put("feed",feedCost);
-        out.put("expensesMinor",scalar("SELECT COALESCE(SUM(amount_minor),0) FROM expenses WHERE batch_id=? AND occurred_date<=?",batchId,date.toString()));
+        FinancialCalculationService.FinancialSummary finances = financials.batchToDate(batchId, date);
+        out.put("expensesMinor", finances.expensesMinor());
+        out.put("knownExpensesMinor", finances.knownExpensesMinor());
+        out.put("expensesComplete", finances.complete());
+        out.put("expenseCount", finances.expenseCount());
         out.put("revenueMinor",scalar("SELECT COALESCE(SUM(total_amount_minor),0) FROM sales WHERE batch_id=? AND sale_date<=?",batchId,date.toString()));
-        long revenue=((Number)out.get("revenueMinor")).longValue(), expenses=((Number)out.get("expensesMinor")).longValue();
-        out.put("profitMinor",revenue-expenses);
+        long revenue=((Number)out.get("revenueMinor")).longValue();
+        out.put("profitMinor", finances.complete()
+                ? Math.subtractExact(revenue, finances.expensesMinor()) : null);
         if("LAYER".equals(batch.get("type"))) {
             out.put("eggInventory", eggs.inventory(batchId,date));
             out.put("eggQuality", eggQuality(batchId,date));

@@ -53,9 +53,12 @@ export default function FlocksPage() {
           ["Mortality", batchDashboard.population?.mortality],
           ["Culling", batchDashboard.population?.culling],
           ["Sold birds", batchDashboard.population?.sold],
-          ["Feed used", formatQuantity(batchDashboard.feed?.totalQuantityMilli)],
-          ["Feed cost", formatMoney(batchDashboard.feed?.totalCostMinor, farm.currency)],
-          ["Expenses", formatMoney(batchDashboard.expensesMinor, farm.currency)],
+          ["Feed used", formatQuantity(batchDashboard.feed?.consumedQuantityMilli)],
+          ["Feed cost (included)", formatMoney(batchDashboard.feed?.feedCostMinor, farm.currency)],
+          ["Total costs", formatMoney(batchDashboard.expensesMinor, farm.currency)],
+          ...(batchDashboard.expensesComplete === false
+            ? [["Known costs", formatMoney(batchDashboard.knownExpensesMinor, farm.currency)]]
+            : []),
           ["Revenue", formatMoney(batchDashboard.revenueMinor, farm.currency)],
           ["Profit", formatMoney(batchDashboard.profitMinor, farm.currency)],
         ] : []),
@@ -92,9 +95,12 @@ export default function FlocksPage() {
             {[
               ["Initial birds", batchDashboard.population?.initialBirds, ""], ["Current birds", batchDashboard.population?.currentBirds, ""],
               ["Mortality", batchDashboard.population?.mortality, ""], ["Culling", batchDashboard.population?.culling, ""],
-              ["Sold", batchDashboard.population?.sold, ""], ["Feed used", formatQuantity(batchDashboard.feed?.totalQuantityMilli), ""],
-              ["Feed cost", formatMoney(batchDashboard.feed?.totalCostMinor, farm.currency), ""],
-              ["Expenses", formatMoney(batchDashboard.expensesMinor, farm.currency), ""],
+              ["Sold", batchDashboard.population?.sold, ""], ["Feed used", formatQuantity(batchDashboard.feed?.consumedQuantityMilli), ""],
+              ["Feed cost (included)", formatMoney(batchDashboard.feed?.feedCostMinor, farm.currency), ""],
+              ["Total costs", formatMoney(batchDashboard.expensesMinor, farm.currency), ""],
+              ...(batchDashboard.expensesComplete === false
+                ? [["Known costs", formatMoney(batchDashboard.knownExpensesMinor, farm.currency), ""]]
+                : []),
               ["Revenue", formatMoney(batchDashboard.revenueMinor, farm.currency), ""],
               ["Profit", formatMoney(batchDashboard.profitMinor, farm.currency), ""]
             ].map(([label,value]) => <div className="metric-card" key={label}><span>{label}</span><strong>{value ?? "—"}</strong></div>)}

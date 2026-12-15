@@ -50,7 +50,7 @@ const contextValue = {
   batchDashboard: {
     batch: { id: "batch-1", type: "BROILER", status: "ACTIVE" },
     population: { currentBirds: 230, mortality: 15, culling: 5, sold: 0 },
-    feed: { totalQuantityMilli: 45000, totalCostMinor: 125000 },
+    feed: { consumedQuantityMilli: 45000, feedCostMinor: 125000 },
     expensesMinor: 20000,
     revenueMinor: 0,
     profitMinor: -145000,

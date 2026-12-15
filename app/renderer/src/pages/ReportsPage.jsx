@@ -50,7 +50,10 @@ export default function ReportsPage() {
                 ["Total birds", formatCount(farmReport.dashboard?.totalBirds)],
                 ["Mortality", formatCount(farmReport.period?.mortality ?? farmReport.dashboard?.mortality)],
                 ["Feed types", formatCount(farmReport.feed?.length)],
-                ["Expenses", formatMoney(farmReport.period?.expensesMinor ?? farmReport.dashboard?.expensesMinor, farm.currency)],
+                ["Expenses", formatMoney(farmReport.period ? farmReport.period.expensesMinor : farmReport.dashboard?.expensesMinor, farm.currency)],
+                ...((farmReport.period ? farmReport.period.expensesComplete : farmReport.dashboard?.expensesComplete) === false
+                  ? [["Known expenses", formatMoney(farmReport.period ? farmReport.period.knownExpensesMinor : farmReport.dashboard?.knownExpensesMinor, farm.currency)]]
+                  : []),
                 ["Revenue", formatMoney(farmReport.period?.revenueMinor ?? farmReport.dashboard?.revenueMinor, farm.currency)],
                 ["Profit", formatMoney(farmPeriodProfitMinor, farm.currency)],
                 ["Egg batches", formatCount(farmReport.eggProduction?.length)],
@@ -102,10 +105,13 @@ export default function ReportsPage() {
                 ["Initial birds", batchReport.population?.initialBirds],
                 ["Current birds", batchReport.population?.currentBirds],
                 ["Mortality", batchReport.period?.mortality ?? batchReport.mortality],
-                ["Feed", formatQuantity(batchReport.feed?.totalQuantityMilli)],
-                ["Feed cost", batchReport.feed?.feedCostMinor == null ? "Unknown" : formatMoney(batchReport.feed.feedCostMinor, farm.currency)],
+                ["Feed", formatQuantity(batchReport.feed?.consumedQuantityMilli)],
+                ["Feed cost (included)", batchReport.feed?.feedCostMinor == null ? "Unknown" : formatMoney(batchReport.feed.feedCostMinor, farm.currency)],
                 ["Known feed cost", formatMoney(batchReport.feed?.knownFeedCostMinor, farm.currency)],
-                ["Costs", formatMoney(batchReport.period?.expensesMinor ?? batchReport.costs?.expensesMinor, farm.currency)],
+                ["Total costs", formatMoney(batchReport.period ? batchReport.period.expensesMinor : batchReport.costs?.expensesMinor, farm.currency)],
+                ...((batchReport.period ? batchReport.period.expensesComplete : batchReport.costs?.expensesComplete) === false
+                  ? [["Known costs", formatMoney(batchReport.period ? batchReport.period.knownExpensesMinor : batchReport.costs?.knownExpensesMinor, farm.currency)]]
+                  : []),
                 ["Revenue", formatMoney(batchReport.period?.revenueMinor ?? batchReport.revenueMinor, farm.currency)],
                 ["Profit", formatMoney(batchPeriodProfitMinor, farm.currency)],
                 ["Health records", batchReport.period?.healthRecordCount ?? batchReport.health?.healthRecords?.length],
