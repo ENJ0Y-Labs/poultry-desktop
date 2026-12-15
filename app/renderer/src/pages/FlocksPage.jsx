@@ -54,13 +54,25 @@ export default function FlocksPage() {
           ["Culling", batchDashboard.population?.culling],
           ["Sold birds", batchDashboard.population?.sold],
           ["Feed used", formatQuantity(batchDashboard.feed?.consumedQuantityMilli)],
-          ["Feed cost (included)", formatMoney(batchDashboard.feed?.feedCostMinor, farm.currency)],
-          ["Total costs", formatMoney(batchDashboard.expensesMinor, farm.currency)],
+          ["Feed cost", batchDashboard.feed?.feedCostMinor == null
+            ? (batchDashboard.feed?.knownFeedCostMinor > 0
+              ? `${formatMoney(batchDashboard.feed.knownFeedCostMinor, farm.currency)} known · Incomplete`
+              : "Incomplete")
+            : formatMoney(batchDashboard.feed.feedCostMinor, farm.currency)],
+          ["Total costs", batchDashboard.expensesComplete === false
+            ? `${formatMoney(batchDashboard.knownExpensesMinor, farm.currency)}+`
+            : formatMoney(batchDashboard.expensesMinor, farm.currency)],
           ...(batchDashboard.expensesComplete === false
-            ? [["Known costs", formatMoney(batchDashboard.knownExpensesMinor, farm.currency)]]
+            ? [["Known costs so far", formatMoney(batchDashboard.knownExpensesMinor, farm.currency)]]
             : []),
-          ["Revenue", formatMoney(batchDashboard.revenueMinor, farm.currency)],
-          ["Profit", formatMoney(batchDashboard.profitMinor, farm.currency)],
+          ["Revenue", batchDashboard.revenueComplete === false ? "Incomplete" : formatMoney(batchDashboard.revenueMinor, farm.currency)],
+          [batchDashboard.minimumLossMinor != null ? "Minimum loss"
+            : batchDashboard.profitMinor == null ? "Provisional result"
+              : batchDashboard.profitMinor < 0 ? "Loss" : "Profit",
+            batchDashboard.minimumLossMinor != null
+              ? formatMoney(batchDashboard.minimumLossMinor, farm.currency)
+              : batchDashboard.profitMinor == null ? "—"
+                : formatMoney(Math.abs(batchDashboard.profitMinor), farm.currency)],
         ] : []),
       ].filter(([, value]) => value !== null && value !== undefined && value !== ""),
     });
