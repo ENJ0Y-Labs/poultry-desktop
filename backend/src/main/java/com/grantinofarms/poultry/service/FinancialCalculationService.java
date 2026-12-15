@@ -193,6 +193,15 @@ public class FinancialCalculationService {
                 .count();
     }
 
+    public List<String> duplicateInventoryExpenseIds(String farmId, LocalDate from, LocalDate to) {
+        List<ExpenseRow> rows = expenseRows(farmId, null, from, to);
+        List<InventoryPurchase> purchases = inventoryPurchases(farmId, from, to);
+        return rows.stream()
+                .filter(row -> isDuplicateInventoryPurchase(row, rows, purchases))
+                .map(ExpenseRow::id)
+                .toList();
+    }
+
     private List<ExpenseRow> expenseRows(String farmId, String batchId, LocalDate from, LocalDate to) {
         StringBuilder sql = new StringBuilder("""
                 SELECT id, batch_id, occurred_date, amount_minor, reference_type, description
@@ -257,6 +266,8 @@ public class FinancialCalculationService {
                 JOIN expenses posted ON posted.farm_id = m.farm_id
                     AND posted.reference_type = 'INVENTORY_PURCHASE'
                     AND posted.reference_id = m.id
+                    AND posted.occurred_date = m.movement_date
+                    AND posted.amount_minor = m.total_cost_minor
                 WHERE m.farm_id = ? AND m.movement_type = 'RECEIVE'
                   AND m.source = 'PURCHASE' AND m.total_cost_minor IS NOT NULL
                 """ + (from == null ? "" : " AND m.movement_date >= ? ")
