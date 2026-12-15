@@ -298,6 +298,7 @@ public class ReportService {
         costs.put("expensesMinor", dashboardData.get("expensesMinor"));
         costs.put("knownExpensesMinor", dashboardData.get("knownExpensesMinor"));
         costs.put("expensesComplete", dashboardData.get("expensesComplete"));
+        costs.put("expenseCount", dashboardData.get("expenseCount"));
         report.put("costs", costs);
         report.put("revenueMinor", dashboardData.get("revenueMinor"));
         report.put("profitMinor", dashboardData.get("profitMinor"));
