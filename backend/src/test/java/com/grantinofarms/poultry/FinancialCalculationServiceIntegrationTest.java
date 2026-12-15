@@ -93,6 +93,7 @@ class FinancialCalculationServiceIntegrationTest {
         @SuppressWarnings("unchecked")
         List<ExpenseResponse> reportExpenses = (List<ExpenseResponse>) reports.farm(AS_OF).get("expenses");
         assertThat(reportExpenses).noneMatch(row -> duplicateSet.contains(row.id()));
+        assertThat(reportExpenses).hasSize((int) financials.farmToDate(farmId, AS_OF).expenseCount());
         assertThat(expenses.list(null, AS_OF)).filteredOn(row -> duplicateSet.contains(row.id()))
                 .hasSize(12);
     }
