@@ -2,7 +2,6 @@ package com.grantinofarms.poultry.service;
 
 import com.grantinofarms.poultry.dto.BatchFeedCostResponse;
 import com.grantinofarms.poultry.exception.ApiException;
-import com.grantinofarms.poultry.repository.BirdCostRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -15,10 +14,11 @@ import java.util.Locale;
  * Shared financial aggregation for dashboards and reports.
  *
  * Bird purchases are sourced from batches.original_purchase_cost_minor (not also
- * bird_purchases), feed is expensed when FIFO lots are consumed, and inventory
- * purchase expenses remain farm-level ledger entries. Batch expense rows that
- * duplicate an already-expensed inventory purchase are excluded from totals;
- * the source rows are never modified.
+ * bird_purchases). Farm profit includes the single posted FEED purchase expense;
+ * batch profit attributes FIFO feed consumption cost to the consuming batch.
+ * Inventory purchase expenses remain farm-level ledger entries. Batch expense
+ * rows that duplicate an already-expensed inventory purchase are excluded from
+ * totals; the source rows are never modified.
  */
 @Service
 public class FinancialCalculationService {
