@@ -57,10 +57,10 @@ public class FinancialCalculationService {
                 known = Math.addExact(known, batch.initialCostMinor());
             }
 
+            // Feed purchases already create one farm-level FEED expense. Feed
+            // consumption is attributed to batches, but must not be charged a
+            // second time in the farm-wide purchase-expense total.
             known = Math.addExact(known, additionalCosts(batch.id(), null, asOf));
-            BatchFeedCostResponse feedCost = feed.batchCost(batch.id(), asOf);
-            known = Math.addExact(known, feedCost.knownFeedCostMinor());
-            if (feedCost.feedCostMinor() == null) complete = false;
         }
 
         return summary(known, complete, expenseCount);
@@ -123,11 +123,7 @@ public class FinancialCalculationService {
 
         known = Math.addExact(known, additionalCosts(batchId, from, to));
 
-        if (batchId == null) {
-            var feedPeriod = feed.farmUsageSummary(from, to);
-            known = Math.addExact(known, feedPeriod.knownFeedCostMinor());
-            if (feedPeriod.feedCostMinor() == null) complete = false;
-        } else {
+        if (batchId != null) {
             BatchFeedCostResponse feedPeriod = feed.batchCost(batchId, from, to);
             known = Math.addExact(known, feedPeriod.knownFeedCostMinor());
             if (feedPeriod.feedCostMinor() == null) complete = false;
@@ -177,7 +173,6 @@ public class FinancialCalculationService {
         List<InventoryPurchase> purchases = inventoryPurchases(farmId, from, to);
         long total = 0L;
         for (ExpenseRow row : rows) {
-            if ("FEED_PURCHASE".equals(row.referenceType())) continue;
             if (isDuplicateInventoryPurchase(row, rows, purchases)) continue;
             total = Math.addExact(total, row.amountMinor());
         }
@@ -188,7 +183,6 @@ public class FinancialCalculationService {
         List<ExpenseRow> rows = expenseRows(farmId, batchId, from, to);
         List<InventoryPurchase> purchases = inventoryPurchases(farmId, from, to);
         return rows.stream()
-                .filter(row -> !"FEED_PURCHASE".equals(row.referenceType()))
                 .filter(row -> !isDuplicateInventoryPurchase(row, rows, purchases))
                 .count();
     }
