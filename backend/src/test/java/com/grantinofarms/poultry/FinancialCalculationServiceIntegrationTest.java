@@ -204,7 +204,9 @@ class FinancialCalculationServiceIntegrationTest {
         assertThat(farmDashboard.get("expensesMinor")).isEqualTo(summary.expensesMinor());
         assertThat(farmDashboard.get("expensesComplete")).isEqualTo(summary.complete());
         Map<String, Object> farmReport = reports.farm(AS_OF);
-        assertThat(farmReport.get("knownExpensesMinor")).isEqualTo(farmDashboard.get("knownExpensesMinor"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> farmReportSummary = (Map<String, Object>) farmReport.get("farmSummary");
+        assertThat(farmReportSummary.get("knownExpensesMinor")).isEqualTo(farmDashboard.get("knownExpensesMinor"));
         assertThat(farmReport.get("profitMinor")).isEqualTo(farmDashboard.get("profitMinor"));
         assertThat(farmReport.get("minimumLossMinor")).isEqualTo(farmDashboard.get("minimumLossMinor"));
 
