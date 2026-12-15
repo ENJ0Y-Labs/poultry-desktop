@@ -67,6 +67,7 @@ class FeedCostCalculatorTest {
 
         assertThat(result.consumedQuantityMilli()).isEqualTo(5_000);
         assertThat(result.usageCostsMinor()).containsEntry("u1", null);
+        assertThat(result.usageUnpricedQuantitiesMilli()).containsEntry("u1", 5_000L);
         assertThat(result.consumedCostMinor()).isNull();
         assertThat(result.remainingQuantityMilli()).isEqualTo(15_000);
         assertThat(result.remainingCostMinor()).isNull();
@@ -83,6 +84,7 @@ class FeedCostCalculatorTest {
 
         assertThat(result.usageCostsMinor()).containsEntry("u1", null);
         assertThat(result.usageKnownCostsMinor()).containsEntry("u1", 20_000L);
+        assertThat(result.usageUnpricedQuantitiesMilli()).containsEntry("u1", 5_000L);
         assertThat(result.consumedCostMinor()).isNull();
         assertThat(result.knownConsumedCostMinor()).isEqualTo(20_000L);
         assertThat(result.remainingQuantityMilli()).isEqualTo(8_000);
