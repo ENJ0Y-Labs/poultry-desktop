@@ -84,7 +84,7 @@ allocated feed cost =
 remaining lot cost × quantity consumed / remaining lot quantity
 ```
 
-A feed purchase creates one FEED expense. Later feed usage does not create another expense. Its FIFO cost is allocated to the consuming batch's bird-cost pool.
+A feed purchase creates one farm-level FEED expense. Later feed usage does not create another farm expense. Its FIFO cost is allocated to the consuming batch's bird-cost pool and included once in that batch's financial costs. Farm profit retains the single purchase expense; batch profit uses consumed FIFO cost. Do not add both values to the same farm-wide total.
 
 Feed chronology rules prevent historical inserts from silently changing already-accounted FIFO costs.
 
@@ -235,10 +235,19 @@ Farm-level expenses have no batch association. Batch expenses carry a batch ID.
 Profit is derived from authoritative revenue and cost/expense records rather than stored as a mutable database balance:
 
 ```
-profit = revenue - attributable costs - relevant expenses
+batch profit = batch revenue - original bird acquisition
+               - batch expenses - non-feed attributable additions
+               - FIFO feed consumption cost - net transfer cost
+
+farm profit = farm revenue - posted farm/batch expenses
+              - original bird acquisition - non-feed attributable additions
 ```
 
-The exact report/dashboard breakdown is assembled by backend services.
+The farm expense ledger includes the one posted FEED purchase expense and farm-level inventory purchase expenses. Batch financials attribute FIFO feed consumption instead of charging the farm-level feed purchase again. Farm-level inventory purchases are retained once; a batch-linked expense is excluded from aggregate totals only when it uniquely matches an already-posted inventory purchase by date, amount, and normalized item name. Source rows are preserved.
+
+Read acquisition cost only from `batches.original_purchase_cost_minor`; `bird_purchases` is its history mirror, not a second cost. Transfer-in and allocated transfer-out costs are netted at batch level and omitted from farm-wide totals because they only move existing cost between batches.
+
+Unknown acquisition or FIFO cost is not zero. The API returns the known subtotal, marks the total incomplete, and leaves profit unavailable rather than reporting a misleading profit.
 
 ## Inventory
 
