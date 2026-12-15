@@ -53,8 +53,8 @@ export default function FlocksPage() {
           ["Mortality", batchDashboard.population?.mortality],
           ["Culling", batchDashboard.population?.culling],
           ["Sold birds", batchDashboard.population?.sold],
-          ["Feed used", formatQuantity(batchDashboard.feed?.totalQuantityMilli)],
-          ["Feed cost (included)", formatMoney(batchDashboard.feed?.totalCostMinor, farm.currency)],
+          ["Feed used", formatQuantity(batchDashboard.feed?.consumedQuantityMilli)],
+          ["Feed cost (included)", formatMoney(batchDashboard.feed?.feedCostMinor, farm.currency)],
           ["Total costs", formatMoney(batchDashboard.expensesMinor, farm.currency)],
           ...(batchDashboard.expensesComplete === false
             ? [["Known costs", formatMoney(batchDashboard.knownExpensesMinor, farm.currency)]]
@@ -95,8 +95,8 @@ export default function FlocksPage() {
             {[
               ["Initial birds", batchDashboard.population?.initialBirds, ""], ["Current birds", batchDashboard.population?.currentBirds, ""],
               ["Mortality", batchDashboard.population?.mortality, ""], ["Culling", batchDashboard.population?.culling, ""],
-              ["Sold", batchDashboard.population?.sold, ""], ["Feed used", formatQuantity(batchDashboard.feed?.totalQuantityMilli), ""],
-              ["Feed cost (included)", formatMoney(batchDashboard.feed?.totalCostMinor, farm.currency), ""],
+              ["Sold", batchDashboard.population?.sold, ""], ["Feed used", formatQuantity(batchDashboard.feed?.consumedQuantityMilli), ""],
+              ["Feed cost (included)", formatMoney(batchDashboard.feed?.feedCostMinor, farm.currency), ""],
               ["Total costs", formatMoney(batchDashboard.expensesMinor, farm.currency), ""],
               ...(batchDashboard.expensesComplete === false
                 ? [["Known costs", formatMoney(batchDashboard.knownExpensesMinor, farm.currency), ""]]
