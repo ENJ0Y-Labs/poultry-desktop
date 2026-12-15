@@ -131,7 +131,9 @@ public class ReportService {
         report.put("feed", feed.inventory(date));
         report.put("expenses", expenseRows);
         report.put("revenueMinor", dashboardData.get("revenueMinor"));
+        report.put("revenueComplete", dashboardData.get("revenueComplete"));
         report.put("profitMinor", dashboardData.get("profitMinor"));
+        report.put("minimumLossMinor", dashboardData.get("minimumLossMinor"));
         report.put("eggProduction", eggRows);
         List<Map<String, Object>> turkeyRows = broilerRows.stream()
                 .filter(row -> "TURKEY".equals(((BatchResponse) row.get("batch")).type()))
@@ -298,10 +300,14 @@ public class ReportService {
         costs.put("expensesMinor", dashboardData.get("expensesMinor"));
         costs.put("knownExpensesMinor", dashboardData.get("knownExpensesMinor"));
         costs.put("expensesComplete", dashboardData.get("expensesComplete"));
+        costs.put("minimumLossMinor", dashboardData.get("minimumLossMinor"));
+        costs.put("revenueComplete", dashboardData.get("revenueComplete"));
         costs.put("expenseCount", dashboardData.get("expenseCount"));
         report.put("costs", costs);
         report.put("revenueMinor", dashboardData.get("revenueMinor"));
+        report.put("revenueComplete", dashboardData.get("revenueComplete"));
         report.put("profitMinor", dashboardData.get("profitMinor"));
+        report.put("minimumLossMinor", dashboardData.get("minimumLossMinor"));
         report.put("production", production(batch, date, dashboardData));
         report.put("health", Map.of(
                 "healthRecords", health.health(id, date),
