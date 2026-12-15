@@ -366,4 +366,6 @@ public class FinancialCalculationService {
 
     public record FinancialSummary(Long expensesMinor, long knownExpensesMinor,
                                    boolean complete, long expenseCount) {}
+
+    public record FinancialPosition(Long profitMinor, Long minimumLossMinor, boolean revenueComplete) {}
 }
