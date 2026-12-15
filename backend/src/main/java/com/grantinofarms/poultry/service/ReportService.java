@@ -109,6 +109,7 @@ public class ReportService {
                 financials.duplicateInventoryExpenseIds(dashboardFarmId(dashboardData), null, date));
         List<ExpenseResponse> expenseRows = expenses.list(null, date).stream()
                 .filter(row -> !duplicateExpenseIds.contains(row.id()))
+                .filter(row -> !"FEED_PURCHASE".equals(row.referenceType()))
                 .toList();
 
         Map<String, Object> report = new LinkedHashMap<>();
