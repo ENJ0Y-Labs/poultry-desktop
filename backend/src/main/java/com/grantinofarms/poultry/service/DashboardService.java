@@ -155,6 +155,10 @@ public class DashboardService {
         period.put("expensesMinor", periodFinances.expensesMinor());
         period.put("knownExpensesMinor", periodFinances.knownExpensesMinor());
         period.put("expensesComplete", periodFinances.complete());
+        FinancialCalculationService.FinancialPosition periodPosition = financials.position(periodFinances, revenue);
+        period.put("profitMinor", periodPosition.profitMinor());
+        period.put("minimumLossMinor", periodPosition.minimumLossMinor());
+        period.put("revenueComplete", periodPosition.revenueComplete());
         period.put("salesCount", rangeTotal("""
                 SELECT COUNT(*) FROM sales
                 WHERE farm_id=? AND sale_date BETWEEN ? AND ?
