@@ -40,6 +40,7 @@ public class ReportService {
     private final HealthManagementService health;
     private final FarmService farmService;
     private final ApplicationSettingsService applicationSettings;
+    private final FinancialCalculationService financials;
 
     public ReportService(
             DashboardService dashboard,
@@ -54,7 +55,8 @@ public class ReportService {
             InventoryService inventory,
             HealthManagementService health,
             FarmService farmService,
-            ApplicationSettingsService applicationSettings
+            ApplicationSettingsService applicationSettings,
+            FinancialCalculationService financials
     ) {
         this.dashboard = dashboard;
         this.batches = batches;
@@ -69,6 +71,7 @@ public class ReportService {
         this.health = health;
         this.farmService = farmService;
         this.applicationSettings = applicationSettings;
+        this.financials = financials;
     }
 
     public Map<String, Object> farm(LocalDate asOf) {
@@ -102,7 +105,11 @@ public class ReportService {
                 })
                 .toList();
 
-        List<ExpenseResponse> expenseRows = expenses.list(null, date);
+        java.util.Set<String> duplicateExpenseIds = new java.util.HashSet<>(
+                financials.duplicateInventoryExpenseIds(dashboardFarmId(dashboardData), null, date));
+        List<ExpenseResponse> expenseRows = expenses.list(null, date).stream()
+                .filter(row -> !duplicateExpenseIds.contains(row.id()))
+                .toList();
 
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("reportType", "FARM_SUMMARY");
@@ -250,6 +257,12 @@ public class ReportService {
         return result;
     }
 
+    private String dashboardFarmId(Map<String, Object> dashboardData) {
+        Object farm = dashboardData.get("farm");
+        if (farm instanceof FarmResponse response) return response.id();
+        throw new IllegalStateException("Farm dashboard did not return its farm identity.");
+    }
+
     private <T> List<T> filterDates(List<T> rows, ReportDateRange range, Function<T, LocalDate> date) {
         return rows.stream().filter(row -> range.includes(date.apply(row))).toList();
     }
@@ -289,6 +302,11 @@ public class ReportService {
                 "drugs", health.drugs(id, date),
                 "vaccinations", health.vaccinations(id, date)
         ));
+        java.util.Set<String> duplicateExpenseIds = new java.util.HashSet<>(
+                financials.duplicateInventoryExpenseIds(batch.farmId(), null, date));
+        report.put("expenses", expenses.list(id, date).stream()
+                .filter(row -> !duplicateExpenseIds.contains(row.id()))
+                .toList());
         report.put("sales", sales.list(id, null, null, date));
         return report;
     }
