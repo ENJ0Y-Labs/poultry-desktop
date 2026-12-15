@@ -247,7 +247,9 @@ The farm expense ledger includes the one posted FEED purchase expense and farm-l
 
 Read acquisition cost only from `batches.original_purchase_cost_minor`; `bird_purchases` is its history mirror, not a second cost. Transfer-in and allocated transfer-out costs are netted at batch level and omitted from farm-wide totals because they only move existing cost between batches.
 
-Unknown acquisition or FIFO cost is not zero. The API returns the known subtotal, marks the total incomplete, and leaves profit unavailable rather than reporting a misleading profit.
+Unknown acquisition or FIFO cost is not zero. The API returns the known subtotal, marks the total incomplete, and leaves confirmed profit unavailable. When recorded revenue is complete and the known cost subtotal already exceeds revenue, the shared financial position also returns a minimum loss equal to known costs minus revenue. This is a lower bound only: additional unaccounted costs can increase the actual loss. If known costs do not exceed revenue, or revenue is unknown, no minimum loss is reported.
+
+Batch feed costing also reports the quantity of feed consumed from unpriced opening-stock lots. Opening balances remain unvalued unless a historical price was actually recorded; the FIFO engine does not infer one.
 
 ## Inventory
 

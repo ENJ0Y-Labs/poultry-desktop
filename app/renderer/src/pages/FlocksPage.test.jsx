@@ -77,10 +77,10 @@ const contextValue = {
   cancelBatchSetup: vi.fn(),
 };
 
-function renderFlocks(activeTab) {
+function renderFlocks(activeTab, value = contextValue) {
   return render(
     <NavigationContext.Provider value={{ activePage: "flocks", activeTab }}>
-      <FarmManagerContext.Provider value={contextValue}>
+      <FarmManagerContext.Provider value={value}>
         <FlocksPage />
       </FarmManagerContext.Provider>
     </NavigationContext.Provider>
@@ -171,5 +171,36 @@ describe("FlocksPage batch cancellation", () => {
     fireEvent.click(confirm);
     await waitFor(() => expect(contextValue.cancelBatch).toHaveBeenCalledWith("batch-1", "Accidental duplicate batch."));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cancel batch" })).not.toBeInTheDocument());
+  });
+});
+
+
+describe("FlocksPage incomplete financial summary", () => {
+  it("shows known costs plus a minimum loss without presenting an incomplete total as confirmed", () => {
+    const value = {
+      ...contextValue,
+      batchDashboard: {
+        ...contextValue.batchDashboard,
+        feed: { consumedQuantityMilli: 45000, feedCostMinor: null, knownFeedCostMinor: 0 },
+        expensesMinor: null,
+        knownExpensesMinor: 23_460_000,
+        expensesComplete: false,
+        revenueMinor: 12_000_000,
+        revenueComplete: true,
+        profitMinor: null,
+        minimumLossMinor: 11_460_000,
+      },
+    };
+    renderFlocks("batch-dashboard", value);
+
+    expect(screen.getByText("KNOWN COSTS SO FAR")).toBeInTheDocument();
+    expect(screen.getByText("NGN 23460000+")).toBeInTheDocument();
+    expect(screen.getByText("MINIMUM LOSS")).toBeInTheDocument();
+    expect(screen.getByText("NGN 11460000")).toBeInTheDocument();
+    expect(screen.getByText("Incomplete")).toBeInTheDocument();
+    expect(screen.getByText("MINIMUM LOSS").parentElement).toHaveAttribute(
+      "title",
+      "Additional costs are not yet fully accounted for. The actual loss may be higher."
+    );
   });
 });

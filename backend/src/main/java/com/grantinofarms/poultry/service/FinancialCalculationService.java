@@ -339,6 +339,16 @@ public class FinancialCalculationService {
         return value == null ? 0L : value;
     }
 
+    public FinancialPosition position(FinancialSummary costs, Long revenueMinor) {
+        boolean revenueComplete = revenueMinor != null;
+        Long profit = costs.complete() && revenueComplete
+                ? Math.subtractExact(revenueMinor, costs.expensesMinor()) : null;
+        Long minimumLoss = !costs.complete() && revenueComplete
+                && costs.knownExpensesMinor() > revenueMinor
+                ? Math.subtractExact(costs.knownExpensesMinor(), revenueMinor) : null;
+        return new FinancialPosition(profit, minimumLoss, revenueComplete);
+    }
+
     private FinancialSummary summary(long known, boolean complete, long count) {
         return new FinancialSummary(complete ? known : null, known, complete, count);
     }
@@ -356,4 +366,6 @@ public class FinancialCalculationService {
 
     public record FinancialSummary(Long expensesMinor, long knownExpensesMinor,
                                    boolean complete, long expenseCount) {}
+
+    public record FinancialPosition(Long profitMinor, Long minimumLossMinor, boolean revenueComplete) {}
 }

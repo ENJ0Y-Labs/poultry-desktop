@@ -58,6 +58,7 @@ public final class FeedCostCalculator {
 
         Map<String, Long> usageCosts = new LinkedHashMap<>();
         Map<String, Long> usageKnownCosts = new LinkedHashMap<>();
+        Map<String, Long> usageUnpricedQuantities = new LinkedHashMap<>();
         long consumedQuantity = 0L;
         long knownConsumedCost = 0L;
         boolean consumedCostUnknown = false;
@@ -69,6 +70,7 @@ public final class FeedCostCalculator {
 
             long remaining = usage.quantityMilli();
             long knownUsageCost = 0L;
+            long unpricedUsageQuantity = 0L;
             boolean usageCostUnknown = false;
 
             for (LotState lot : states) {
@@ -77,6 +79,7 @@ public final class FeedCostCalculator {
                 long take = Math.min(remaining, lot.quantityRemaining);
                 if (lot.costRemaining == null) {
                     usageCostUnknown = true;
+                    unpricedUsageQuantity = Math.addExact(unpricedUsageQuantity, take);
                 } else {
                     long cost = allocateLotCost(lot.costRemaining, lot.quantityRemaining, take);
                     lot.costRemaining = Math.subtractExact(lot.costRemaining, cost);
@@ -94,6 +97,7 @@ public final class FeedCostCalculator {
             consumedQuantity = Math.addExact(consumedQuantity, usage.quantityMilli());
             knownConsumedCost = Math.addExact(knownConsumedCost, knownUsageCost);
             usageKnownCosts.put(usage.id(), knownUsageCost);
+            usageUnpricedQuantities.put(usage.id(), unpricedUsageQuantity);
             if (usageCostUnknown) {
                 consumedCostUnknown = true;
                 usageCosts.put(usage.id(), null);
@@ -120,7 +124,8 @@ public final class FeedCostCalculator {
                 knownConsumedCost,
                 knownRemainingCost,
                 java.util.Collections.unmodifiableMap(usageCosts),
-                java.util.Collections.unmodifiableMap(usageKnownCosts));
+                java.util.Collections.unmodifiableMap(usageKnownCosts),
+                java.util.Collections.unmodifiableMap(usageUnpricedQuantities));
     }
 
     public static long costForUsage(
@@ -205,6 +210,7 @@ public final class FeedCostCalculator {
             long knownConsumedCostMinor,
             long knownRemainingCostMinor,
             Map<String, Long> usageCostsMinor,
-            Map<String, Long> usageKnownCostsMinor
+            Map<String, Long> usageKnownCostsMinor,
+            Map<String, Long> usageUnpricedQuantitiesMilli
     ) {}
 }

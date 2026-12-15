@@ -425,6 +425,7 @@ public class FeedService {
         List<FeedUsageEvent> usages = repository.findBatchUsages(batchId, effective);
         long totalQuantity = 0L;
         long knownTotalCost = 0L;
+        long unpricedQuantity = 0L;
         boolean totalCostUnknown = false;
         List<String> feedTypeIds = usages.stream().map(FeedUsageEvent::feedTypeId).distinct().toList();
 
@@ -439,6 +440,8 @@ public class FeedService {
                     if (snapshot.usageCostsMinor().get(usage.id()) == null) totalCostUnknown = true;
                     knownTotalCost = Math.addExact(knownTotalCost,
                             snapshot.usageKnownCostsMinor().getOrDefault(usage.id(), 0L));
+                    unpricedQuantity = Math.addExact(unpricedQuantity,
+                            snapshot.usageUnpricedQuantitiesMilli().getOrDefault(usage.id(), 0L));
                 }
             }
         }
@@ -447,7 +450,7 @@ public class FeedService {
         Long totalCost = totalCostUnknown ? null : knownTotalCost;
         Long perBird = totalQuantity > 0 && currentBirds > 0 && totalCost != null ? totalCost / currentBirds : null;
         return new BatchFeedCostResponse(batchId, effective, currentBirds, totalQuantity,
-                totalCost, perBird, knownTotalCost);
+                totalCost, perBird, knownTotalCost, unpricedQuantity);
     }
 
     public List<String> batchUsageUnits(String batchId, LocalDate from, LocalDate to) {
@@ -464,6 +467,7 @@ public class FeedService {
         List<FeedUsageEvent> usages = repository.findBatchUsages(batchId, range.from(), range.to());
         long totalQuantity = 0L;
         long knownTotalCost = 0L;
+        long unpricedQuantity = 0L;
         boolean totalCostUnknown = false;
         List<String> feedTypeIds = usages.stream().map(FeedUsageEvent::feedTypeId).distinct().toList();
 
@@ -479,6 +483,8 @@ public class FeedService {
                     if (snapshot.usageCostsMinor().get(usage.id()) == null) totalCostUnknown = true;
                     knownTotalCost = Math.addExact(knownTotalCost,
                             snapshot.usageKnownCostsMinor().getOrDefault(usage.id(), 0L));
+                    unpricedQuantity = Math.addExact(unpricedQuantity,
+                            snapshot.usageUnpricedQuantitiesMilli().getOrDefault(usage.id(), 0L));
                 }
             }
         }
@@ -488,7 +494,7 @@ public class FeedService {
         Long perBird = totalQuantity > 0 && currentBirds > 0 && totalCost != null
                 ? totalCost / currentBirds : null;
         return new BatchFeedCostResponse(batchId, range.to(), currentBirds, totalQuantity,
-                totalCost, perBird, knownTotalCost);
+                totalCost, perBird, knownTotalCost, unpricedQuantity);
     }
 
     private FeedTypeResponse requireType(String id) {

@@ -147,7 +147,9 @@ class FinancialCalculationServiceIntegrationTest {
         Map<String, Object> reportCosts = (Map<String, Object>) report.get("costs");
         assertThat(reportCosts.get("expensesMinor")).isEqualTo(dashboardBatch.get("expensesMinor"));
         assertThat(reportCosts.get("knownExpensesMinor")).isEqualTo(dashboardBatch.get("knownExpensesMinor"));
+        assertThat(reportCosts.get("minimumLossMinor")).isEqualTo(dashboardBatch.get("minimumLossMinor"));
         assertThat(report.get("profitMinor")).isEqualTo(dashboardBatch.get("profitMinor"));
+        assertThat(report.get("minimumLossMinor")).isEqualTo(dashboardBatch.get("minimumLossMinor"));
     }
 
     @Test
@@ -201,6 +203,12 @@ class FinancialCalculationServiceIntegrationTest {
         assertThat(farmDashboard.get("knownExpensesMinor")).isEqualTo(summary.knownExpensesMinor());
         assertThat(farmDashboard.get("expensesMinor")).isEqualTo(summary.expensesMinor());
         assertThat(farmDashboard.get("expensesComplete")).isEqualTo(summary.complete());
+        Map<String, Object> farmReport = reports.farm(AS_OF);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> farmReportSummary = (Map<String, Object>) farmReport.get("farmSummary");
+        assertThat(farmReportSummary.get("knownExpensesMinor")).isEqualTo(farmDashboard.get("knownExpensesMinor"));
+        assertThat(farmReport.get("profitMinor")).isEqualTo(farmDashboard.get("profitMinor"));
+        assertThat(farmReport.get("minimumLossMinor")).isEqualTo(farmDashboard.get("minimumLossMinor"));
 
         // L-2026-001 has no recorded original purchase cost. Farm profit must
         // remain unavailable rather than treating that missing cost as zero.
