@@ -43,7 +43,7 @@ public class FinancialCalculationService {
                 """, (rs, n) -> new BatchRow(
                 rs.getString("id"),
                 LocalDate.parse(rs.getString("placement_date")),
-                (Long) rs.getObject("original_purchase_cost_minor")
+                nullableLong(rs, "original_purchase_cost_minor")
         ), farmId, asOf.toString());
 
         long known = expenseLedgerTotal(farmId, null, null, asOf);
@@ -100,7 +100,7 @@ public class FinancialCalculationService {
                     ORDER BY placement_date, id
                     """, (rs, n) -> new BatchRow(rs.getString("id"),
                         LocalDate.parse(rs.getString("placement_date")),
-                        (Long) rs.getObject("original_purchase_cost_minor")),
+                        nullableLong(rs, "original_purchase_cost_minor")),
                     farmId, from.toString(), to.toString())
                 : jdbc.query("""
                     SELECT id, placement_date, original_purchase_cost_minor
@@ -109,7 +109,7 @@ public class FinancialCalculationService {
                       AND placement_date BETWEEN ? AND ?
                     """, (rs, n) -> new BatchRow(rs.getString("id"),
                         LocalDate.parse(rs.getString("placement_date")),
-                        (Long) rs.getObject("original_purchase_cost_minor")),
+                        nullableLong(rs, "original_purchase_cost_minor")),
                     farmId, batchId, from.toString(), to.toString());
 
         long known = expenseLedgerTotal(farmId, batchId, from, to);
@@ -320,13 +320,18 @@ public class FinancialCalculationService {
                 FROM batches WHERE id = ?
                 """, (rs, n) -> new BatchRow(
                 rs.getString("id"), LocalDate.parse(rs.getString("placement_date")),
-                (Long) rs.getObject("original_purchase_cost_minor"), rs.getString("farm_id")
+                nullableLong(rs, "original_purchase_cost_minor"), rs.getString("farm_id")
         ), batchId);
         if (rows.isEmpty()) {
             throw new ApiException(org.springframework.http.HttpStatus.NOT_FOUND,
                     "BATCH_NOT_FOUND", "Batch not found.");
         }
         return rows.get(0);
+    }
+
+    private Long nullableLong(java.sql.ResultSet rs, String column) throws java.sql.SQLException {
+        Number value = (Number) rs.getObject(column);
+        return value == null ? null : value.longValue();
     }
 
     private long scalar(String sql, Object... args) {
