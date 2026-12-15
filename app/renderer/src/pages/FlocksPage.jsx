@@ -59,6 +59,9 @@ export default function FlocksPage() {
               ? `${formatMoney(batchDashboard.feed.knownFeedCostMinor, farm.currency)} known · Incomplete`
               : "Incomplete")
             : formatMoney(batchDashboard.feed.feedCostMinor, farm.currency)],
+          ...(batchDashboard.feed?.unpricedFeedQuantityMilli > 0
+            ? [["Unpriced feed used", formatQuantity(batchDashboard.feed.unpricedFeedQuantityMilli)]]
+            : []),
           ["Total costs", batchDashboard.expensesComplete === false
             ? `${formatMoney(batchDashboard.knownExpensesMinor, farm.currency)}+`
             : formatMoney(batchDashboard.expensesMinor, farm.currency)],
@@ -113,6 +116,9 @@ export default function FlocksPage() {
                   ? `${formatMoney(batchDashboard.feed.knownFeedCostMinor, farm.currency)} known · Incomplete`
                   : "Incomplete")
                 : formatMoney(batchDashboard.feed.feedCostMinor, farm.currency), "Feed FIFO cost is incomplete when consumed feed cannot be fully matched to priced purchase or opening-stock lots.", batchDashboard.feed?.feedCostMinor == null],
+              ...(batchDashboard.feed?.unpricedFeedQuantityMilli > 0
+                ? [["Unpriced feed used", formatQuantity(batchDashboard.feed.unpricedFeedQuantityMilli), "Quantity consumed from opening-stock lots that have no recorded price.", true]]
+                : []),
               ["Total costs", batchDashboard.expensesComplete === false
                 ? `${formatMoney(batchDashboard.knownExpensesMinor, farm.currency)}+`
                 : formatMoney(batchDashboard.expensesMinor, farm.currency), "A plus sign means additional costs are not yet fully accounted for.", batchDashboard.expensesComplete === false],
