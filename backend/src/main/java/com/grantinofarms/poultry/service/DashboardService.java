@@ -63,9 +63,11 @@ public class DashboardService {
         out.put("knownExpensesMinor", finances.knownExpensesMinor());
         out.put("expensesComplete", finances.complete());
         out.put("expenseCount", finances.expenseCount());
-        long revenue = ((Number) out.get("revenueMinor")).longValue();
-        out.put("profitMinor", finances.complete()
-                ? Math.subtractExact(revenue, finances.expensesMinor()) : null);
+        Long revenue = ((Number) out.get("revenueMinor")).longValue();
+        FinancialCalculationService.FinancialPosition position = financials.position(finances, revenue);
+        out.put("profitMinor", position.profitMinor());
+        out.put("minimumLossMinor", position.minimumLossMinor());
+        out.put("revenueComplete", position.revenueComplete());
         out.put("inventoryAlerts", scalar("""
                 SELECT COUNT(*) FROM (
                     SELECT i.id FROM inventory_items i
@@ -249,9 +251,11 @@ public class DashboardService {
         out.put("expensesComplete", finances.complete());
         out.put("expenseCount", finances.expenseCount());
         out.put("revenueMinor",scalar("SELECT COALESCE(SUM(total_amount_minor),0) FROM sales WHERE batch_id=? AND sale_date<=?",batchId,date.toString()));
-        long revenue=((Number)out.get("revenueMinor")).longValue();
-        out.put("profitMinor", finances.complete()
-                ? Math.subtractExact(revenue, finances.expensesMinor()) : null);
+        Long revenue=((Number)out.get("revenueMinor")).longValue();
+        FinancialCalculationService.FinancialPosition position = financials.position(finances, revenue);
+        out.put("profitMinor", position.profitMinor());
+        out.put("minimumLossMinor", position.minimumLossMinor());
+        out.put("revenueComplete", position.revenueComplete());
         if("LAYER".equals(batch.get("type"))) {
             out.put("eggInventory", eggs.inventory(batchId,date));
             out.put("eggQuality", eggQuality(batchId,date));
