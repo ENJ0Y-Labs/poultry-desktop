@@ -1794,3 +1794,12 @@ review the error.
 - Keep Reporting period full-width above Daily feed consumption and Mortality trends.
 - Use explicit grid areas and compact, consistent row/column gaps so implicit grid tracks cannot create empty corner space. At narrow widths, stack in reporting-period, feed, mortality order.
 - Keep the date-range control and chart data behavior unchanged; this is a layout-only adjustment. See docs/charting-and-analytics.md.
+
+
+## Incomplete batch financial visibility
+
+- Keep all authoritative batch/farm cost calculations in `FinancialCalculationService`; the renderer only formats backend-returned totals and status.
+- When costs are incomplete, expose the exact known-cost subtotal and never present it as a confirmed total. The batch dashboard may show the subtotal with a trailing plus sign.
+- A minimum loss is valid only when recorded revenue is complete and known costs already exceed it. Calculate it as known costs minus revenue; never show a provisional profit.
+- FIFO feed consumption from unpriced opening-stock lots must remain unpriced. Expose the quantity attributable to those lots separately when available; never infer a price for opening stock.
+- Reports must carry the same backend financial position as the dashboards. See `docs/calculations.md`.
