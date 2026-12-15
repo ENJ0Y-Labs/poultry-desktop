@@ -56,6 +56,9 @@ export default function FlocksPage() {
           ["Feed used", formatQuantity(batchDashboard.feed?.totalQuantityMilli)],
           ["Feed cost (included)", formatMoney(batchDashboard.feed?.totalCostMinor, farm.currency)],
           ["Total costs", formatMoney(batchDashboard.expensesMinor, farm.currency)],
+          ...(batchDashboard.expensesComplete === false
+            ? [["Known costs", formatMoney(batchDashboard.knownExpensesMinor, farm.currency)]]
+            : []),
           ["Revenue", formatMoney(batchDashboard.revenueMinor, farm.currency)],
           ["Profit", formatMoney(batchDashboard.profitMinor, farm.currency)],
         ] : []),
@@ -95,6 +98,9 @@ export default function FlocksPage() {
               ["Sold", batchDashboard.population?.sold, ""], ["Feed used", formatQuantity(batchDashboard.feed?.totalQuantityMilli), ""],
               ["Feed cost (included)", formatMoney(batchDashboard.feed?.totalCostMinor, farm.currency), ""],
               ["Total costs", formatMoney(batchDashboard.expensesMinor, farm.currency), ""],
+              ...(batchDashboard.expensesComplete === false
+                ? [["Known costs", formatMoney(batchDashboard.knownExpensesMinor, farm.currency), ""]]
+                : []),
               ["Revenue", formatMoney(batchDashboard.revenueMinor, farm.currency), ""],
               ["Profit", formatMoney(batchDashboard.profitMinor, farm.currency), ""]
             ].map(([label,value]) => <div className="metric-card" key={label}><span>{label}</span><strong>{value ?? "—"}</strong></div>)}
