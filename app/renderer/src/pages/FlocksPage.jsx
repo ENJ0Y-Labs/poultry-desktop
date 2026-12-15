@@ -96,14 +96,29 @@ export default function FlocksPage() {
               ["Initial birds", batchDashboard.population?.initialBirds, ""], ["Current birds", batchDashboard.population?.currentBirds, ""],
               ["Mortality", batchDashboard.population?.mortality, ""], ["Culling", batchDashboard.population?.culling, ""],
               ["Sold", batchDashboard.population?.sold, ""], ["Feed used", formatQuantity(batchDashboard.feed?.consumedQuantityMilli), ""],
-              ["Feed cost (included)", formatMoney(batchDashboard.feed?.feedCostMinor, farm.currency), ""],
-              ["Total costs", formatMoney(batchDashboard.expensesMinor, farm.currency), ""],
-              ...(batchDashboard.expensesComplete === false
-                ? [["Known costs", formatMoney(batchDashboard.knownExpensesMinor, farm.currency), ""]]
-                : []),
-              ["Revenue", formatMoney(batchDashboard.revenueMinor, farm.currency), ""],
-              ["Profit", formatMoney(batchDashboard.profitMinor, farm.currency), ""]
-            ].map(([label,value]) => <div className="metric-card" key={label}><span>{label}</span><strong>{value ?? "—"}</strong></div>)}
+              ["Feed cost", batchDashboard.feed?.feedCostMinor == null
+                ? (batchDashboard.feed?.knownFeedCostMinor > 0
+                  ? `${formatMoney(batchDashboard.feed.knownFeedCostMinor, farm.currency)} known · Incomplete`
+                  : "Incomplete")
+                : formatMoney(batchDashboard.feed.feedCostMinor, farm.currency), "Feed FIFO cost is incomplete when consumed feed cannot be fully matched to priced purchase or opening-stock lots.", batchDashboard.feed?.feedCostMinor == null],
+              ["Total costs", batchDashboard.expensesComplete === false
+                ? `${formatMoney(batchDashboard.knownExpensesMinor, farm.currency)}+`
+                : formatMoney(batchDashboard.expensesMinor, farm.currency), "A plus sign means additional costs are not yet fully accounted for.", batchDashboard.expensesComplete === false],
+              ["KNOWN COSTS SO FAR", formatMoney(batchDashboard.knownExpensesMinor, farm.currency), "Exact subtotal of costs currently known.", batchDashboard.expensesComplete === false],
+              ["Revenue", batchDashboard.revenueComplete === false ? "Incomplete" : formatMoney(batchDashboard.revenueMinor, farm.currency), "Recorded batch revenue.", batchDashboard.revenueComplete === false],
+              [batchDashboard.minimumLossMinor != null ? "MINIMUM LOSS"
+                : batchDashboard.profitMinor == null ? "PROVISIONAL RESULT"
+                  : batchDashboard.profitMinor < 0 ? "LOSS" : "PROFIT",
+                batchDashboard.minimumLossMinor != null
+                  ? formatMoney(batchDashboard.minimumLossMinor, farm.currency)
+                  : batchDashboard.profitMinor == null ? "—" : formatMoney(Math.abs(batchDashboard.profitMinor), farm.currency),
+                batchDashboard.minimumLossMinor != null
+                  ? "Additional costs are not yet fully accounted for. The actual loss may be higher."
+                  : batchDashboard.profitMinor == null
+                    ? "A final profit or loss cannot be calculated until all required figures are known."
+                    : "Calculated from complete costs and recorded revenue.",
+                batchDashboard.minimumLossMinor != null || batchDashboard.profitMinor == null],
+            ].map(([label,value,description,incomplete]) => <div className={`metric-card financial-metric${incomplete ? " financial-metric-incomplete" : " financial-metric-confirmed"}`} key={label} title={description} aria-label={`${label}: ${value}. ${description}`}><span>{label}</span><strong>{value ?? "—"}</strong></div>)}
           </div>
           <div className="notice-banner" role="status"><strong>{batchDashboard.population?.countStatus === "ESTIMATED" ? "Estimated population" : "Verified population"}</strong><span>{batchDashboard.population?.countStatus === "ESTIMATED" ? "Current bird count is provisional. Record a physical count when the flock is counted." : "The current population has a recorded physical count."}</span></div>
           <div className="subsection">
