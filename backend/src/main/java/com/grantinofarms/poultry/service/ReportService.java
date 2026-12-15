@@ -109,7 +109,6 @@ public class ReportService {
                 financials.duplicateInventoryExpenseIds(dashboardFarmId(dashboardData), null, date));
         List<ExpenseResponse> expenseRows = expenses.list(null, date).stream()
                 .filter(row -> !duplicateExpenseIds.contains(row.id()))
-                .filter(row -> !"FEED_PURCHASE".equals(row.referenceType()))
                 .toList();
 
         Map<String, Object> report = new LinkedHashMap<>();
@@ -312,7 +311,6 @@ public class ReportService {
                 financials.duplicateInventoryExpenseIds(batch.farmId(), null, date));
         report.put("expenses", expenses.list(id, date).stream()
                 .filter(row -> !duplicateExpenseIds.contains(row.id()))
-                .filter(row -> !"FEED_PURCHASE".equals(row.referenceType()))
                 .toList());
         report.put("sales", sales.list(id, null, null, date));
         return report;
