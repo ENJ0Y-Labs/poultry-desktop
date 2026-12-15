@@ -203,6 +203,10 @@ class FinancialCalculationServiceIntegrationTest {
         assertThat(farmDashboard.get("knownExpensesMinor")).isEqualTo(summary.knownExpensesMinor());
         assertThat(farmDashboard.get("expensesMinor")).isEqualTo(summary.expensesMinor());
         assertThat(farmDashboard.get("expensesComplete")).isEqualTo(summary.complete());
+        Map<String, Object> farmReport = reports.farm(AS_OF);
+        assertThat(farmReport.get("knownExpensesMinor")).isEqualTo(farmDashboard.get("knownExpensesMinor"));
+        assertThat(farmReport.get("profitMinor")).isEqualTo(farmDashboard.get("profitMinor"));
+        assertThat(farmReport.get("minimumLossMinor")).isEqualTo(farmDashboard.get("minimumLossMinor"));
 
         // L-2026-001 has no recorded original purchase cost. Farm profit must
         // remain unavailable rather than treating that missing cost as zero.
