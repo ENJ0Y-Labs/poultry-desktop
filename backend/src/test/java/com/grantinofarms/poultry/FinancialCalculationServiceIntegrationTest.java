@@ -143,7 +143,10 @@ class FinancialCalculationServiceIntegrationTest {
         }
 
         Map<String, Object> report = reports.batch(layer.id(), AS_OF);
-        assertThat(report.get("expensesMinor")).isEqualTo(dashboardBatch.get("expensesMinor"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> reportCosts = (Map<String, Object>) report.get("costs");
+        assertThat(reportCosts.get("expensesMinor")).isEqualTo(dashboardBatch.get("expensesMinor"));
+        assertThat(reportCosts.get("knownExpensesMinor")).isEqualTo(dashboardBatch.get("knownExpensesMinor"));
         assertThat(report.get("profitMinor")).isEqualTo(dashboardBatch.get("profitMinor"));
     }
 
