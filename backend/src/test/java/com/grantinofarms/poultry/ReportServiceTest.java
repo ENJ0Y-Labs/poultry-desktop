@@ -35,7 +35,6 @@ class ReportServiceTest {
         FarmService farmService = mock(FarmService.class);
         ApplicationSettingsService applicationSettings = mock(ApplicationSettingsService.class);
         FinancialCalculationService financials = mock(FinancialCalculationService.class);
-        FinancialCalculationService financials = mock(FinancialCalculationService.class);
         when(farmService.getWaterUnitLabel()).thenReturn("litres");
         when(farmService.get()).thenReturn(new FarmResponse("farm-1", "Grantino Farms", "Port Harcourt", "Africa/Lagos", "NGN", "ACTIVE", null, null));
         when(applicationSettings.get()).thenReturn(Map.of("dateFormat", "DD/MM/YYYY"));
