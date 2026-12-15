@@ -181,7 +181,14 @@ class FinancialCalculationServiceIntegrationTest {
                 FROM sales WHERE farm_id = ? AND sale_date <= ?
                 """, Long.class, farmId, AS_OF.toString());
 
+        long expectedBirds = batches.list().stream()
+                .filter(batch -> !"CANCELLED".equals(batch.status()))
+                .filter(batch -> !batch.placementDate().isAfter(AS_OF))
+                .mapToLong(batch -> population.get(batch.id(), AS_OF).currentBirds())
+                .sum();
+
         assertThat(farmDashboard.get("revenueMinor")).isEqualTo(revenue);
+        assertThat(farmDashboard.get("totalBirds")).isEqualTo(expectedBirds);
         assertThat(farmDashboard.get("knownExpensesMinor")).isEqualTo(summary.knownExpensesMinor());
         assertThat(farmDashboard.get("expensesMinor")).isEqualTo(summary.expensesMinor());
         assertThat(farmDashboard.get("expensesComplete")).isEqualTo(summary.complete());
