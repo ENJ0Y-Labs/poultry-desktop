@@ -47,12 +47,11 @@ class FinancialDashboardRestartIntegrationTest {
     private ConfigurableApplicationContext startApplication() {
         return new SpringApplicationBuilder(PoultryApplication.class)
                 .web(WebApplicationType.NONE)
-                .properties(
-                        "poultry.database-path=" + CORRECTED_DATABASE,
-                        "poultry.auth-required=false",
-                        "spring.main.banner-mode=off"
-                )
-                .run();
+                .run(
+                        "--poultry.database-path=" + CORRECTED_DATABASE,
+                        "--poultry.auth-required=false",
+                        "--spring.main.banner-mode=off"
+                );
     }
 
     private static Path copyCorrectedDatabase() {
