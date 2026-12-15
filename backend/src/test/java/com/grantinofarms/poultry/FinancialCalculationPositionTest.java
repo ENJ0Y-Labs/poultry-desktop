@@ -39,6 +39,13 @@ class FinancialCalculationPositionTest {
     }
 
     @Test
+    void completeZeroCostsRemainAKnownZeroAndProduceRevenueAsProfit() {
+        var position = financials.position(new FinancialCalculationService.FinancialSummary(0L, 0L, true, 0), 12_000L);
+        assertThat(position.profitMinor()).isEqualTo(12_000L);
+        assertThat(position.minimumLossMinor()).isNull();
+    }
+
+    @Test
     void zeroKnownCostsAreNotMistakenForUnknownRevenueOrLoss() {
         var position = financials.position(new FinancialCalculationService.FinancialSummary(null, 0L, false, 0), 0L);
         assertThat(position.profitMinor()).isNull();
