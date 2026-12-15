@@ -57,10 +57,12 @@ public final class BatchComparisonMetrics {
         }
 
         long revenue = number(period.get("revenueMinor"));
-        long expenses = number(period.get("expensesMinor"));
+        Long expenses = period.get("expensesMinor") instanceof Number value ? value.longValue() : null;
+        boolean expensesComplete = !Boolean.FALSE.equals(period.get("expensesComplete")) && expenses != null;
         metrics.put("revenueMinor", revenue);
         metrics.put("expensesMinor", expenses);
-        metrics.put("profitMinor", Math.subtractExact(revenue, expenses));
+        metrics.put("expensesComplete", expensesComplete);
+        metrics.put("profitMinor", expensesComplete ? Math.subtractExact(revenue, expenses) : null);
         metrics.put("periodStart", from);
         metrics.put("periodEnd", to);
         metrics.put("birdType", batch.type());
