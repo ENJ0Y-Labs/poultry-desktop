@@ -90,39 +90,10 @@ public class EggManagementService {
 
         int crateSize = crateSize(farmId);
         BigDecimal crates = request.crates().stripTrailingZeros();
-        BigDecimal eggsDecimal = crates.multiply(BigDecimal.valueOf(crateSize));
-        BigDecimal wholeEggs;
-        try {
-            wholeEggs = eggsDecimal.setScale(0, RoundingMode.UNNECESSARY);
-        } catch (ArithmeticException e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_QUANTITY",
-                    "Crate quantity must convert to a whole number of eggs for the configured crate size.");
-        }
-
-        int soldEggs;
-        try {
-            soldEggs = wholeEggs.intValueExact();
-        } catch (ArithmeticException e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_QUANTITY",
-                    "Crate quantity exceeds the maximum supported quantity.");
-        }
-
-        if (soldEggs <= 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_QUANTITY",
-                    "Egg sale quantity must be greater than zero.");
-        }
+        int soldEggs = toSoldEggs(crates, crateSize);
 
         long price = request.pricePerCrateMinor();
-        BigDecimal totalDecimal = BigDecimal.valueOf(soldEggs)
-                .multiply(BigDecimal.valueOf(price))
-                .divide(BigDecimal.valueOf(crateSize), 0, RoundingMode.UNNECESSARY);
-        long total;
-        try {
-            total = totalDecimal.longValueExact();
-        } catch (ArithmeticException e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_PRICE",
-                    "This crate price produces a fractional minor-unit sale total.");
-        }
+        long total = calculateSaleTotal(soldEggs, price, crateSize);
 
         try {
             EggInventoryCalculator.validateHistoricalSale(
@@ -150,6 +121,25 @@ public class EggManagementService {
                 soldEggs, crateSize, price, total);
     }
 
+    public void validateHistoricalSales(String batchId, List<EggSaleRequest> proposed) {
+        String farmId = requireActiveLayer(batchId);
+        int crateSize = crateSize(farmId);
+        List<com.grantinofarms.poultry.domain.EggLedgerEvent> events =
+                new ArrayList<>(repository.ledgerEvents(batchId));
+        for (EggSaleRequest request : proposed) {
+            validateDate(batchId, request.recordDate());
+            int soldEggs = toSoldEggs(request.crates(), crateSize);
+            calculateSaleTotal(soldEggs, request.pricePerCrateMinor(), crateSize);
+            try {
+                EggInventoryCalculator.validateHistoricalSale(events, request.recordDate(), soldEggs);
+            } catch (IllegalArgumentException ex) {
+                throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_GOOD_EGGS", ex.getMessage());
+            }
+            events.add(new com.grantinofarms.poultry.domain.EggLedgerEvent(
+                    request.recordDate(), 0, soldEggs));
+        }
+    }
+
     public List<EggSaleResponse> sales(String batchId, LocalDate asOf) {
         requireLayer(batchId);
         return repository.findSales(batchId, asOf);
@@ -163,6 +153,30 @@ public class EggManagementService {
         int remaining = EggInventoryCalculator.goodRemaining(goodCollected, goodSold);
         return new EggInventoryResponse(batchId, goodCollected, cracked, goodSold,
                 remaining, EggInventoryCalculator.totalCollected(goodCollected, cracked));
+    }
+
+    private int toSoldEggs(BigDecimal crates, int crateSize) {
+        BigDecimal eggsDecimal = crates.multiply(BigDecimal.valueOf(crateSize));
+        try {
+            int soldEggs = eggsDecimal.setScale(0, RoundingMode.UNNECESSARY).intValueExact();
+            if (soldEggs <= 0) throw new ArithmeticException();
+            return soldEggs;
+        } catch (ArithmeticException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_QUANTITY",
+                    "Crate quantity must convert to a positive whole number of eggs for the configured crate size.");
+        }
+    }
+
+    private long calculateSaleTotal(int soldEggs, long pricePerCrateMinor, int crateSize) {
+        try {
+            return BigDecimal.valueOf(soldEggs)
+                    .multiply(BigDecimal.valueOf(pricePerCrateMinor))
+                    .divide(BigDecimal.valueOf(crateSize), 0, RoundingMode.UNNECESSARY)
+                    .longValueExact();
+        } catch (ArithmeticException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_PRICE",
+                    "This crate price produces a fractional minor-unit sale total.");
+        }
     }
 
     private int crateSize(String farmId) {

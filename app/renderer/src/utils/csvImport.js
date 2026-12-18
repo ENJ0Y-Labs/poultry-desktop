@@ -59,6 +59,13 @@ export const CSV_TEMPLATES = {
     required: ["batch_code", "record_date", "sample_quantity", "total_weight_kg"],
     example: ["B-2026-001", "2026-01-15", "10", "18.500", "Replace or remove this example row"],
   },
+  sales: {
+    label: "Sales",
+    version: "1.0",
+    headers: ["external_reference", "batch_code", "sale_type", "sale_date", "customer_name", "quantity", "unit_price_naira", "confirmed_below_target"],
+    required: ["external_reference", "batch_code", "sale_type", "sale_date", "customer_name", "quantity", "unit_price_naira"],
+    example: ["GRANTINO-2026-0001", "L-2026-001", "EGG", "2026-01-15", "Example Customer", "2", "9000.00", "false"],
+  },
   customers: {
     label: "Customers",
     version: "1.0",
@@ -225,9 +232,9 @@ export async function inspectCsvFile(file, moduleKey) {
 }
 
 export function csvErrorReport(preview) {
-  const rows = [["row", "status", "errors", ...CSV_TEMPLATES[preview.moduleKey].headers]];
+  const rows = [["row", "status", "errors", "warnings", ...CSV_TEMPLATES[preview.moduleKey].headers]];
   for (const item of preview.rows) {
-    rows.push([item.rowNumber, item.duplicate || item.existingDuplicate ? "duplicate (skipped)" : item.valid ? "valid" : "invalid", item.errors.join("; ") || (item.duplicate || item.existingDuplicate ? "Exact duplicate will be skipped." : ""), ...CSV_TEMPLATES[preview.moduleKey].headers.map(header => item.record[header])]);
+    rows.push([item.rowNumber, item.duplicate || item.existingDuplicate ? "duplicate (skipped)" : item.valid ? "valid" : "invalid", item.errors.join("; ") || (item.duplicate || item.existingDuplicate ? "Exact duplicate will be skipped." : ""), (item.warnings || []).join("; "), ...CSV_TEMPLATES[preview.moduleKey].headers.map(header => item.record[header])]);
   }
   return encodeCsv(rows);
 }

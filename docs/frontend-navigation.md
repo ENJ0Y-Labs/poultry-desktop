@@ -248,3 +248,9 @@ The top-level page components live under `app/renderer/src/pages/`. Shared form 
 - Batch, feed type, and inclusive date filters are applied by the backend and remain scoped to the active farm. The server orders by usage date, recorded timestamp, then transaction ID to make ties deterministic.
 - Successful usage writes invalidate and refresh recent usage and inventory. Failed writes do not create history rows. The existing POST /feed/batches/{batchId}/usage path and FIFO ledger remain the only write/costing path.
 - Quick actions route to the Feed & Stock form with the selected active batch context. They must not create another form or write path.
+
+
+## Sales CSV import refresh
+
+- A successful POST /imports/csv/sales emits the shared pomas:data-mutated event. Refresh the common Sales collection, farm dashboard, and reports after that event so the Sales & Money ledger does not remain stale after an import.
+- Normal egg and bird sale writes also refresh the common Sales collection. Failed imports and preview requests do not trigger a refresh.

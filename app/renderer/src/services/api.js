@@ -455,6 +455,9 @@ export const csvImportApi = {
   importProductionRecords: (module, records) => request("/imports/csv/production", { method: "POST", body: JSON.stringify({ module, records }) }),
   previewHealthRecords: (module, records) => request("/imports/csv/health/preview", { method: "POST", body: JSON.stringify({ module, records }) }),
   importHealthRecords: (module, records) => request("/imports/csv/health", { method: "POST", body: JSON.stringify({ module, records }) }),
+  salesImportHistory: () => request("/imports/csv/sales/history"),
+  previewSalesRecords: (records) => request("/imports/csv/sales/preview", { method: "POST", body: JSON.stringify({ module: "sales", records }) }),
+  importSalesRecords: (records) => request("/imports/csv/sales", { method: "POST", body: JSON.stringify({ module: "sales", records }) }),
 };
 
 export const reportSubmissionApi = {
