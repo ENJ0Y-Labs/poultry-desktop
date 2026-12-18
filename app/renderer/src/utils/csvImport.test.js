@@ -127,7 +127,7 @@ describe("historical sales template", () => {
     expect(result.rows[0].record.external_reference).toBe("GRANTINO-2026-0001");
 
     const withoutOptionalColumn = await inspectCsvFile(csvFile(
-      "external_reference,batch_code,sale_type,sale_date,customer_name,quantity,unit_price_naira\\nGRANTINO-2026-0002,L-2026-001,EGG,2026-01-16,Market Buyer,1,9000.00\\n",
+      "external_reference,batch_code,sale_type,sale_date,customer_name,quantity,unit_price_naira\nGRANTINO-2026-0002,L-2026-001,EGG,2026-01-16,Market Buyer,1,9000.00\n",
     ), "sales");
     expect(withoutOptionalColumn.validRows).toBe(1);
   });
