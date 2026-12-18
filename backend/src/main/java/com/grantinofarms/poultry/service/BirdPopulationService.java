@@ -3,6 +3,7 @@ package com.grantinofarms.poultry.service;
 import com.grantinofarms.poultry.domain.BirdPopulationCalculator;
 import com.grantinofarms.poultry.domain.BirdPopulationEvent;
 import com.grantinofarms.poultry.dto.BirdPopulationEventRequest;
+import com.grantinofarms.poultry.dto.BirdSaleRequest;
 import com.grantinofarms.poultry.dto.BirdPopulationResponse;
 import com.grantinofarms.poultry.dto.PopulationAdjustmentRequest;
 import com.grantinofarms.poultry.dto.PopulationAdjustmentResponse;
@@ -294,6 +295,23 @@ public class BirdPopulationService {
         );
 
         return calculate(batchId, request.eventDate());
+    }
+
+    public void validateHistoricalSales(String batchId, List<BirdSaleRequest> proposedSales) {
+        requireWritableBatch(batchId);
+        int initialBirds = populationRepository.initialBirds(batchId);
+        List<BirdPopulationEvent> events = new java.util.ArrayList<>(populationRepository.findEvents(batchId));
+        for (BirdSaleRequest sale : proposedSales) {
+            requireEventDateOnOrAfterPlacement(batchId, sale.recordDate());
+            BirdPopulationEvent proposed = new BirdPopulationEvent(
+                    sale.recordDate(), "SOLD", sale.quantity());
+            try {
+                BirdPopulationCalculator.validatePopulationChange(initialBirds, events, proposed);
+            } catch (IllegalArgumentException ex) {
+                throw populationConflict(ex.getMessage());
+            }
+            events.add(proposed);
+        }
     }
 
     private BirdPopulationResponse calculate(String batchId, LocalDate asOf) {

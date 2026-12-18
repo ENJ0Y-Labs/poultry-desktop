@@ -596,6 +596,24 @@ describe("App", () => {
     });
   });
 
+  it("refreshes the common Sales collection after a Sales CSV import", async () => {
+    mockFarmApis();
+    render(<App />);
+
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Farm dashboard" })).toBeInTheDocument());
+    const salesCallsBeforeImport = vi.mocked(salesApi.list).mock.calls.length;
+
+    window.dispatchEvent(new CustomEvent("pomas:data-mutated", {
+      detail: { path: "/imports/csv/sales", method: "POST" },
+    }));
+
+    await waitFor(() => {
+      expect(salesApi.list).toHaveBeenCalledTimes(salesCallsBeforeImport + 1);
+      expect(dashboardApi.farm).toHaveBeenCalled();
+      expect(reportApi.farm).toHaveBeenCalled();
+    });
+  });
+
   it("keeps the current dashboard available when the Daily Records reporting period changes", async () => {
     mockFarmApis({ currentBatches: batches });
     vi.spyOn(dailyApi, "list").mockResolvedValue([]);

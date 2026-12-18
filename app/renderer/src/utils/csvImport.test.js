@@ -111,6 +111,28 @@ describe("historical feed templates", () => {
   });
 });
 
+describe("historical sales template", () => {
+  it("defines a versioned sales template with stable external references and only supported sale fields", async () => {
+    expect(CSV_TEMPLATES.sales.version).toBe("1.0");
+    expect(CSV_TEMPLATES.sales.headers).toEqual([
+      "external_reference", "batch_code", "sale_type", "sale_date", "customer_name",
+      "quantity", "unit_price_naira", "confirmed_below_target",
+    ]);
+    expect(CSV_TEMPLATES.sales.required).not.toContain("confirmed_below_target");
+    const result = await inspectCsvFile(csvFile(
+      "external_reference,batch_code,sale_type,sale_date,customer_name,quantity,unit_price_naira,confirmed_below_target\nGRANTINO-2026-0001,L-2026-001,EGG,2026-01-15,Market Buyer,2,9000.00,false\n",
+    ), "sales");
+    expect(result.validRows).toBe(1);
+    expect(result.rows[0].record.sale_type).toBe("EGG");
+    expect(result.rows[0].record.external_reference).toBe("GRANTINO-2026-0001");
+
+    const withoutOptionalColumn = await inspectCsvFile(csvFile(
+      "external_reference,batch_code,sale_type,sale_date,customer_name,quantity,unit_price_naira\nGRANTINO-2026-0002,L-2026-001,EGG,2026-01-16,Market Buyer,1,9000.00\n",
+    ), "sales");
+    expect(withoutOptionalColumn.validRows).toBe(1);
+  });
+});
+
 describe("inspectCsvFile", () => {
   it("reports required-field and duplicate-name errors with source row numbers", async () => {
     const file = csvFile("name,phone,notes\nAda,1,\nada,2,\n,3,\n");

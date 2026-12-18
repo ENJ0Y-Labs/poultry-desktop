@@ -1803,3 +1803,8 @@ review the error.
 - A minimum loss is valid only when recorded revenue is complete and known costs already exceed it. Calculate it as known costs minus revenue; never show a provisional profit.
 - FIFO feed consumption from unpriced opening-stock lots must remain unpriced. Expose the quantity attributable to those lots separately when available; never infer a price for opening stock.
 - Reports must carry the same backend financial position as the dashboards. See `docs/calculations.md`.
+
+
+## Historical sales CSV import
+
+Sales CSV imports use `SalesHistoryCsvImportService` and the existing `EggManagementService.addSale` / `BroilerProductionService.addSale` methods for every write. The template supports EGG, BROILER, and TURKEY sales, uses historical `sale_date`, requires a stable farm-unique `external_reference`, and accepts naira prices converted to integer kobo. Preview validates batch/type/date references, dated egg availability, bird population, duplicate references, and below-target bird-sale confirmation. Exact reference-and-content retries are skipped; a reused reference with changed content is rejected; similar sales with different references are warnings only. Confirmed imports are chronological and atomic, including normal customer creation, production ledgers, common sales, pricing, SOLD lifecycle, and audit side effects. Do not add payment fields until the Sales domain actually supports them.
