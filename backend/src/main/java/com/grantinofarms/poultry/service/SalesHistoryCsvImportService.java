@@ -110,8 +110,8 @@ public class SalesHistoryCsvImportService {
                 throw new ApiException(HttpStatus.CONFLICT, "SALES_IMPORT_ROW_FAILED",
                         "CSV row " + row.rowNumber + " could not be imported: " + ex.getMessage()
                                 + " The complete import was rolled back.");
-            } catch (org.springframework.dao.DataIntegrityViolationException ex) {
-                throw new ApiException(HttpStatus.CONFLICT, "SALES_IMPORT_REFERENCE_CONFLICT",
+            } catch (org.springframework.dao.DataAccessException ex) {
+                throw new ApiException(HttpStatus.CONFLICT, "SALES_IMPORT_COMMIT_CONSTRAINT_FAILED",
                         "CSV row " + row.rowNumber + " was rejected by a database constraint while committing a linked sale or import reference. The complete import was rolled back.");
             }
             imported++;
@@ -174,8 +174,11 @@ public class SalesHistoryCsvImportService {
             row.saleType = rawType == null ? null : rawType.toUpperCase(Locale.ROOT);
             if (row.saleType == null || !SALE_TYPES.contains(row.saleType)) {
                 row.errors.add("sale_type must be EGG, BROILER, or TURKEY.");
-            } else if (row.batch != null && !row.saleType.equals(row.batch.type())) {
-                row.errors.add("sale_type must match the referenced batch type (" + row.batch.type() + ").");
+            } else if (row.batch != null) {
+                String expectedBatchType = "EGG".equals(row.saleType) ? "LAYER" : row.saleType;
+                if (!expectedBatchType.equals(row.batch.type())) {
+                    row.errors.add("sale_type must match the referenced batch type (" + row.batch.type() + ").");
+                }
             }
 
             try {

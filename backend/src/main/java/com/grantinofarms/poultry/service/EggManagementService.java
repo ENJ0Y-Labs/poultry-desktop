@@ -157,14 +157,25 @@ public class EggManagementService {
 
     private int toSoldEggs(BigDecimal crates, int crateSize) {
         BigDecimal eggsDecimal = crates.multiply(BigDecimal.valueOf(crateSize));
+        BigDecimal wholeEggs;
         try {
-            int soldEggs = eggsDecimal.setScale(0, RoundingMode.UNNECESSARY).intValueExact();
-            if (soldEggs <= 0) throw new ArithmeticException();
-            return soldEggs;
+            wholeEggs = eggsDecimal.setScale(0, RoundingMode.UNNECESSARY);
         } catch (ArithmeticException ex) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_QUANTITY",
-                    "Crate quantity must convert to a positive whole number of eggs for the configured crate size.");
+                    "Crate quantity must convert to a whole number of eggs for the configured crate size.");
         }
+        int soldEggs;
+        try {
+            soldEggs = wholeEggs.intValueExact();
+        } catch (ArithmeticException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_QUANTITY",
+                    "Crate quantity exceeds the maximum supported quantity.");
+        }
+        if (soldEggs <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EGG_QUANTITY",
+                    "Egg sale quantity must be greater than zero.");
+        }
+        return soldEggs;
     }
 
     private long calculateSaleTotal(int soldEggs, long pricePerCrateMinor, int crateSize) {
