@@ -157,8 +157,47 @@ The backend validates every row before confirmation, including batch type/status
 Tests cover layer/broiler type restrictions, placement-date boundaries, explicit zero egg production versus missing history, weight record insertion and retry behavior, audit records, and transaction rollback. Automated CI and packaged-app runtime validation must pass before this import is considered ready to merge.
 
 
+## Historical sales import (v1.0)
+
+The Import / Export screen provides a dedicated Sales CSV import for the current sale types: EGG, BROILER, and TURKEY. The importer never writes directly to the sales or production tables. Every confirmed row is passed to the existing EggManagementService.addSale or BroilerProductionService.addSale method inside one database transaction.
+
+### Template
+
+Template filename: pomas-sales-template-v1.0.csv
+
+Headers in exact order:
+
+`external_reference,batch_code,sale_type,sale_date,customer_name,quantity,unit_price_naira,confirmed_below_target`
+
+- `external_reference` is required, stable, and unique within a farm. Use the original receipt, invoice, POS, or ledger transaction reference where one exists. If the source has no reference, assign a stable identifier once and preserve it in every later export/import of that transaction. Exact reference-and-content retries are skipped; reusing a reference for different details is a blocking conflict.
+- `batch_code` must match an existing ACTIVE batch on this farm.
+- `sale_type` accepts `EGG`, `BROILER`, or `TURKEY`. EGG sales reference a LAYER batch; BROILER and TURKEY sales reference batches of the same type.
+- `sale_date` is the actual transaction date in strict `YYYY-MM-DD` format. Historical dates are preserved; blank dates are never replaced with today's date.
+- `customer_name` is required. The normal sale service reuses an existing customer with the same name or creates the customer through its normal customer path.
+- `quantity` is crates for EGG sales and a positive whole number of birds for BROILER / TURKEY sales. Egg crate quantities must convert to a whole number of eggs using the farm's configured crate size.
+- `unit_price_naira` is the price per crate for egg sales or per bird for meat-bird sales. Enter a positive naira amount with at most two decimal places. The backend converts it to integer kobo using decimal arithmetic.
+- `confirmed_below_target` is an optional column and defaults to false when omitted or blank. Set it to true only after reviewing and explicitly approving a bird sale below the configured target margin. The normal pricing service checks the condition again during confirmation and writes its usual audit entry.
+
+The current Sales model does not support payment method, payment status, partial payments, or receivables. These fields are intentionally absent from the template. The importer does not assume that a sale was paid or invent payment information.
+
+### Preview and duplicate handling
+
+Preview validates supported and required headers, duplicate/unknown columns, field lengths, dates, batch type/status, placement-date boundaries, customer names, quantities, monetary precision, dated egg availability, bird population history, and below-target pricing confirmation. It reports valid rows, warnings, rejected rows, and exact duplicates separately. The preview includes the expected sales total for rows that would be newly imported.
+
+An exact duplicate is identified by the farm-scoped external reference and a canonical fingerprint of the sale details. A matching reference and matching details are skipped. Reusing the same reference with changed sale details is rejected. The fingerprint is not based on the whole CSV file, so the same transaction can be recognized when it appears in a different file.
+
+Similar transactions with different external references are warnings, not automatic skips. Two genuine sales can have the same date, customer, batch, quantity, and price. Pomas therefore requires the operator to review such warnings instead of silently deleting one. The stable external reference is the reliable cross-file transaction identity.
+
+### Confirmation, history, and integrity
+
+Confirmation revalidates every row on the server and processes accepted rows in business-date order through the normal sale services. This preserves customer handling, egg inventory, bird population, carried cost and pricing history, type-specific sale ledgers, the common Sales ledger, audit records, and the existing SOLD lifecycle. The importer does not deduct stock or bird population a second time.
+
+The import is atomic. If any row fails because of changed inventory, population, pricing, audit, or a database constraint, the complete import transaction is rolled back. A retry after a lost response is safe because each successful sale and its external-reference record are committed in the same transaction.
+
+Pomas stores the normalized external reference, canonical fingerprint, linked sale ID, farm ID, and import timestamp in `sales_import_references`. The Import Centre displays the latest 20 successfully imported sales with their external references and linked sale details. This table is import provenance; the common Sales ledger remains authoritative.
+
 ### Sales import API
 
-- `POST /api/v1/imports/csv/sales/preview` validates the submitted records without writing them.
+- `POST /api/v1/imports/csv/sales/preview` validates submitted records without writing them.
 - `POST /api/v1/imports/csv/sales` revalidates and atomically commits accepted records through the normal sale services.
-- `GET /api/v1/imports/csv/sales/history` returns the latest 20 imported sales with their external references and linked sale details. The history is provenance for imported sales, not a replacement for the common Sales ledger.
+- `GET /api/v1/imports/csv/sales/history` returns the latest 20 imported sales with their external references and linked sale details.
