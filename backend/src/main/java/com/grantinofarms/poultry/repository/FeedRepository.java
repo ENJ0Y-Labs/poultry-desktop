@@ -255,7 +255,7 @@ public class FeedRepository {
     }
 
     public List<FeedSaleResponse> findSaleHistory(String farmId, String feedTypeId, LocalDate asOf) {
-        return jdbc.query("""
+        List<FeedSaleResponse> rows = jdbc.query("""
                 SELECT s.id, s.feed_type_id, t.name AS feed_type_name, t.brand,
                        s.customer_id, c.name AS customer_name, s.sale_date, s.quantity_milli,
                        s.unit, s.unit_price_minor, s.total_amount_minor, s.cost_minor,
@@ -269,28 +269,19 @@ public class FeedRepository {
                   AND (? IS NULL OR s.sale_date <= ?)
                 ORDER BY s.sale_date DESC, s.created_at DESC, s.id DESC
                 """, (rs, n) -> {
-            String saleId = rs.getString("id");
-            List<FeedSaleAllocationResponse> allocations = jdbc.query("""
-                    SELECT lot_type, lot_id, quantity_milli, cost_minor
-                    FROM feed_sale_allocations WHERE feed_sale_id = ? ORDER BY rowid
-                    """, (allocation, row) -> {
-                long cost = allocation.getLong("cost_minor");
-                Long nullableCost = allocation.wasNull() ? null : cost;
-                return new FeedSaleAllocationResponse(allocation.getString("lot_type"),
-                        allocation.getString("lot_id"), allocation.getLong("quantity_milli"), nullableCost);
-            }, saleId);
             long cost = rs.getLong("cost_minor");
             Long nullableCost = rs.wasNull() ? null : cost;
-            return new FeedSaleResponse(saleId, rs.getString("feed_type_id"),
+            return new FeedSaleResponse(rs.getString("id"), rs.getString("feed_type_id"),
                     rs.getString("feed_type_name"), rs.getString("brand"),
                     rs.getString("customer_id"), rs.getString("customer_name"),
                     LocalDate.parse(rs.getString("sale_date")), rs.getLong("quantity_milli"),
                     rs.getString("unit"), rs.getLong("unit_price_minor"),
                     rs.getLong("total_amount_minor"), nullableCost,
                     rs.getLong("known_cost_minor"), rs.getLong("unpriced_quantity_milli"),
-                    rs.getInt("reversed") == 1, rs.getString("created_at"), allocations);
+                    rs.getInt("reversed") == 1, rs.getString("created_at"), List.of());
         }, farmId, feedTypeId, feedTypeId,
                 asOf == null ? null : asOf.toString(), asOf == null ? null : asOf.toString());
+        return rows.stream().map(this::withAllocations).toList();
     }
 
     public FeedSaleResponse findSaleByIdempotencyKey(String farmId, String key) {
@@ -308,23 +299,32 @@ public class FeedRepository {
                 """, (rs, n) -> {
             long cost = rs.getLong("cost_minor");
             Long nullableCost = rs.wasNull() ? null : cost;
-            String saleId = rs.getString("id");
-            List<FeedSaleAllocationResponse> allocations = jdbc.query("""
-                    SELECT lot_type, lot_id, quantity_milli, cost_minor
-                    FROM feed_sale_allocations WHERE feed_sale_id = ? ORDER BY id
-                    """, (a, row) -> {
-                long amount = a.getLong("cost_minor");
-                return new FeedSaleAllocationResponse(a.getString("lot_type"), a.getString("lot_id"),
-                        a.getLong("quantity_milli"), a.wasNull() ? null : amount);
-            }, saleId);
-            return new FeedSaleResponse(saleId, rs.getString("feed_type_id"), rs.getString("feed_type_name"),
-                    rs.getString("brand"), rs.getString("customer_id"), rs.getString("customer_name"),
+            return new FeedSaleResponse(rs.getString("id"), rs.getString("feed_type_id"),
+                    rs.getString("feed_type_name"), rs.getString("brand"),
+                    rs.getString("customer_id"), rs.getString("customer_name"),
                     LocalDate.parse(rs.getString("sale_date")), rs.getLong("quantity_milli"),
-                    rs.getString("unit"), rs.getLong("unit_price_minor"), rs.getLong("total_amount_minor"),
-                    nullableCost, rs.getLong("known_cost_minor"), rs.getLong("unpriced_quantity_milli"),
-                    rs.getInt("reversed") == 1, rs.getString("created_at"), allocations);
+                    rs.getString("unit"), rs.getLong("unit_price_minor"),
+                    rs.getLong("total_amount_minor"), nullableCost,
+                    rs.getLong("known_cost_minor"), rs.getLong("unpriced_quantity_milli"),
+                    rs.getInt("reversed") == 1, rs.getString("created_at"), List.of());
         }, farmId, key);
-        return rows.isEmpty() ? null : rows.get(0);
+        return rows.isEmpty() ? null : withAllocations(rows.get(0));
+    }
+
+    private FeedSaleResponse withAllocations(FeedSaleResponse sale) {
+        List<FeedSaleAllocationResponse> allocations = jdbc.query("""
+                SELECT lot_type, lot_id, quantity_milli, cost_minor
+                FROM feed_sale_allocations WHERE feed_sale_id = ? ORDER BY rowid
+                """, (rs, n) -> {
+            long cost = rs.getLong("cost_minor");
+            Long nullableCost = rs.wasNull() ? null : cost;
+            return new FeedSaleAllocationResponse(rs.getString("lot_type"), rs.getString("lot_id"),
+                    rs.getLong("quantity_milli"), nullableCost);
+        }, sale.id());
+        return new FeedSaleResponse(sale.id(), sale.feedTypeId(), sale.feedTypeName(), sale.brand(),
+                sale.customerId(), sale.customerName(), sale.saleDate(), sale.quantityMilli(), sale.unit(),
+                sale.unitPriceMinor(), sale.totalAmountMinor(), sale.costMinor(), sale.knownCostMinor(),
+                sale.unpricedQuantityMilli(), sale.reversed(), sale.createdAt(), allocations);
     }
 
     public FeedSaleResponse findSale(String farmId, String saleId) {
