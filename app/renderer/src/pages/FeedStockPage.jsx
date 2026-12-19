@@ -479,6 +479,8 @@ export default function FeedStockPage() {
               { key: "purchasedQuantityMilli", label: "Purchased", render: item => `${feedQuantity(item.purchasedQuantityMilli)} ${item.unit}` },
               { key: "openingQuantityMilli", label: "Opening stock", render: item => `${feedQuantity(item.openingQuantityMilli)} ${item.unit}` },
               { key: "consumedQuantityMilli", label: "Used", render: item => `${feedQuantity(item.consumedQuantityMilli)} ${item.unit}` },
+              { key: "soldQuantityMilli", label: "Sold", render: item => `${feedQuantity(item.soldQuantityMilli)} ${item.unit}` },
+              { key: "soldCostMinor", label: "Sold FIFO cost", render: item => item.soldCostMinor == null ? "Unknown" : formatMoney(item.soldCostMinor, farm.currency) },
               { key: "remainingQuantityMilli", label: "Remaining", render: item => `${feedQuantity(item.remainingQuantityMilli)} ${item.unit}` },
               { key: "remainingCostMinor", label: "Remaining cost", render: item => item.remainingCostMinor == null ? "Unknown" : formatMoney(item.remainingCostMinor, farm.currency) },
             ]} rows={feedInventory} emptyMessage="No feed inventory yet. Add a feed type and record a purchase or opening balance." />
@@ -522,6 +524,8 @@ export default function FeedStockPage() {
               { key: "feedTypeName", label: "Feed" },
               { key: "remainingQuantityMilli", label: "Remaining", render: item => `${feedQuantity(item.remainingQuantityMilli)} ${item.unit}` },
               { key: "consumedQuantityMilli", label: "Used", render: item => `${feedQuantity(item.consumedQuantityMilli)} ${item.unit}` },
+              { key: "soldQuantityMilli", label: "Sold", render: item => `${feedQuantity(item.soldQuantityMilli)} ${item.unit}` },
+              { key: "soldCostMinor", label: "Sold FIFO cost", render: item => item.soldCostMinor == null ? "Unknown" : formatMoney(item.soldCostMinor, farm.currency) },
               { key: "remainingCostMinor", label: "Remaining cost", render: item => item.remainingCostMinor == null ? "Unknown" : formatMoney(item.remainingCostMinor, farm.currency) },
             ]} rows={feedInventory} emptyMessage="No feed stock yet. Record a purchase or an opening balance for an existing feed type." />
           </div>
@@ -670,7 +674,7 @@ export default function FeedStockPage() {
               </label>
               <label>Sale date<input required type="date" value={saleForm.saleDate} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, saleDate: event.target.value })); }}/></label>
               <label>Quantity<NumericInput required min="0.001" step="0.001" value={saleForm.quantity} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, quantity: event.target.value })); }} inputMode="decimal"/></label>
-              <label>Unit selling price (₦)<NumericInput required min="0.01" step="0.01" value={saleForm.unitPrice} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, unitPrice: event.target.value })); }} inputMode="decimal"/></label>
+              <label>Unit selling price ({farm.currency || "NGN"})<NumericInput required min="0.01" step="0.01" value={saleForm.unitPrice} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, unitPrice: event.target.value })); }} inputMode="decimal"/></label>
               <label>Buyer / farm name<input required maxLength="120" value={saleForm.customerName} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, customerName: event.target.value })); }}/></label>
               <button disabled={saving || !feedTypes.some(type => type.id === saleForm.feedTypeId && type.status === "ACTIVE")}>Record external sale</button>
             </ValidatedForm>

@@ -59,7 +59,7 @@ export default function SalesMoneyPage() {
     const batch = batches.find(item => item.id === sale.batchId);
     setDrawerRecord({
       title: `Sale · ${sale.saleDate || "Undated"}`,
-      description: "Posted sale details. Posted transactions are corrected through the audited correction workflow.",
+      description: sale.reversed ? "This sale was reversed. The original transaction remains visible for audit." : "Posted sale details. Posted transactions are corrected through the audited correction workflow.",
       fields: [
         ["Batch / source", batch?.code || (sale.saleType === "FEED" ? "External feed sale" : sale.batchId || "—")],
         ["Status", sale.reversed ? "Reversed" : "Posted"],
