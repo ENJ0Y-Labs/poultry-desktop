@@ -12,7 +12,6 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,8 +35,8 @@ class FeedSalesIntegrationTest {
     void setUpAdministrator() {
         String now = "2026-01-01T08:00:00Z";
         jdbc.update("""
-                INSERT INTO users (id,email,password_hash,full_name,role,status,created_at,updated_at)
-                VALUES (?, 'feed-sales-admin@example.test', 'test-hash', 'Feed Sales Admin', 'OWNER', 'ACTIVE', ?, ?)
+                INSERT INTO users (id,username,email,password_hash,full_name,role,status,created_at,updated_at)
+                VALUES (?, 'feed-sales-admin', 'feed-sales-admin@example.test', 'test-hash', 'Feed Sales Admin', 'OWNER', 'ACTIVE', ?, ?)
                 """, ADMIN_ID, now, now);
         jdbc.update("""
                 INSERT INTO user_roles (user_id,role,created_at,updated_at)

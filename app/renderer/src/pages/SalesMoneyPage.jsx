@@ -190,7 +190,7 @@ export default function SalesMoneyPage() {
               : <ol className="pomas-drawer-record-list">
                 {drawerRecord.history.map((sale, index) => (
                   <li key={sale.id || `${sale.saleDate}-${sale.batchId}-${index}`}>
-                    <div><strong>{sale.saleDate || "Undated"} · {saleTypeLabel(sale.saleType)}</strong><span>{sale.quantity ?? "—"} {sale.unit || ""} · {sale.batchId ? (batches.find(batch => batch.id === sale.batchId)?.code || sale.batchId) : "Batch not recorded"}</span></div>
+                    <div><strong>{sale.saleDate || "Undated"} · {saleTypeLabel(sale.saleType)}{sale.reversed ? " · Reversed" : ""}</strong><span>{sale.quantity ?? "—"} {sale.unit || ""} · {sale.batchId ? (batches.find(batch => batch.id === sale.batchId)?.code || sale.batchId) : (sale.saleType === "FEED" ? "External feed sale" : "Batch not recorded")}</span></div>
                     <strong>{formatMoney(sale.totalAmountMinor, farm.currency)}</strong>
                   </li>
                 ))}

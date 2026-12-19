@@ -189,10 +189,14 @@ public class FeedService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_UNIT", "Opening balance unit must match the feed type unit.");
         }
         LocalDate latestUsage = repository.latestUsageDate(type.id());
-        LocalDate latestMovement = repository.latestMovementDate(type.id());
-        if (latestMovement != null && request.effectiveDate().isBefore(latestMovement)) {
+        LocalDate latestSale = repository.latestSaleDate(type.id());
+        if (latestUsage != null && request.effectiveDate().isBefore(latestUsage)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_OPENING_DATE",
-                    "Opening stock cannot be backdated before an existing feed stock movement.");
+                    "Opening stock cannot be backdated before existing feed usage for this feed type.");
+        }
+        if (latestSale != null && request.effectiveDate().isBefore(latestSale)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_OPENING_DATE",
+                    "Opening stock cannot be backdated before an existing feed sale for this feed type.");
         }
         LocalDate latestOpening = repository.latestOpeningBalanceDate(type.id());
         if (latestOpening != null && request.effectiveDate().isBefore(latestOpening)) {
@@ -236,10 +240,14 @@ public class FeedService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SUPPLIER", "Supplier/source does not belong to the active farm.");
         }
         LocalDate latestUsage = repository.latestUsageDate(type.id());
-        LocalDate latestMovement = repository.latestMovementDate(type.id());
-        if (latestMovement != null && request.purchaseDate().isBefore(latestMovement)) {
+        LocalDate latestSale = repository.latestSaleDate(type.id());
+        if (latestUsage != null && request.purchaseDate().isBefore(latestUsage)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_PURCHASE_DATE",
-                    "A feed purchase cannot be backdated before an existing feed stock movement.");
+                    "A feed purchase cannot be backdated before existing usage for that feed type.");
+        }
+        if (latestSale != null && request.purchaseDate().isBefore(latestSale)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_PURCHASE_DATE",
+                    "A feed purchase cannot be backdated before an existing feed sale for that feed type.");
         }
         LocalDate latestOpening = repository.latestOpeningBalanceDate(type.id());
         if (latestOpening != null && request.purchaseDate().isBefore(latestOpening)) {
@@ -348,10 +356,14 @@ public class FeedService {
         }
 
         LocalDate latestUsage = repository.latestUsageDate(type.id());
-        LocalDate latestMovement = repository.latestMovementDate(type.id());
-        if (latestMovement != null && request.usageDate().isBefore(latestMovement)) {
+        LocalDate latestSale = repository.latestSaleDate(type.id());
+        if (latestUsage != null && request.usageDate().isBefore(latestUsage)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_USAGE_DATE",
-                    "Feed usage cannot be backdated before an existing feed stock movement.");
+                    "Feed usage cannot be backdated before existing usage for that feed type.");
+        }
+        if (latestSale != null && request.usageDate().isBefore(latestSale)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_USAGE_DATE",
+                    "Feed usage cannot be backdated before an existing feed sale for that feed type.");
         }
 
         long quantityMilli = toMilli(request.quantity());
@@ -497,10 +509,15 @@ public class FeedService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_TYPE",
                     "Select an active feed product belonging to this farm.");
         }
-        LocalDate latestMovement = repository.latestMovementDate(type.id());
-        if (latestMovement != null && request.saleDate().isBefore(latestMovement)) {
+        LocalDate latestUsage = repository.latestUsageDate(type.id());
+        LocalDate latestSale = repository.latestSaleDate(type.id());
+        if (latestUsage != null && request.saleDate().isBefore(latestUsage)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_SALE_DATE",
-                    "A feed sale cannot be backdated before an existing stock movement.");
+                    "A feed sale cannot be backdated before existing feed usage for this feed type.");
+        }
+        if (latestSale != null && request.saleDate().isBefore(latestSale)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_SALE_DATE",
+                    "A feed sale cannot be backdated before the latest feed sale for this feed type.");
         }
         long totalAmountMinor;
         try {

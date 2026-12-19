@@ -106,7 +106,7 @@ public final class FeedCostCalculator {
                 remaining = Math.subtractExact(remaining, take);
             }
             if (remaining > 0) {
-                throw new IllegalArgumentException("Insufficient feed inventory for FIFO movement.");
+                throw new IllegalArgumentException(sale ? "Insufficient feed inventory for FIFO sale." : "Insufficient feed inventory for FIFO consumption.");
             }
 
             if (sale) {
