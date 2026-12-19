@@ -21,8 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class FeedSalesIntegrationTest {
-    private static final String ADMIN_ID = "feed-sales-test-admin";
-
+    @Autowired AuthService authService;
     @Autowired FarmService farmService;
     @Autowired HouseService houseService;
     @Autowired BatchService batchService;
@@ -33,16 +32,10 @@ class FeedSalesIntegrationTest {
 
     @BeforeEach
     void setUpAdministrator() {
-        String now = "2026-01-01T08:00:00Z";
-        jdbc.update("""
-                INSERT INTO users (id,username,email,password_hash,full_name,role,status,created_at,updated_at)
-                VALUES (?, 'feed-sales-admin', 'feed-sales-admin@example.test', 'test-hash', 'Feed Sales Admin', 'OWNER', 'ACTIVE', ?, ?)
-                """, ADMIN_ID, now, now);
-        jdbc.update("""
-                INSERT INTO user_roles (user_id,role,created_at,updated_at)
-                VALUES (?, 'ADMINISTRATOR', ?, ?)
-                """, ADMIN_ID, now, now);
-        CurrentUserContext.set(ADMIN_ID, "ADMINISTRATOR");
+        var admin = authService.setup(new AuthSetupRequest(
+                "feed-sales-admin", "feed-sales-admin@example.test",
+                "SecureTestPassword123!", "Feed Sales Admin"));
+        CurrentUserContext.set(String.valueOf(admin.get("id")), "ADMINISTRATOR");
         farmService.create(new FarmCreateRequest(
                 "Grantino Farms", "Port Harcourt", "Africa/Lagos", "NGN"));
     }
