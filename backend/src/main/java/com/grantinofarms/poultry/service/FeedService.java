@@ -6,6 +6,7 @@ import com.grantinofarms.poultry.domain.FeedCostCalculator;
 import com.grantinofarms.poultry.domain.FeedPurchaseLot;
 import com.grantinofarms.poultry.domain.FeedOpeningStockLot;
 import com.grantinofarms.poultry.domain.FeedUsageEvent;
+import com.grantinofarms.poultry.domain.FeedSaleEvent;
 import com.grantinofarms.poultry.dto.*;
 import com.grantinofarms.poultry.exception.ApiException;
 import com.grantinofarms.poultry.repository.AuditRepository;
@@ -30,14 +31,17 @@ public class FeedService {
     private final BirdCostService birdCostService;
     private final AuditRepository auditRepository;
     private final ObjectMapper objectMapper;
+    private final CustomerService customerService;
 
     public FeedService(FeedRepository repository, BirdPopulationService populationService,
-                       BirdCostService birdCostService, AuditRepository auditRepository, ObjectMapper objectMapper) {
+                       BirdCostService birdCostService, AuditRepository auditRepository, ObjectMapper objectMapper,
+                       CustomerService customerService) {
         this.repository = repository;
         this.populationService = populationService;
         this.birdCostService = birdCostService;
         this.auditRepository = auditRepository;
         this.objectMapper = objectMapper;
+        this.customerService = customerService;
     }
 
     public List<FeedTypeResponse> types() {
@@ -185,9 +189,10 @@ public class FeedService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_UNIT", "Opening balance unit must match the feed type unit.");
         }
         LocalDate latestUsage = repository.latestUsageDate(type.id());
-        if (latestUsage != null && request.effectiveDate().isBefore(latestUsage)) {
+        LocalDate latestMovement = repository.latestMovementDate(type.id());
+        if (latestMovement != null && request.effectiveDate().isBefore(latestMovement)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_OPENING_DATE",
-                    "Opening stock cannot be backdated before existing feed usage for this feed type.");
+                    "Opening stock cannot be backdated before an existing feed stock movement.");
         }
         LocalDate latestOpening = repository.latestOpeningBalanceDate(type.id());
         if (latestOpening != null && request.effectiveDate().isBefore(latestOpening)) {
@@ -231,9 +236,10 @@ public class FeedService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SUPPLIER", "Supplier/source does not belong to the active farm.");
         }
         LocalDate latestUsage = repository.latestUsageDate(type.id());
-        if (latestUsage != null && request.purchaseDate().isBefore(latestUsage)) {
+        LocalDate latestMovement = repository.latestMovementDate(type.id());
+        if (latestMovement != null && request.purchaseDate().isBefore(latestMovement)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_PURCHASE_DATE",
-                    "A feed purchase cannot be backdated before existing usage for that feed type.");
+                    "A feed purchase cannot be backdated before an existing feed stock movement.");
         }
         LocalDate latestPurchase = repository.latestPurchaseDate(type.id());
         if (latestPurchase != null && request.purchaseDate().isBefore(latestPurchase)) {
@@ -297,12 +303,14 @@ public class FeedService {
             List<FeedPurchaseLot> purchases = repository.findPurchases(type.id(), effective);
             List<FeedOpeningStockLot> openingLots = repository.findOpeningLots(type.id(), effective);
             List<FeedUsageEvent> usages = repository.findUsages(type.id(), effective);
-            FeedCostCalculator.FifoSnapshot snapshot = FeedCostCalculator.calculate(purchases, openingLots, usages, effective);
+            List<FeedSaleEvent> sales = repository.findSales(type.id(), effective);
+            FeedCostCalculator.FifoSnapshot snapshot = FeedCostCalculator.calculate(purchases, openingLots, usages, sales, effective);
             long purchased = purchases.stream().mapToLong(FeedPurchaseLot::quantityMilli).reduce(0L, Math::addExact);
             long opening = openingLots.stream().mapToLong(FeedOpeningStockLot::quantityMilli).reduce(0L, Math::addExact);
             result.add(new FeedInventoryResponse(type.id(), type.name(), type.unit(), purchased, opening,
                     snapshot.consumedQuantityMilli(), snapshot.remainingQuantityMilli(),
-                    snapshot.remainingCostMinor(), snapshot.consumedCostMinor(), type.applicableTypes(), type.brand(), type.packagingName(), type.packageWeightKg()));
+                    snapshot.remainingCostMinor(), snapshot.consumedCostMinor(), type.applicableTypes(), type.brand(), type.packagingName(), type.packageWeightKg(),
+                    snapshot.soldQuantityMilli(), snapshot.soldCostMinor()));
         }
         return result;
     }
@@ -335,9 +343,10 @@ public class FeedService {
         }
 
         LocalDate latestUsage = repository.latestUsageDate(type.id());
-        if (latestUsage != null && request.usageDate().isBefore(latestUsage)) {
+        LocalDate latestMovement = repository.latestMovementDate(type.id());
+        if (latestMovement != null && request.usageDate().isBefore(latestMovement)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_USAGE_DATE",
-                    "Feed usage cannot be backdated before existing usage for that feed type.");
+                    "Feed usage cannot be backdated before an existing feed stock movement.");
         }
 
         long quantityMilli = toMilli(request.quantity());
@@ -347,9 +356,10 @@ public class FeedService {
         List<FeedPurchaseLot> purchases = repository.findPurchases(type.id(), request.usageDate());
         List<FeedOpeningStockLot> openingLots = repository.findOpeningLots(type.id(), request.usageDate());
         List<FeedUsageEvent> existingUsages = repository.findUsages(type.id(), request.usageDate());
+        List<FeedSaleEvent> existingSales = repository.findSales(type.id(), request.usageDate());
         FeedCostCalculator.UsageCost usageCost;
         try {
-            usageCost = FeedCostCalculator.costBreakdownForUsage(purchases, openingLots, existingUsages, proposed);
+            usageCost = FeedCostCalculator.costBreakdownForUsage(purchases, openingLots, existingUsages, existingSales, proposed);
         } catch (IllegalArgumentException e) {
             throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_FEED", e.getMessage());
         }
@@ -392,6 +402,7 @@ public class FeedService {
 
         for (FeedTypeResponse type : types()) {
             List<FeedUsageEvent> usages = repository.findUsages(type.id(), to);
+            List<FeedSaleEvent> sales = repository.findSales(type.id(), to);
             List<FeedUsageEvent> periodUsages = usages.stream()
                     .filter(usage -> !usage.usageDate().isBefore(from))
                     .toList();
@@ -402,6 +413,7 @@ public class FeedService {
                     repository.findPurchases(type.id(), to),
                     repository.findOpeningLots(type.id(), to),
                     usages,
+                    sales,
                     to
             );
             for (FeedUsageEvent usage : periodUsages) {
@@ -433,7 +445,8 @@ public class FeedService {
             List<FeedPurchaseLot> purchases = repository.findPurchases(feedTypeId, effective);
             List<FeedOpeningStockLot> openingLots = repository.findOpeningLots(feedTypeId, effective);
             List<FeedUsageEvent> allUsages = repository.findUsages(feedTypeId, effective);
-            FeedCostCalculator.FifoSnapshot snapshot = FeedCostCalculator.calculate(purchases, openingLots, allUsages, effective);
+            List<FeedSaleEvent> sales = repository.findSales(feedTypeId, effective);
+            FeedCostCalculator.FifoSnapshot snapshot = FeedCostCalculator.calculate(purchases, openingLots, allUsages, sales, effective);
             for (FeedUsageEvent usage : usages) {
                 if (feedTypeId.equals(usage.feedTypeId())) {
                     totalQuantity = Math.addExact(totalQuantity, usage.quantityMilli());
@@ -451,6 +464,117 @@ public class FeedService {
         Long perBird = totalQuantity > 0 && currentBirds > 0 && totalCost != null ? totalCost / currentBirds : null;
         return new BatchFeedCostResponse(batchId, effective, currentBirds, totalQuantity,
                 totalCost, perBird, knownTotalCost, unpricedQuantity);
+    }
+
+    @Transactional
+    public FeedSaleResponse createSale(FeedSaleRequest request, String idempotencyKey) {
+        RoleAuthorization.requireReviewer();
+        if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 128) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "IDEMPOTENCY_KEY_REQUIRED",
+                    "A valid idempotency key is required for a feed sale.");
+        }
+        String farmId = repository.farmId();
+        long quantityMilli = toMilli(request.quantity());
+        FeedSaleResponse previous = repository.findSaleByIdempotencyKey(farmId, idempotencyKey.trim());
+        if (previous != null) {
+            boolean same = previous.feedTypeId().equals(request.feedTypeId())
+                    && previous.saleDate().equals(request.saleDate())
+                    && previous.quantityMilli() == quantityMilli
+                    && previous.unitPriceMinor() == request.unitPriceMinor()
+                    && previous.customerName().equalsIgnoreCase(request.customerName().trim());
+            if (!same) throw new ApiException(HttpStatus.CONFLICT, "IDEMPOTENCY_KEY_REUSED",
+                    "This sale submission key was already used for different sale details.");
+            return previous;
+        }
+
+        FeedTypeResponse type = requireType(request.feedTypeId());
+        if (!"ACTIVE".equals(type.status()) || !farmId.equals(repository.typeFarmId(type.id()))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_TYPE",
+                    "Select an active feed product belonging to this farm.");
+        }
+        LocalDate latestMovement = repository.latestMovementDate(type.id());
+        if (latestMovement != null && request.saleDate().isBefore(latestMovement)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_SALE_DATE",
+                    "A feed sale cannot be backdated before an existing stock movement.");
+        }
+        long totalAmountMinor;
+        try {
+            totalAmountMinor = request.quantity().multiply(BigDecimal.valueOf(request.unitPriceMinor()))
+                    .setScale(0, RoundingMode.HALF_UP).longValueExact();
+        } catch (ArithmeticException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_SALE_AMOUNT",
+                    "The sale total exceeds the supported money range.");
+        }
+        if (totalAmountMinor <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_SALE_AMOUNT",
+                    "The sale total must be greater than zero.");
+        }
+
+        Instant now = Instant.now();
+        FeedSaleEvent proposed = new FeedSaleEvent(UUID.randomUUID().toString(), type.id(),
+                request.saleDate(), quantityMilli, now);
+        FeedCostCalculator.SaleCost saleCost;
+        try {
+            saleCost = FeedCostCalculator.costBreakdownForSale(
+                    repository.findPurchases(type.id(), request.saleDate()),
+                    repository.findOpeningLots(type.id(), request.saleDate()),
+                    repository.findUsages(type.id(), request.saleDate()),
+                    repository.findSales(type.id(), request.saleDate()),
+                    proposed);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_FEED", e.getMessage());
+        }
+
+        var customer = customerService.requireForSale(null, request.customerName());
+        repository.insertSale(proposed.id(), farmId, type.id(), customer.id(), request.saleDate(),
+                quantityMilli, type.unit(), request.unitPriceMinor(), totalAmountMinor,
+                saleCost.totalCostMinor(), saleCost.knownCostMinor(), saleCost.unpricedQuantityMilli(),
+                idempotencyKey.trim(), now.toString());
+        for (FeedCostCalculator.SaleAllocation allocation : saleCost.allocations()) {
+            repository.insertSaleAllocation(UUID.randomUUID().toString(), proposed.id(),
+                    allocation.lotType(), allocation.lotId(), allocation.quantityMilli(), allocation.costMinor());
+        }
+        auditRepository.append(farmId, "CREATE", "FEED_SALE", proposed.id(), null, null,
+                json(Map.of("feedTypeId", type.id(), "quantityMilli", quantityMilli,
+                        "saleDate", request.saleDate().toString(), "customerId", customer.id(),
+                        "totalAmountMinor", totalAmountMinor,
+                        "costMinor", saleCost.totalCostMinor() == null ? "unknown" : saleCost.totalCostMinor(),
+                        "knownCostMinor", saleCost.knownCostMinor(),
+                        "unpricedQuantityMilli", saleCost.unpricedQuantityMilli())), now.toString());
+        return repository.findSale(farmId, proposed.id());
+    }
+
+    public List<FeedSaleResponse> sales(LocalDate asOf) {
+        return repository.findSaleHistory(repository.farmId(), null, asOf);
+    }
+
+    @Transactional
+    public FeedSaleResponse reverseSale(String saleId, FeedSaleReversalRequest request) {
+        RoleAuthorization.requireReviewer();
+        String reason = request == null || request.reason() == null ? "" : request.reason().trim();
+        if (reason.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "REVERSAL_REASON_REQUIRED",
+                    "A reason is required to reverse a posted feed sale.");
+        }
+        String farmId = repository.farmId();
+        FeedSaleResponse sale = repository.findSale(farmId, saleId);
+        if (sale == null) throw new ApiException(HttpStatus.NOT_FOUND, "FEED_SALE_NOT_FOUND", "Feed sale not found.");
+        if (sale.reversed()) throw new ApiException(HttpStatus.CONFLICT, "FEED_SALE_ALREADY_REVERSED",
+                "This feed sale has already been reversed.");
+        FeedSaleEvent event = new FeedSaleEvent(sale.id(), sale.feedTypeId(), sale.saleDate(),
+                sale.quantityMilli(), Instant.parse(sale.createdAt()));
+        if (repository.hasLaterFeedUseOrSale(sale.feedTypeId(), sale.saleDate(), event.createdAt())) {
+            throw new ApiException(HttpStatus.CONFLICT, "FEED_SALE_HAS_LATER_MOVEMENTS",
+                    "Reverse later feed sales or record corrections for later feed usage first. This preserves their FIFO cost allocations.");
+        }
+        String now = Instant.now().toString();
+        repository.insertReversal(UUID.randomUUID().toString(), farmId, sale.id(), reason,
+                RoleAuthorization.requireAuthenticated(), now);
+        auditRepository.append(farmId, "VOID", "FEED_SALE", sale.id(), reason,
+                json(Map.of("totalAmountMinor", sale.totalAmountMinor(),
+                        "quantityMilli", sale.quantityMilli())),
+                json(Map.of("status", "REVERSED", "reason", reason)), now);
+        return repository.findSale(farmId, sale.id());
     }
 
     public List<String> batchUsageUnits(String batchId, LocalDate from, LocalDate to) {
@@ -475,8 +599,9 @@ public class FeedService {
             List<FeedPurchaseLot> purchases = repository.findPurchases(feedTypeId, range.to());
             List<FeedOpeningStockLot> openingLots = repository.findOpeningLots(feedTypeId, range.to());
             List<FeedUsageEvent> allUsages = repository.findUsages(feedTypeId, range.to());
+            List<FeedSaleEvent> sales = repository.findSales(feedTypeId, range.to());
             FeedCostCalculator.FifoSnapshot snapshot =
-                    FeedCostCalculator.calculate(purchases, openingLots, allUsages, range.to());
+                    FeedCostCalculator.calculate(purchases, openingLots, allUsages, sales, range.to());
             for (FeedUsageEvent usage : usages) {
                 if (feedTypeId.equals(usage.feedTypeId())) {
                     totalQuantity = Math.addExact(totalQuantity, usage.quantityMilli());

@@ -57,7 +57,13 @@ public class DashboardService {
         out.put("mortality", scalar("SELECT COALESCE(SUM(e.quantity),0) FROM bird_population_events e JOIN batches b ON b.id=e.batch_id WHERE b.farm_id=? AND e.event_type='MORTALITY' AND e.event_date<=?", farm.id(), date.toString()));
         out.put("feed", feed.inventory(date));
         out.put("eggsGood", scalar("SELECT COALESCE(SUM(good_eggs),0) FROM egg_collections e JOIN batches b ON b.id=e.batch_id WHERE b.farm_id=? AND e.record_date<=?", farm.id(), date.toString()));
-        out.put("revenueMinor", scalar("SELECT COALESCE(SUM(total_amount_minor),0) FROM sales WHERE farm_id=? AND sale_date<=?", farm.id(), date.toString()));
+        out.put("revenueMinor", scalar("""
+                SELECT COALESCE((SELECT SUM(total_amount_minor) FROM sales WHERE farm_id=? AND sale_date<=?),0)
+                     + COALESCE((SELECT SUM(s.total_amount_minor) FROM feed_sales s
+                         WHERE s.farm_id=? AND s.sale_date<=?
+                           AND NOT EXISTS (SELECT 1 FROM transaction_reversals r
+                             WHERE r.original_type='FEED_SALE' AND r.original_id=s.id)),0)
+                """, farm.id(), date.toString(), farm.id(), date.toString()));
         FinancialCalculationService.FinancialSummary finances = financials.farmToDate(farm.id(), date);
         out.put("expensesMinor", finances.expensesMinor());
         out.put("knownExpensesMinor", finances.knownExpensesMinor());
@@ -129,11 +135,19 @@ public class DashboardService {
                 WHERE b.farm_id=? AND e.record_date BETWEEN ? AND ?
                   AND (? IS NULL OR b.id=?)
                 """, farmId, range, batchId);
-        long revenue = rangeTotal("""
-                SELECT COALESCE(SUM(total_amount_minor), 0) FROM sales
-                WHERE farm_id=? AND sale_date BETWEEN ? AND ?
-                  AND (? IS NULL OR batch_id=?)
-                """, farmId, range, batchId);
+        long revenue = jdbc.queryForObject("""
+                SELECT COALESCE(SUM(amount_minor),0) FROM (
+                    SELECT total_amount_minor AS amount_minor FROM sales
+                    WHERE farm_id=? AND sale_date BETWEEN ? AND ?
+                      AND (? IS NULL OR batch_id=?)
+                    UNION ALL
+                    SELECT s.total_amount_minor AS amount_minor FROM feed_sales s
+                    WHERE s.farm_id=? AND s.sale_date BETWEEN ? AND ? AND ? IS NULL
+                      AND NOT EXISTS (SELECT 1 FROM transaction_reversals r
+                        WHERE r.original_type='FEED_SALE' AND r.original_id=s.id)
+                )
+                """, Long.class, farmId, range.from().toString(), range.to().toString(),
+                batchId, batchId, farmId, range.from().toString(), range.to().toString(), batchId);
         period.put("mortality", mortality);
         period.put("mortalityEventCount", rangeTotal("""
                 SELECT COUNT(*)

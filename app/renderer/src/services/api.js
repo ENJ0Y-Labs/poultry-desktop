@@ -235,6 +235,9 @@ export const feedApi = {
   createOpeningBalance: (data) => request("/feed/opening-balances", { method: "POST", body: JSON.stringify(data) }),
   purchase: (data) => request("/feed/purchases", { method: "POST", body: JSON.stringify(data) }),
   purchases: () => request("/feed/purchases"),
+  sales: (asOf) => request("/feed/sales" + (asOf ? "?asOf=" + asOf : "")),
+  createSale: (data, idempotencyKey) => request("/feed/sales", { method: "POST", headers: { "Idempotency-Key": idempotencyKey }, body: JSON.stringify(data) }),
+  reverseSale: (id, reason) => request("/feed/sales/" + encodeURIComponent(id) + "/reverse", { method: "POST", body: JSON.stringify({ reason }) }),
   usageHistory: (params = {}) => {
     const query = new URLSearchParams();
     for (const key of ["batchId", "feedTypeId", "from", "to", "limit", "offset"]) {

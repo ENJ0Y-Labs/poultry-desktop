@@ -64,7 +64,7 @@ public class SalesRepository {
 
         sql.append(" ORDER BY s.sale_date DESC, s.created_at DESC");
 
-        return jdbc.query(sql.toString(), (rs, n) -> new SaleResponse(
+        List<SaleResponse> results = new java.util.ArrayList<>(jdbc.query(sql.toString(), (rs, n) -> new SaleResponse(
                 rs.getString("id"),
                 rs.getString("farm_id"),
                 rs.getString("batch_id"),
@@ -79,6 +79,34 @@ public class SalesRepository {
                 rs.getLong("total_amount_minor"),
                 rs.getString("reference_type"),
                 rs.getString("reference_id")
-        ), args.toArray());
+        ), args.toArray()));
+        if (batchId == null && (saleType == null || "FEED".equals(saleType))) {
+            results.addAll(jdbc.query("""
+                    SELECT s.id, s.farm_id, s.customer_id, c.name AS customer_name,
+                           c.phone AS customer_phone, s.sale_date, s.quantity_milli,
+                           s.unit, s.unit_price_minor, s.total_amount_minor,
+                           s.cost_minor, s.known_cost_minor,
+                           EXISTS (SELECT 1 FROM transaction_reversals r
+                                   WHERE r.original_type='FEED_SALE' AND r.original_id=s.id) AS reversed
+                    FROM feed_sales s
+                    JOIN customers c ON c.id=s.customer_id AND c.farm_id=s.farm_id
+                    WHERE s.farm_id=? AND s.sale_date<=?
+                      AND (? IS NULL OR s.customer_id=?)
+                    ORDER BY s.sale_date DESC, s.created_at DESC
+                    """, (rs, n) -> {
+                long cost = rs.getLong("cost_minor");
+                Long nullableCost = rs.wasNull() ? null : cost;
+                return new SaleResponse(rs.getString("id"), rs.getString("farm_id"), null,
+                        rs.getString("customer_id"), rs.getString("customer_name"),
+                        rs.getString("customer_phone"), LocalDate.parse(rs.getString("sale_date")),
+                        "FEED", java.math.BigDecimal.valueOf(rs.getLong("quantity_milli"), 3),
+                        rs.getString("unit"), rs.getLong("unit_price_minor"),
+                        rs.getLong("total_amount_minor"), "FEED_SALE", rs.getString("id"),
+                        nullableCost, rs.getLong("known_cost_minor"), rs.getInt("reversed") == 1);
+            }, farmId, asOf.toString(), customerId, customerId));
+        }
+        results.sort(java.util.Comparator.comparing(SaleResponse::saleDate).reversed()
+                .thenComparing(SaleResponse::id));
+        return results;
     }
 }

@@ -38,7 +38,8 @@ export default function SalesMoneyPage() {
 
   function openCustomer(customer) {
     const history = salesForCustomer(customer);
-    const totalSpentMinor = history.reduce((total, sale) => {
+    const effectiveHistory = history.filter(sale => !sale.reversed);
+    const totalSpentMinor = effectiveHistory.reduce((total, sale) => {
       const amount = Number(sale.totalAmountMinor);
       return total + (Number.isSafeInteger(amount) ? amount : 0);
     }, 0);
@@ -46,7 +47,7 @@ export default function SalesMoneyPage() {
     const fields = [
       ["Email", customer.email],
       ["Address", customer.address],
-      ["Total sales", history.length],
+      ["Total sales", effectiveHistory.length],
       ["Total amount spent", formatMoney(totalSpentMinor, farm.currency)],
       ["Most recent purchase", latestSale?.saleDate],
       ["Notes", customer.notes],
@@ -60,7 +61,9 @@ export default function SalesMoneyPage() {
       title: `Sale · ${sale.saleDate || "Undated"}`,
       description: "Posted sale details. Posted transactions are corrected through the audited correction workflow.",
       fields: [
-        ["Batch", batch?.code || sale.batchId],
+        ["Batch / source", batch?.code || (sale.saleType === "FEED" ? "External feed sale" : sale.batchId || "—")],
+        ["Status", sale.reversed ? "Reversed" : "Posted"],
+        ["FIFO cost", sale.saleType === "FEED" ? (sale.costMinor == null ? "Unknown · known " + formatMoney(sale.knownCostMinor, farm.currency) : formatMoney(sale.costMinor, farm.currency)) : null],
         ["Quantity", sale.quantity == null ? null : `${sale.quantity} ${sale.unit || ""}`.trim()],
         ["Unit price", formatMoney(sale.unitPriceMinor, farm.currency)],
       ].filter(([, value]) => value !== null && value !== undefined && value !== ""),
@@ -121,6 +124,7 @@ export default function SalesMoneyPage() {
             { key: "saleDate", label: "Date" },
             { key: "customerName", label: "Customer", render: row => row.customerName || "—" },
             { key: "saleType", label: "Type", render: row => saleTypeLabel(row.saleType) },
+            { key: "status", label: "Status", render: row => row.reversed ? "Reversed" : "Posted" },
             { key: "totalAmountMinor", label: "Total", render: row => formatMoney(row.totalAmountMinor, farm.currency) },
             { key: "details", label: "Details", render: row => <button type="button" className="secondary-button" onClick={() => openSale(row)}>View</button> },
           ]} rows={sales} emptyMessage="No sales recorded yet. Record an egg or meat-bird sale in Production to see it here." />

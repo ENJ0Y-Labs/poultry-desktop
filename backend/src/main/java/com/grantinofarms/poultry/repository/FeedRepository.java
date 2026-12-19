@@ -3,6 +3,9 @@ package com.grantinofarms.poultry.repository;
 import com.grantinofarms.poultry.domain.FeedPurchaseLot;
 import com.grantinofarms.poultry.domain.FeedOpeningStockLot;
 import com.grantinofarms.poultry.domain.FeedUsageEvent;
+import com.grantinofarms.poultry.domain.FeedSaleEvent;
+import com.grantinofarms.poultry.dto.FeedSaleResponse;
+import com.grantinofarms.poultry.dto.FeedSaleAllocationResponse;
 import com.grantinofarms.poultry.dto.FeedTypeResponse;
 import com.grantinofarms.poultry.dto.FeedPurchaseHistoryResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -208,6 +211,172 @@ public class FeedRepository {
                         LocalDate.parse(rs.getString("usage_date")), rs.getLong("quantity_milli"),
                         Instant.parse(rs.getString("created_at"))
                 ), feedTypeId, asOf.toString());
+    }
+
+    public List<FeedSaleEvent> findSales(String feedTypeId, LocalDate asOf) {
+        return jdbc.query("""
+                SELECT s.id, s.feed_type_id, s.sale_date, s.quantity_milli, s.created_at
+                FROM feed_sales s
+                WHERE s.feed_type_id = ? AND s.sale_date <= ?
+                  AND NOT EXISTS (
+                    SELECT 1 FROM transaction_reversals r
+                    WHERE r.original_type = 'FEED_SALE' AND r.original_id = s.id
+                  )
+                ORDER BY s.sale_date, s.created_at, s.id
+                """, (rs, n) -> new FeedSaleEvent(
+                rs.getString("id"), rs.getString("feed_type_id"),
+                LocalDate.parse(rs.getString("sale_date")), rs.getLong("quantity_milli"),
+                Instant.parse(rs.getString("created_at"))
+        ), feedTypeId, asOf.toString());
+    }
+
+    public void insertSale(String id, String farmId, String feedTypeId, String customerId,
+                           LocalDate date, long quantityMilli, String unit, long unitPriceMinor,
+                           long totalAmountMinor, Long costMinor, long knownCostMinor,
+                           long unpricedQuantityMilli, String idempotencyKey, String now) {
+        jdbc.update("""
+                INSERT INTO feed_sales (
+                    id, farm_id, feed_type_id, customer_id, sale_date, quantity_milli,
+                    unit, unit_price_minor, total_amount_minor, cost_minor, known_cost_minor,
+                    unpriced_quantity_milli, idempotency_key, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, id, farmId, feedTypeId, customerId, date.toString(), quantityMilli,
+                unit, unitPriceMinor, totalAmountMinor, costMinor, knownCostMinor,
+                unpricedQuantityMilli, idempotencyKey, now);
+    }
+
+    public void insertSaleAllocation(String id, String saleId, String lotType, String lotId,
+                                     long quantityMilli, Long costMinor) {
+        jdbc.update("""
+                INSERT INTO feed_sale_allocations
+                    (id, feed_sale_id, lot_type, lot_id, quantity_milli, cost_minor)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """, id, saleId, lotType, lotId, quantityMilli, costMinor);
+    }
+
+    public List<FeedSaleResponse> findSaleHistory(String farmId, String feedTypeId, LocalDate asOf) {
+        return jdbc.query("""
+                SELECT s.id, s.feed_type_id, t.name AS feed_type_name, t.brand,
+                       s.customer_id, c.name AS customer_name, s.sale_date, s.quantity_milli,
+                       s.unit, s.unit_price_minor, s.total_amount_minor, s.cost_minor,
+                       s.known_cost_minor, s.unpriced_quantity_milli, s.created_at,
+                       EXISTS (SELECT 1 FROM transaction_reversals r
+                               WHERE r.original_type='FEED_SALE' AND r.original_id=s.id) AS reversed
+                FROM feed_sales s
+                JOIN feed_types t ON t.id=s.feed_type_id AND t.farm_id=s.farm_id
+                JOIN customers c ON c.id=s.customer_id AND c.farm_id=s.farm_id
+                WHERE s.farm_id = ? AND (? IS NULL OR s.feed_type_id = ?)
+                  AND (? IS NULL OR s.sale_date <= ?)
+                ORDER BY s.sale_date DESC, s.created_at DESC, s.id DESC
+                """, (rs, n) -> {
+            String saleId = rs.getString("id");
+            List<FeedSaleAllocationResponse> allocations = jdbc.query("""
+                    SELECT lot_type, lot_id, quantity_milli, cost_minor
+                    FROM feed_sale_allocations WHERE feed_sale_id = ? ORDER BY id
+                    """, (allocation, row) -> {
+                long cost = allocation.getLong("cost_minor");
+                Long nullableCost = allocation.wasNull() ? null : cost;
+                return new FeedSaleAllocationResponse(allocation.getString("lot_type"),
+                        allocation.getString("lot_id"), allocation.getLong("quantity_milli"), nullableCost);
+            }, saleId);
+            long cost = rs.getLong("cost_minor");
+            Long nullableCost = rs.wasNull() ? null : cost;
+            return new FeedSaleResponse(saleId, rs.getString("feed_type_id"),
+                    rs.getString("feed_type_name"), rs.getString("brand"),
+                    rs.getString("customer_id"), rs.getString("customer_name"),
+                    LocalDate.parse(rs.getString("sale_date")), rs.getLong("quantity_milli"),
+                    rs.getString("unit"), rs.getLong("unit_price_minor"),
+                    rs.getLong("total_amount_minor"), nullableCost,
+                    rs.getLong("known_cost_minor"), rs.getLong("unpriced_quantity_milli"),
+                    rs.getInt("reversed") == 1, rs.getString("created_at"), allocations);
+        }, farmId, feedTypeId, feedTypeId,
+                asOf == null ? null : asOf.toString(), asOf == null ? null : asOf.toString());
+    }
+
+    public FeedSaleResponse findSaleByIdempotencyKey(String farmId, String key) {
+        List<FeedSaleResponse> rows = jdbc.query("""
+                SELECT s.id, s.feed_type_id, t.name AS feed_type_name, t.brand,
+                       s.customer_id, c.name AS customer_name, s.sale_date, s.quantity_milli,
+                       s.unit, s.unit_price_minor, s.total_amount_minor, s.cost_minor,
+                       s.known_cost_minor, s.unpriced_quantity_milli, s.created_at,
+                       EXISTS (SELECT 1 FROM transaction_reversals r
+                               WHERE r.original_type='FEED_SALE' AND r.original_id=s.id) AS reversed
+                FROM feed_sales s
+                JOIN feed_types t ON t.id=s.feed_type_id AND t.farm_id=s.farm_id
+                JOIN customers c ON c.id=s.customer_id AND c.farm_id=s.farm_id
+                WHERE s.farm_id=? AND s.idempotency_key=?
+                """, (rs, n) -> {
+            long cost = rs.getLong("cost_minor");
+            Long nullableCost = rs.wasNull() ? null : cost;
+            String saleId = rs.getString("id");
+            List<FeedSaleAllocationResponse> allocations = jdbc.query("""
+                    SELECT lot_type, lot_id, quantity_milli, cost_minor
+                    FROM feed_sale_allocations WHERE feed_sale_id = ? ORDER BY id
+                    """, (a, row) -> {
+                long amount = a.getLong("cost_minor");
+                return new FeedSaleAllocationResponse(a.getString("lot_type"), a.getString("lot_id"),
+                        a.getLong("quantity_milli"), a.wasNull() ? null : amount);
+            }, saleId);
+            return new FeedSaleResponse(saleId, rs.getString("feed_type_id"), rs.getString("feed_type_name"),
+                    rs.getString("brand"), rs.getString("customer_id"), rs.getString("customer_name"),
+                    LocalDate.parse(rs.getString("sale_date")), rs.getLong("quantity_milli"),
+                    rs.getString("unit"), rs.getLong("unit_price_minor"), rs.getLong("total_amount_minor"),
+                    nullableCost, rs.getLong("known_cost_minor"), rs.getLong("unpriced_quantity_milli"),
+                    rs.getInt("reversed") == 1, rs.getString("created_at"), allocations);
+        }, farmId, key);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    public FeedSaleResponse findSale(String farmId, String saleId) {
+        return findSaleHistory(farmId, null, null).stream()
+                .filter(sale -> sale.id().equals(saleId)).findFirst().orElse(null);
+    }
+
+    public boolean saleHasReversal(String saleId) {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM transaction_reversals
+                WHERE original_type='FEED_SALE' AND original_id=?
+                """, Integer.class, saleId);
+        return count != null && count > 0;
+    }
+
+    public boolean hasLaterFeedUseOrSale(String feedTypeId, LocalDate date, Instant createdAt) {
+        Integer count = jdbc.queryForObject("""
+                SELECT
+                  (SELECT COUNT(*) FROM feed_usage
+                   WHERE feed_type_id=? AND (usage_date>? OR (usage_date=? AND created_at>?)))
+                  +
+                  (SELECT COUNT(*) FROM feed_sales s
+                   WHERE s.feed_type_id=? AND (s.sale_date>? OR (s.sale_date=? AND s.created_at>?))
+                     AND NOT EXISTS (SELECT 1 FROM transaction_reversals r
+                       WHERE r.original_type='FEED_SALE' AND r.original_id=s.id))
+                """, Integer.class, feedTypeId, date.toString(), date.toString(), createdAt.toString(),
+                feedTypeId, date.toString(), date.toString(), createdAt.toString());
+        return count != null && count > 0;
+    }
+
+    public LocalDate latestMovementDate(String feedTypeId) {
+        List<String> dates = jdbc.query("""
+                SELECT MAX(event_date) FROM (
+                    SELECT purchase_date AS event_date FROM feed_purchases WHERE feed_type_id=?
+                    UNION ALL SELECT effective_date FROM feed_opening_balances WHERE feed_type_id=?
+                    UNION ALL SELECT usage_date FROM feed_usage WHERE feed_type_id=?
+                    UNION ALL SELECT sale_date FROM feed_sales s WHERE feed_type_id=?
+                      AND NOT EXISTS (SELECT 1 FROM transaction_reversals r
+                        WHERE r.original_type='FEED_SALE' AND r.original_id=s.id)
+                )
+                """, (rs, n) -> rs.getString(1), feedTypeId, feedTypeId, feedTypeId, feedTypeId);
+        return dates.isEmpty() || dates.get(0) == null ? null : LocalDate.parse(dates.get(0));
+    }
+
+    public void insertReversal(String id, String farmId, String saleId, String reason,
+                               String actorUserId, String occurredAt) {
+        jdbc.update("""
+                INSERT INTO transaction_reversals
+                    (id, farm_id, batch_id, original_type, original_id, operation_type,
+                     replacement_type, replacement_id, reason, actor_user_id, occurred_at)
+                VALUES (?, ?, NULL, 'FEED_SALE', ?, 'VOID', NULL, NULL, ?, ?, ?)
+                """, id, farmId, saleId, reason, actorUserId, occurredAt);
     }
 
     public List<FeedUsageEvent> findBatchUsages(String batchId, LocalDate asOf) {
