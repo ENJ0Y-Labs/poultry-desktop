@@ -43,7 +43,7 @@ export default function SalesMoneyPage() {
       const amount = Number(sale.totalAmountMinor);
       return total + (Number.isSafeInteger(amount) ? amount : 0);
     }, 0);
-    const latestSale = history[0];
+    const latestSale = effectiveHistory[0];
     const fields = [
       ["Email", customer.email],
       ["Address", customer.address],
@@ -103,7 +103,7 @@ export default function SalesMoneyPage() {
           { key: "name", label: "Name" },
           { key: "phone", label: "Phone", render: row => row.phone || "—" },
           { key: "purchases", label: "Purchases", render: row => salesForCustomer(row).length },
-          { key: "spent", label: "Total spent", render: row => formatMoney(salesForCustomer(row).reduce((total, sale) => {
+          { key: "spent", label: "Total spent", render: row => formatMoney(salesForCustomer(row).filter(sale => !sale.reversed).reduce((total, sale) => {
             const amount = Number(sale.totalAmountMinor);
             return total + (Number.isSafeInteger(amount) ? amount : 0);
           }, 0), farm.currency) },
