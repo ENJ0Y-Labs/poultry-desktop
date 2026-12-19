@@ -64,6 +64,7 @@ export default function SalesMoneyPage() {
         ["Batch / source", batch?.code || (sale.saleType === "FEED" ? "External feed sale" : sale.batchId || "—")],
         ["Status", sale.reversed ? "Reversed" : "Posted"],
         ["FIFO cost", sale.saleType === "FEED" ? (sale.costMinor == null ? "Unknown · known " + formatMoney(sale.knownCostMinor, farm.currency) : formatMoney(sale.costMinor, farm.currency)) : null],
+        ["Gross margin", sale.saleType === "FEED" ? (sale.costMinor == null ? "Unknown · FIFO cost incomplete" : formatMoney(sale.totalAmountMinor - sale.costMinor, farm.currency)) : null],
         ["Quantity", sale.quantity == null ? null : `${sale.quantity} ${sale.unit || ""}`.trim()],
         ["Unit price", formatMoney(sale.unitPriceMinor, farm.currency)],
       ].filter(([, value]) => value !== null && value !== undefined && value !== ""),
@@ -102,12 +103,12 @@ export default function SalesMoneyPage() {
         <DataTable caption="Customers" columns={[
           { key: "name", label: "Name" },
           { key: "phone", label: "Phone", render: row => row.phone || "—" },
-          { key: "purchases", label: "Purchases", render: row => salesForCustomer(row).length },
+          { key: "purchases", label: "Purchases", render: row => salesForCustomer(row).filter(sale => !sale.reversed).length },
           { key: "spent", label: "Total spent", render: row => formatMoney(salesForCustomer(row).filter(sale => !sale.reversed).reduce((total, sale) => {
             const amount = Number(sale.totalAmountMinor);
             return total + (Number.isSafeInteger(amount) ? amount : 0);
           }, 0), farm.currency) },
-          { key: "lastPurchase", label: "Last purchase", render: row => salesForCustomer(row)[0]?.saleDate || "No sales" },
+          { key: "lastPurchase", label: "Last purchase", render: row => salesForCustomer(row).find(sale => !sale.reversed)?.saleDate || "No sales" },
           ...(customers.some(row => row.status != null && row.status !== "") ? [{ key: "status", label: "Status", render: row => row.status || "—" }] : []),
           { key: "details", label: "Details", render: row => <button type="button" className="secondary-button" onClick={() => openCustomer(row)}>View</button> },
         ]} rows={customers} emptyMessage="No customers yet." />
@@ -125,9 +126,11 @@ export default function SalesMoneyPage() {
             { key: "customerName", label: "Customer", render: row => row.customerName || "—" },
             { key: "saleType", label: "Type", render: row => saleTypeLabel(row.saleType) },
             { key: "status", label: "Status", render: row => row.reversed ? "Reversed" : "Posted" },
+            { key: "costMinor", label: "FIFO cost", render: row => row.saleType !== "FEED" ? "—" : row.costMinor == null ? "Unknown" : formatMoney(row.costMinor, farm.currency) },
+            { key: "margin", label: "Gross margin", render: row => row.saleType !== "FEED" ? "—" : row.costMinor == null ? "Unknown" : formatMoney(row.totalAmountMinor - row.costMinor, farm.currency) },
             { key: "totalAmountMinor", label: "Total", render: row => formatMoney(row.totalAmountMinor, farm.currency) },
             { key: "details", label: "Details", render: row => <button type="button" className="secondary-button" onClick={() => openSale(row)}>View</button> },
-          ]} rows={sales} emptyMessage="No sales recorded yet. Record an egg or meat-bird sale in Production to see it here." />
+          ]} rows={sales} emptyMessage="No sales recorded yet. Record an egg or meat-bird sale in Production, or an external feed sale in Feed & Stock, to see it here." />
         </div>
       </section></PageSection>
 

@@ -690,6 +690,7 @@ export default function FeedStockPage() {
                 { key: "quantityMilli", label: "Quantity", render: row => feedQuantity(row.quantityMilli) + " " + row.unit },
                 { key: "totalAmountMinor", label: "Revenue", render: row => formatMoney(row.totalAmountMinor) },
                 { key: "costMinor", label: "FIFO cost", render: row => row.costMinor == null ? "Unknown · known " + formatMoney(row.knownCostMinor) : formatMoney(row.costMinor) },
+                { key: "margin", label: "Gross margin", render: row => row.costMinor == null ? "Unknown" : formatMoney(row.totalAmountMinor - row.costMinor) },
                 { key: "status", label: "Status", render: row => row.reversed ? "Reversed" : "Posted" },
                 { key: "actions", label: "Action", render: row => row.reversed ? "—" : <button type="button" className="secondary-button" disabled={saving} onClick={() => { setReversingSale(row); setSaleReversalReason(""); }}>Reverse</button> },
               ]} rows={feedSales} emptyMessage="No external feed sales recorded yet." />
