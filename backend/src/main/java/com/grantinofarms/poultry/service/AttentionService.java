@@ -450,11 +450,21 @@ public class AttentionService {
         }
 
         Map<String, Object> revenue = jdbc.queryForMap("""
+                WITH effective_sales AS (
+                    SELECT sale_date, total_amount_minor FROM sales
+                    WHERE farm_id = ? AND sale_date <= ?
+                    UNION ALL
+                    SELECT s.sale_date, s.total_amount_minor FROM feed_sales s
+                    WHERE s.farm_id = ? AND s.sale_date <= ?
+                      AND NOT EXISTS (SELECT 1 FROM transaction_reversals r
+                        WHERE r.original_type='FEED_SALE' AND r.original_id=s.id)
+                )
                 SELECT
                   COALESCE(SUM(CASE WHEN sale_date > date(?, '-7 day') AND sale_date <= ? THEN total_amount_minor ELSE 0 END), 0) AS recent,
                   COALESCE(SUM(CASE WHEN sale_date > date(?, '-14 day') AND sale_date <= date(?, '-7 day') THEN total_amount_minor ELSE 0 END), 0) AS previous
-                FROM sales WHERE farm_id = ? AND sale_date <= ?
-                """, date.toString(), date.toString(), date.toString(), date.toString(), farmId, date.toString());
+                FROM effective_sales
+                """, farmId, date.toString(), farmId, date.toString(),
+                date.toString(), date.toString(), date.toString(), date.toString());
         long recentRevenue = ((Number) revenue.get("recent")).longValue();
         long previousRevenue = ((Number) revenue.get("previous")).longValue();
         if (previousRevenue > 0) {
