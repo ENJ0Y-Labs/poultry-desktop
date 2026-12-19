@@ -956,14 +956,20 @@ export default function App() {
 
     function refreshAfterMutation(event) {
       const path = event.detail?.path || "";
-      const affectsDashboard = /^\/(?:farm(?:\/settings)?|farm\/houses|batches|feed|expenses|inventory|sales|pricing|settings|backup)(?:\/|$)/.test(path);
-      if (!affectsDashboard) return;
+      const affectsSales = path === "/imports/csv/sales"
+        || /^\/batches\/[^/]+\/(?:eggs|broiler)\/sales(?:\/|$|\?)/.test(path);
+      const affectsDashboard = /^\/(?:farm(?:\/settings)?|farm\/houses|batches|feed|expenses|inventory|sales|pricing|settings|backup)(?:\/|$)/.test(path)
+        || path === "/imports/csv/sales";
+      if (!affectsDashboard && !affectsSales) return;
 
-      void loadDashboard();
-      void loadReport();
-      if (selectedBatchId && batches.some(batch => batch.id === selectedBatchId)) {
-        void loadBatchDashboard(selectedBatchId);
-        void loadBatchReport(selectedBatchId);
+      if (affectsSales) void loadSales();
+      if (affectsDashboard) {
+        void loadDashboard();
+        void loadReport();
+        if (selectedBatchId && batches.some(batch => batch.id === selectedBatchId)) {
+          void loadBatchDashboard(selectedBatchId);
+          void loadBatchReport(selectedBatchId);
+        }
       }
     }
 

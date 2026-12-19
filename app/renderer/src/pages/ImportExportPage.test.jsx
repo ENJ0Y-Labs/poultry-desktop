@@ -14,7 +14,7 @@ describe("ImportExportPage", () => {
     render(<ImportExportPage />);
     const selector = screen.getByRole("combobox", { name: "Import module" });
     expect(selector).toHaveValue("customers");
-    expect(Array.from(selector.options).map(option => option.value)).toEqual(["houses", "batches", "feed-purchases", "feed-usage", "egg-collections", "broiler-weights", "health", "drugs", "vaccinations", "customers", "suppliers"]);
+    expect(Array.from(selector.options).map(option => option.value)).toEqual(["houses", "batches", "feed-purchases", "feed-usage", "egg-collections", "broiler-weights", "sales", "health", "drugs", "vaccinations", "customers", "suppliers"]);
   });
   it("links to the existing supported report export workflow", () => {
     render(<ImportExportPage />);

@@ -329,3 +329,8 @@ Never edit an applied migration. Add a new version greater than the current high
 The approved correction design requires a forward-only migration adding a transaction reversal/correction relationship record. It will identify the original domain transaction, required reason, authenticated actor, server UTC action timestamp, optional replacement transaction reference, and creation metadata. A uniqueness constraint prevents more than one successful reversal of an original transaction. Type-specific foreign-key limitations must be validated in domain services. Original business rows and append-only audit rows remain intact.
 
 This schema is not permission to implement a generic table-name dispatcher. Domain services remain responsible for transaction-specific validation and atomic recalculation. See `decisions/2026-10-26-auditable-transaction-corrections.md`.
+
+
+### sales_import_references
+
+Farm-scoped idempotency and provenance records for imported sales. Each row stores a normalized external transaction reference, canonical sale fingerprint, linked common sales-ledger ID, and import timestamp. The farm/reference primary key prevents repeat imports; matching fingerprints are exact retries, while a reused reference with changed details is rejected. The linked sale remains authoritative in the normal type-specific and common sales ledgers.

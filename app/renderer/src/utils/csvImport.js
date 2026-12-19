@@ -59,6 +59,13 @@ export const CSV_TEMPLATES = {
     required: ["batch_code", "record_date", "sample_quantity", "total_weight_kg"],
     example: ["B-2026-001", "2026-01-15", "10", "18.500", "Replace or remove this example row"],
   },
+  sales: {
+    label: "Sales",
+    version: "1.0",
+    headers: ["external_reference", "batch_code", "sale_type", "sale_date", "customer_name", "quantity", "unit_price_naira", "confirmed_below_target"],
+    required: ["external_reference", "batch_code", "sale_type", "sale_date", "customer_name", "quantity", "unit_price_naira"],
+    example: ["GRANTINO-2026-0001", "L-2026-001", "EGG", "2026-01-15", "Example Customer", "2", "9000.00", "false"],
+  },
   customers: {
     label: "Customers",
     version: "1.0",
@@ -188,12 +195,12 @@ export async function inspectCsvFile(file, moduleKey) {
   if (normalizedHeaders.some(value => !value)) throw new Error("The CSV contains an empty column header.");
   if (new Set(normalizedHeaders).size !== normalizedHeaders.length) throw new Error("The CSV contains duplicate column headers.");
   const templateHeaders = template.headers.map(value => value.toLocaleLowerCase("en"));
-  const missing = template.headers.filter(header => !normalizedHeaders.includes(header.toLocaleLowerCase("en")));
+  const requiredHeaders = moduleKey === "sales" ? template.required : template.headers;
+  const missing = requiredHeaders.filter(header => !normalizedHeaders.includes(header.toLocaleLowerCase("en")));
   const unexpected = normalizedHeaders.filter(header => !templateHeaders.includes(header));
   if (missing.length || unexpected.length) {
     throw new Error([missing.length ? `Missing columns: ${missing.join(", ")}.` : "", unexpected.length ? `Unexpected columns: ${unexpected.join(", ")}.` : ""].filter(Boolean).join(" "));
   }
-  if (headers.length !== template.headers.length) throw new Error("CSV headers do not match this template.");
   const indexes = Object.fromEntries(normalizedHeaders.map((header, index) => [header, index]));
   const seen = new Set();
   const seenCodes = new Set();
@@ -225,9 +232,9 @@ export async function inspectCsvFile(file, moduleKey) {
 }
 
 export function csvErrorReport(preview) {
-  const rows = [["row", "status", "errors", ...CSV_TEMPLATES[preview.moduleKey].headers]];
+  const rows = [["row", "status", "errors", "warnings", ...CSV_TEMPLATES[preview.moduleKey].headers]];
   for (const item of preview.rows) {
-    rows.push([item.rowNumber, item.duplicate || item.existingDuplicate ? "duplicate (skipped)" : item.valid ? "valid" : "invalid", item.errors.join("; ") || (item.duplicate || item.existingDuplicate ? "Exact duplicate will be skipped." : ""), ...CSV_TEMPLATES[preview.moduleKey].headers.map(header => item.record[header])]);
+    rows.push([item.rowNumber, item.duplicate || item.existingDuplicate ? "duplicate (skipped)" : item.valid ? "valid" : "invalid", item.errors.join("; ") || (item.duplicate || item.existingDuplicate ? "Exact duplicate will be skipped." : ""), (item.warnings || []).join("; "), ...CSV_TEMPLATES[preview.moduleKey].headers.map(header => item.record[header])]);
   }
   return encodeCsv(rows);
 }

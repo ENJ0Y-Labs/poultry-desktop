@@ -266,6 +266,12 @@ public class BroilerProductionService {
         return response;
     }
 
+    public void validateHistoricalSales(String batchId, List<BirdSaleRequest> proposedSales) {
+        requireActiveMeatBirdBatch(batchId);
+        for (BirdSaleRequest sale : proposedSales) validateDate(batchId, sale.recordDate());
+        populationService.validateHistoricalSales(batchId, proposedSales);
+    }
+
     public List<BirdSaleResponse> sales(String batchId, LocalDate asOf) {
         requireBatch(batchId);
         LocalDate effective = asOf == null ? LocalDate.now() : asOf;

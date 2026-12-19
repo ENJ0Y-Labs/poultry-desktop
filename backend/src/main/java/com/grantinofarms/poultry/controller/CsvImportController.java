@@ -7,6 +7,7 @@ import com.grantinofarms.poultry.service.FeedHistoryCsvImportService;
 import com.grantinofarms.poultry.service.HealthHistoryCsvImportService;
 import com.grantinofarms.poultry.service.OperationalCsvImportService;
 import com.grantinofarms.poultry.service.ProductionHistoryCsvImportService;
+import com.grantinofarms.poultry.service.SalesHistoryCsvImportService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
@@ -20,18 +21,21 @@ public class CsvImportController {
     private final ProductionHistoryCsvImportService productionHistoryService;
     private final BatchCsvImportService batchCsvImportService;
     private final HealthHistoryCsvImportService healthHistoryCsvImportService;
+    private final SalesHistoryCsvImportService salesHistoryCsvImportService;
 
     public CsvImportController(CsvImportService service, OperationalCsvImportService operationalService,
                                FeedHistoryCsvImportService feedHistoryService,
                                ProductionHistoryCsvImportService productionHistoryService,
                                BatchCsvImportService batchCsvImportService,
-                               HealthHistoryCsvImportService healthHistoryCsvImportService) {
+                               HealthHistoryCsvImportService healthHistoryCsvImportService,
+                               SalesHistoryCsvImportService salesHistoryCsvImportService) {
         this.service = service;
         this.operationalService = operationalService;
         this.feedHistoryService = feedHistoryService;
         this.productionHistoryService = productionHistoryService;
         this.batchCsvImportService = batchCsvImportService;
         this.healthHistoryCsvImportService = healthHistoryCsvImportService;
+        this.salesHistoryCsvImportService = salesHistoryCsvImportService;
     }
 
     @PostMapping("/csv/batches/preview")
@@ -82,6 +86,21 @@ public class CsvImportController {
     @PostMapping("/csv/health")
     public Map<String, Object> importHealthCsv(@Valid @RequestBody CsvImportRequest request) {
         return Map.of("ok", true, "data", healthHistoryCsvImportService.importRecords(request));
+    }
+
+    @GetMapping("/csv/sales/history")
+    public Map<String, Object> salesImportHistory() {
+        return Map.of("ok", true, "data", Map.of("imports", salesHistoryCsvImportService.history()));
+    }
+
+    @PostMapping("/csv/sales/preview")
+    public Map<String, Object> previewSalesCsv(@Valid @RequestBody CsvImportRequest request) {
+        return Map.of("ok", true, "data", salesHistoryCsvImportService.preview(request));
+    }
+
+    @PostMapping("/csv/sales")
+    public Map<String, Object> importSalesCsv(@Valid @RequestBody CsvImportRequest request) {
+        return Map.of("ok", true, "data", salesHistoryCsvImportService.importRecords(request));
     }
 
     @PostMapping("/csv")

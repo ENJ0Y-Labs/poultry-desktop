@@ -94,6 +94,15 @@ public class PricingService {
                 targetPrice, workingPrice);
     }
 
+    public boolean requiresBelowTargetConfirmation(String batchId, int quantity,
+                                                   long salePricePerBirdMinor, LocalDate date) {
+        var batch = requireBroiler(batchId);
+        PricingSettingsResponse settings = pricingRepository.settings(batch.farmId());
+        BigDecimal actualMargin = marginForSale(batchId, quantity, salePricePerBirdMinor, date);
+        return actualMargin != null
+                && PricingCalculator.isBelowTarget(actualMargin, settings.targetMarginPercent());
+    }
+
     public BigDecimal marginForSale(String batchId, int quantity, long salePricePerBirdMinor, LocalDate date) {
         Long cost = actualCost(batchId, quantity, date);
         if (cost == null) return null;
