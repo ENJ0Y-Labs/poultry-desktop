@@ -18,6 +18,9 @@ public class FeedController {
  @PostMapping("/opening-balances") public Map<String,Object> openingBalance(@Valid @RequestBody FeedOpeningBalanceRequest r){return ok(service.createOpeningBalance(r));}
  @GetMapping("/types/{feedTypeId}/opening-balances") public Map<String,Object> openingBalances(@PathVariable String feedTypeId){return ok(service.openingBalances(feedTypeId));}
  @PostMapping("/purchases") public Map<String,Object> purchase(@Valid @RequestBody FeedPurchaseRequest r){return ok(service.purchase(r));}
+ @PostMapping("/sales") public Map<String,Object> createSale(@Valid @RequestBody FeedSaleRequest r,@RequestHeader("Idempotency-Key") String key){return ok(service.createSale(r,key));}
+ @GetMapping("/sales") public Map<String,Object> sales(@RequestParam(required=false) LocalDate asOf){return ok(service.sales(asOf));}
+ @PostMapping("/sales/{id}/reverse") public Map<String,Object> reverseSale(@PathVariable String id,@Valid @RequestBody FeedSaleReversalRequest r){return ok(service.reverseSale(id,r));}
  @GetMapping("/purchases") public Map<String,Object> purchaseHistory(){return ok(service.purchaseHistory());}
  @GetMapping("/usage") public Map<String,Object> usageHistory(@RequestParam(required=false) String batchId,@RequestParam(required=false) String feedTypeId,@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to,@RequestParam(defaultValue="20") int limit,@RequestParam(defaultValue="0") int offset){return ok(service.usageHistory(batchId,feedTypeId,from,to,limit,offset));}
  @GetMapping("/inventory") public Map<String,Object> inventory(@RequestParam(required=false) LocalDate asOf){return ok(service.inventory(asOf));}

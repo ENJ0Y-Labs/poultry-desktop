@@ -1,6 +1,6 @@
 # Database schema
 
-SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V43.
+SQLite schema changes are managed by Flyway. Migrations are forward-only and currently run through V45.
 
 ## Design rules
 
@@ -92,6 +92,14 @@ Feed consumption by batch and date. Usage is costed through FIFO and does not cr
 
 Append-only opening stock snapshots for feed already on hand before the application's purchase ledger begins. They are not purchases and create no supplier, expense, or cash-flow records. Opening quantities have no historical valuation unless supported by source records; do not assign a fabricated zero or estimated cost.
 
+### `feed_sales`
+
+External commercial feed sales. Each row records the feed type, named customer, sale date, quantity, unit price, revenue, idempotency key, and FIFO cost completeness. A sale reduces feed inventory but does not create a feed purchase expense or batch bird-cost event. Unknown opening-stock cost remains NULL; `known_cost_minor` contains only the known portion.
+
+### `feed_sale_allocations`
+
+Immutable lot-level FIFO allocation snapshots for each feed sale. Each row identifies the purchase or opening-stock lot and quantity consumed; `cost_minor` remains NULL for unvalued opening stock. Reversal excludes the sale from the effective FIFO event stream, restoring the original lot quantities when no later feed usage or sale depends on that allocation.
+
 ## Daily and health operations
 
 ### `daily_records`
@@ -158,7 +166,7 @@ Reusable farm-scoped customer records.
 
 ### `sales`
 
-Common commercial sales ledger. Type-specific egg and bird sales remain authoritative and are mirrored into this common ledger.
+Common commercial sales read model. Type-specific egg and bird sales remain authoritative and are mirrored into this table. External FEED sales are unioned into the read model from `feed_sales`; they have no batch ID and remain authoritative in their dedicated table.
 
 ## Inventory
 
@@ -177,6 +185,10 @@ Feed inventory remains on the dedicated feed/FIFO path rather than being duplica
 ### `audit_logs`
 
 Append-only material-change history containing actor, action, entity, scope, reason and snapshots where applicable. Database triggers reject UPDATE and DELETE.
+
+### `transaction_reversals`
+
+Append-only typed reversal relationships. V45 adds `FEED_SALE` to the allowed original transaction types. A feed sale void records its actor, reason, UTC action time and original sale reference; the original sale row and its FIFO allocation snapshot remain intact.
 
 ### `user_roles`
 

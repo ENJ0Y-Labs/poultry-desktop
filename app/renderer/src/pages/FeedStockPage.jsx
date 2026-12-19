@@ -36,6 +36,13 @@ export default function FeedStockPage() {
   const [purchaseHistory, setPurchaseHistory] = useState([]);
   const [purchaseHistoryLoading, setPurchaseHistoryLoading] = useState(true);
   const [purchaseHistoryError, setPurchaseHistoryError] = useState("");
+  const [feedSales, setFeedSales] = useState([]);
+  const [feedSalesLoading, setFeedSalesLoading] = useState(true);
+  const [feedSalesError, setFeedSalesError] = useState("");
+  const [saleForm, setSaleForm] = useState({ feedTypeId: "", saleDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), quantity: "", unitPrice: "", customerName: "" });
+  const [reversingSale, setReversingSale] = useState(null);
+  const [saleReversalReason, setSaleReversalReason] = useState("");
+  const saleRequestKeyRef = useRef(null);
   const [usageHistory, setUsageHistory] = useState([]);
   const [usageHistoryTotal, setUsageHistoryTotal] = useState(0);
   const [usageHistoryLoading, setUsageHistoryLoading] = useState(true);
@@ -75,6 +82,33 @@ export default function FeedStockPage() {
     };
 
     loadPurchaseHistory();
+    window.addEventListener("pomas:data-mutated", handleMutation);
+    return () => {
+      active = false;
+      window.removeEventListener("pomas:data-mutated", handleMutation);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadSales = async () => {
+      if (active) setFeedSalesLoading(true);
+      try {
+        const rows = await feedApi.sales();
+        if (active) {
+          setFeedSales(Array.isArray(rows) ? rows : []);
+          setFeedSalesError("");
+        }
+      } catch (loadError) {
+        if (active) setFeedSalesError(loadError.message || "Could not load external feed sales.");
+      } finally {
+        if (active) setFeedSalesLoading(false);
+      }
+    };
+    const handleMutation = event => {
+      if (String(event?.detail?.path || "").includes("/feed/sales")) loadSales();
+    };
+    loadSales();
     window.addEventListener("pomas:data-mutated", handleMutation);
     return () => {
       active = false;
@@ -238,6 +272,57 @@ export default function FeedStockPage() {
     }
   }
 
+  async function recordFeedSale(event) {
+    event.preventDefault();
+    const type = feedTypes.find(item => item.id === saleForm.feedTypeId);
+    const quantity = Number(String(saleForm.quantity).replaceAll(",", ""));
+    const unitPriceMinor = Math.round(Number(String(saleForm.unitPrice).replaceAll(",", "")) * 100);
+    if (!type || !Number.isFinite(quantity) || quantity <= 0
+        || !Number.isSafeInteger(unitPriceMinor) || unitPriceMinor <= 0
+        || !saleForm.customerName.trim()) {
+      setError("Enter a feed product, positive quantity, valid unit price and buyer name.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    const idempotencyKey = saleRequestKeyRef.current
+      || (window.crypto?.randomUUID?.() || ("feed-sale-" + Date.now() + "-" + Math.random()));
+    saleRequestKeyRef.current = idempotencyKey;
+    try {
+      await feedApi.createSale({
+        feedTypeId: type.id, saleDate: saleForm.saleDate, quantity,
+        customerName: saleForm.customerName.trim(), unitPriceMinor,
+      }, idempotencyKey);
+      saleRequestKeyRef.current = null;
+      setSaleForm(current => ({ ...current, quantity: "", unitPrice: "", customerName: "" }));
+      setFeedSales(await feedApi.sales());
+    } catch (saveError) {
+      setError(saveError.message || "Could not record the feed sale.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function reverseFeedSale(event) {
+    event.preventDefault();
+    if (!reversingSale || !saleReversalReason.trim()) {
+      setError("A reason is required to reverse a feed sale.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      await feedApi.reverseSale(reversingSale.id, saleReversalReason.trim());
+      setReversingSale(null);
+      setSaleReversalReason("");
+      setFeedSales(await feedApi.sales());
+    } catch (saveError) {
+      setError(saveError.message || "Could not reverse the feed sale.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function saveConversion(event, type) {
     event.preventDefault();
     const raw = event.currentTarget.elements.kgPerUnit.value.replaceAll(",", "").trim();
@@ -394,6 +479,8 @@ export default function FeedStockPage() {
               { key: "purchasedQuantityMilli", label: "Purchased", render: item => `${feedQuantity(item.purchasedQuantityMilli)} ${item.unit}` },
               { key: "openingQuantityMilli", label: "Opening stock", render: item => `${feedQuantity(item.openingQuantityMilli)} ${item.unit}` },
               { key: "consumedQuantityMilli", label: "Used", render: item => `${feedQuantity(item.consumedQuantityMilli)} ${item.unit}` },
+              { key: "soldQuantityMilli", label: "Sold", render: item => `${feedQuantity(item.soldQuantityMilli)} ${item.unit}` },
+              { key: "soldCostMinor", label: "Sold FIFO cost", render: item => item.soldCostMinor == null ? "Unknown" : formatMoney(item.soldCostMinor, farm.currency) },
               { key: "remainingQuantityMilli", label: "Remaining", render: item => `${feedQuantity(item.remainingQuantityMilli)} ${item.unit}` },
               { key: "remainingCostMinor", label: "Remaining cost", render: item => item.remainingCostMinor == null ? "Unknown" : formatMoney(item.remainingCostMinor, farm.currency) },
             ]} rows={feedInventory} emptyMessage="No feed inventory yet. Add a feed type and record a purchase or opening balance." />
@@ -437,6 +524,8 @@ export default function FeedStockPage() {
               { key: "feedTypeName", label: "Feed" },
               { key: "remainingQuantityMilli", label: "Remaining", render: item => `${feedQuantity(item.remainingQuantityMilli)} ${item.unit}` },
               { key: "consumedQuantityMilli", label: "Used", render: item => `${feedQuantity(item.consumedQuantityMilli)} ${item.unit}` },
+              { key: "soldQuantityMilli", label: "Sold", render: item => `${feedQuantity(item.soldQuantityMilli)} ${item.unit}` },
+              { key: "soldCostMinor", label: "Sold FIFO cost", render: item => item.soldCostMinor == null ? "Unknown" : formatMoney(item.soldCostMinor, farm.currency) },
               { key: "remainingCostMinor", label: "Remaining cost", render: item => item.remainingCostMinor == null ? "Unknown" : formatMoney(item.remainingCostMinor, farm.currency) },
             ]} rows={feedInventory} emptyMessage="No feed stock yet. Record a purchase or an opening balance for an existing feed type." />
           </div>
@@ -569,6 +658,46 @@ export default function FeedStockPage() {
                 { key: "quantityMilli", label: "Quantity", render: row => `${feedQuantity(row.quantityMilli)} ${row.unit}` },
                 { key: "totalCostMinor", label: "Total cost", render: row => formatMoney(row.totalCostMinor) },
               ]} rows={purchaseHistory} emptyMessage="No feed purchases recorded yet. Record a purchase above to start the history." />}
+          </div>
+
+          <div className="subsection">
+            <div className="section-head">
+              <h3>External feed sales</h3>
+              <p className="muted">Sell feed from available stock. Sales reduce FIFO inventory and create revenue, but are never recorded as internal batch consumption or as another feed-purchase expense.</p>
+            </div>
+            <ValidatedForm className="form-grid" onSubmit={recordFeedSale}>
+              <label>Feed product
+                <select required value={saleForm.feedTypeId} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, feedTypeId: event.target.value })); }}>
+                  <option value="">Select feed product</option>
+                  {feedTypes.filter(type => type.status === "ACTIVE").map(type => <option key={type.id} value={type.id}>{feedProductLabel(type)}</option>)}
+                </select>
+              </label>
+              <label>Sale date<input required type="date" value={saleForm.saleDate} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, saleDate: event.target.value })); }}/></label>
+              <label>Quantity<NumericInput required min="0.001" step="0.001" value={saleForm.quantity} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, quantity: event.target.value })); }} inputMode="decimal"/></label>
+              <label>Unit selling price ({farm.currency || "NGN"})<NumericInput required min="0.01" step="0.01" value={saleForm.unitPrice} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, unitPrice: event.target.value })); }} inputMode="decimal"/></label>
+              <label>Buyer / farm name<input required maxLength="120" value={saleForm.customerName} onChange={event => { saleRequestKeyRef.current = null; setSaleForm(current => ({ ...current, customerName: event.target.value })); }}/></label>
+              <button disabled={saving || !feedTypes.some(type => type.id === saleForm.feedTypeId && type.status === "ACTIVE")}>Record external sale</button>
+            </ValidatedForm>
+            {reversingSale && <ValidatedForm className="inline-form" aria-label="Reverse external feed sale" onSubmit={reverseFeedSale}>
+              <h4>Reverse sale · {reversingSale.saleDate}</h4>
+              <p className="muted">The original sale remains in history. A sale cannot be reversed while later feed usage or sales depend on its FIFO allocation. Those later movements must be corrected first.</p>
+              <label className="field"><span>Reason for reversal</span><input required maxLength="500" value={saleReversalReason} onChange={event => setSaleReversalReason(event.target.value)}/></label>
+              <button disabled={saving || !saleReversalReason.trim()}>Confirm reversal</button>
+              <button type="button" className="secondary-button" disabled={saving} onClick={() => { setReversingSale(null); setSaleReversalReason(""); }}>Keep sale</button>
+            </ValidatedForm>}
+            <DataTable caption="External feed sales" loading={feedSalesLoading} error={feedSalesError}
+              onRetry={() => feedApi.sales().then(setFeedSales).catch(loadError => setFeedSalesError(loadError.message || "Could not load external feed sales."))}
+              columns={[
+                { key: "saleDate", label: "Date" },
+                { key: "feedTypeName", label: "Feed product", render: row => row.brand ? row.feedTypeName + " · " + row.brand : row.feedTypeName },
+                { key: "customerName", label: "Buyer" },
+                { key: "quantityMilli", label: "Quantity", render: row => feedQuantity(row.quantityMilli) + " " + row.unit },
+                { key: "totalAmountMinor", label: "Revenue", render: row => formatMoney(row.totalAmountMinor) },
+                { key: "costMinor", label: "FIFO cost", render: row => row.costMinor == null ? "Unknown · known " + formatMoney(row.knownCostMinor) : formatMoney(row.costMinor) },
+                { key: "margin", label: "Gross margin", render: row => row.costMinor == null ? "Unknown" : formatMoney(row.totalAmountMinor - row.costMinor) },
+                { key: "status", label: "Status", render: row => row.reversed ? "Reversed" : "Posted" },
+                { key: "actions", label: "Action", render: row => row.reversed ? "—" : <button type="button" className="secondary-button" disabled={saving} onClick={() => { setReversingSale(row); setSaleReversalReason(""); }}>Reverse</button> },
+              ]} rows={feedSales} emptyMessage="No external feed sales recorded yet." />
           </div>
 
       </section></PageSection>

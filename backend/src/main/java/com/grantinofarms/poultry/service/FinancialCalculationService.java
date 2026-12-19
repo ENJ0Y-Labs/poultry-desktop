@@ -63,6 +63,7 @@ public class FinancialCalculationService {
             known = Math.addExact(known, additionalCosts(batch.id(), null, asOf));
         }
 
+        if (hasUnknownFeedSaleCost(farmId, null, asOf)) complete = false;
         return summary(known, complete, expenseCount);
     }
 
@@ -156,7 +157,20 @@ public class FinancialCalculationService {
             }
         }
 
+        if (batchId == null && hasUnknownFeedSaleCost(farmId, from, to)) complete = false;
         return summary(known, complete, count);
+    }
+
+    private boolean hasUnknownFeedSaleCost(String farmId, LocalDate from, LocalDate to) {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM feed_sales s
+                WHERE s.farm_id=? AND s.cost_minor IS NULL
+                  AND (? IS NULL OR s.sale_date>=?) AND s.sale_date<=?
+                  AND NOT EXISTS (SELECT 1 FROM transaction_reversals r
+                    WHERE r.original_type='FEED_SALE' AND r.original_id=s.id)
+                """, Integer.class, farmId, from == null ? null : from.toString(),
+                from == null ? null : from.toString(), to.toString());
+        return count != null && count > 0;
     }
 
     private long additionalCosts(String batchId, LocalDate from, LocalDate to) {

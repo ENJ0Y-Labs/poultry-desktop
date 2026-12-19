@@ -38,15 +38,16 @@ export default function SalesMoneyPage() {
 
   function openCustomer(customer) {
     const history = salesForCustomer(customer);
-    const totalSpentMinor = history.reduce((total, sale) => {
+    const effectiveHistory = history.filter(sale => !sale.reversed);
+    const totalSpentMinor = effectiveHistory.reduce((total, sale) => {
       const amount = Number(sale.totalAmountMinor);
       return total + (Number.isSafeInteger(amount) ? amount : 0);
     }, 0);
-    const latestSale = history[0];
+    const latestSale = effectiveHistory[0];
     const fields = [
       ["Email", customer.email],
       ["Address", customer.address],
-      ["Total sales", history.length],
+      ["Total sales", effectiveHistory.length],
       ["Total amount spent", formatMoney(totalSpentMinor, farm.currency)],
       ["Most recent purchase", latestSale?.saleDate],
       ["Notes", customer.notes],
@@ -58,9 +59,12 @@ export default function SalesMoneyPage() {
     const batch = batches.find(item => item.id === sale.batchId);
     setDrawerRecord({
       title: `Sale · ${sale.saleDate || "Undated"}`,
-      description: "Posted sale details. Posted transactions are corrected through the audited correction workflow.",
+      description: sale.reversed ? "This sale was reversed. The original transaction remains visible for audit." : "Posted sale details. Posted transactions are corrected through the audited correction workflow.",
       fields: [
-        ["Batch", batch?.code || sale.batchId],
+        ["Batch / source", batch?.code || (sale.saleType === "FEED" ? "External feed sale" : sale.batchId || "—")],
+        ["Status", sale.reversed ? "Reversed" : "Posted"],
+        ["FIFO cost", sale.saleType === "FEED" ? (sale.costMinor == null ? "Unknown · known " + formatMoney(sale.knownCostMinor, farm.currency) : formatMoney(sale.costMinor, farm.currency)) : null],
+        ["Gross margin", sale.saleType === "FEED" ? (sale.costMinor == null ? "Unknown · FIFO cost incomplete" : formatMoney(sale.totalAmountMinor - sale.costMinor, farm.currency)) : null],
         ["Quantity", sale.quantity == null ? null : `${sale.quantity} ${sale.unit || ""}`.trim()],
         ["Unit price", formatMoney(sale.unitPriceMinor, farm.currency)],
       ].filter(([, value]) => value !== null && value !== undefined && value !== ""),
@@ -99,12 +103,12 @@ export default function SalesMoneyPage() {
         <DataTable caption="Customers" columns={[
           { key: "name", label: "Name" },
           { key: "phone", label: "Phone", render: row => row.phone || "—" },
-          { key: "purchases", label: "Purchases", render: row => salesForCustomer(row).length },
-          { key: "spent", label: "Total spent", render: row => formatMoney(salesForCustomer(row).reduce((total, sale) => {
+          { key: "purchases", label: "Purchases", render: row => salesForCustomer(row).filter(sale => !sale.reversed).length },
+          { key: "spent", label: "Total spent", render: row => formatMoney(salesForCustomer(row).filter(sale => !sale.reversed).reduce((total, sale) => {
             const amount = Number(sale.totalAmountMinor);
             return total + (Number.isSafeInteger(amount) ? amount : 0);
           }, 0), farm.currency) },
-          { key: "lastPurchase", label: "Last purchase", render: row => salesForCustomer(row)[0]?.saleDate || "No sales" },
+          { key: "lastPurchase", label: "Last purchase", render: row => salesForCustomer(row).find(sale => !sale.reversed)?.saleDate || "No sales" },
           ...(customers.some(row => row.status != null && row.status !== "") ? [{ key: "status", label: "Status", render: row => row.status || "—" }] : []),
           { key: "details", label: "Details", render: row => <button type="button" className="secondary-button" onClick={() => openCustomer(row)}>View</button> },
         ]} rows={customers} emptyMessage="No customers yet." />
@@ -113,7 +117,7 @@ export default function SalesMoneyPage() {
       <PageSection page="sales-money" tab="sales"><section id="sales" className="card full">
         <div className="section-head">
           <h2>Sales</h2>
-          <p className="muted">Common commercial ledger for Layer egg, Broiler bird, and Turkey bird sales. Type-specific rules remain in their production modules.</p>
+          <p className="muted">Common commercial sales history for eggs, birds and external feed. Feed sales remain farm-level transactions and are not assigned to a production batch.</p>
         </div>
         <FinancialAnalytics sales={sales} expenses={expenses} dateRange={dateRange} setDateRange={setDateRange} timezone={farm?.timezone} dateFormat={applicationSettings?.dateFormat} batches={batches} houses={houses} showDateFilter formatMoney={formatMoney} currency={farm.currency} />
         <div className="subsection">
@@ -121,9 +125,12 @@ export default function SalesMoneyPage() {
             { key: "saleDate", label: "Date" },
             { key: "customerName", label: "Customer", render: row => row.customerName || "—" },
             { key: "saleType", label: "Type", render: row => saleTypeLabel(row.saleType) },
+            { key: "status", label: "Status", render: row => row.reversed ? "Reversed" : "Posted" },
+            { key: "costMinor", label: "FIFO cost", render: row => row.saleType !== "FEED" ? "—" : row.costMinor == null ? "Unknown" : formatMoney(row.costMinor, farm.currency) },
+            { key: "margin", label: "Gross margin", render: row => row.saleType !== "FEED" ? "—" : row.costMinor == null ? "Unknown" : formatMoney(row.totalAmountMinor - row.costMinor, farm.currency) },
             { key: "totalAmountMinor", label: "Total", render: row => formatMoney(row.totalAmountMinor, farm.currency) },
             { key: "details", label: "Details", render: row => <button type="button" className="secondary-button" onClick={() => openSale(row)}>View</button> },
-          ]} rows={sales} emptyMessage="No sales recorded yet. Record an egg or meat-bird sale in Production to see it here." />
+          ]} rows={sales} emptyMessage="No sales recorded yet. Record an egg or meat-bird sale in Production, or an external feed sale in Feed & Stock, to see it here." />
         </div>
       </section></PageSection>
 
@@ -186,7 +193,7 @@ export default function SalesMoneyPage() {
               : <ol className="pomas-drawer-record-list">
                 {drawerRecord.history.map((sale, index) => (
                   <li key={sale.id || `${sale.saleDate}-${sale.batchId}-${index}`}>
-                    <div><strong>{sale.saleDate || "Undated"} · {saleTypeLabel(sale.saleType)}</strong><span>{sale.quantity ?? "—"} {sale.unit || ""} · {sale.batchId ? (batches.find(batch => batch.id === sale.batchId)?.code || sale.batchId) : "Batch not recorded"}</span></div>
+                    <div><strong>{sale.saleDate || "Undated"} · {saleTypeLabel(sale.saleType)}{sale.reversed ? " · Reversed" : ""}</strong><span>{sale.quantity ?? "—"} {sale.unit || ""} · {sale.batchId ? (batches.find(batch => batch.id === sale.batchId)?.code || sale.batchId) : (sale.saleType === "FEED" ? "External feed sale" : "Batch not recorded")}</span></div>
                     <strong>{formatMoney(sale.totalAmountMinor, farm.currency)}</strong>
                   </li>
                 ))}
