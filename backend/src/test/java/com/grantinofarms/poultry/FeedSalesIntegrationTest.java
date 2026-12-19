@@ -69,6 +69,13 @@ class FeedSalesIntegrationTest {
         assertThat(sale.allocations().get(1).lotType()).isEqualTo("PURCHASE");
         assertThat(sale.allocations().get(1).costMinor()).isEqualTo(5_000L);
 
+        assertThatThrownBy(() -> jdbc.update(
+                "UPDATE feed_sales SET total_amount_minor=1 WHERE id=?", sale.id()))
+                .hasMessageContaining("FEED_SALES_APPEND_ONLY");
+        assertThatThrownBy(() -> jdbc.update(
+                "DELETE FROM feed_sale_allocations WHERE feed_sale_id=?", sale.id()))
+                .hasMessageContaining("FEED_SALE_ALLOCATIONS_APPEND_ONLY");
+
         var inventory = feedService.inventory(LocalDate.of(2026, 1, 3)).stream()
                 .filter(row -> row.feedTypeId().equals(type.id())).findFirst().orElseThrow();
         assertThat(inventory.soldQuantityMilli()).isEqualTo(3_000L);
@@ -96,6 +103,7 @@ class FeedSalesIntegrationTest {
         assertThat(restored.remainingCostMinor()).isNull();
         assertThat(((Number) dashboardService.farm(LocalDate.of(2026, 1, 3)).get("revenueMinor")).longValue()).isZero();
         assertThat(salesService.list(null, null, "FEED", LocalDate.of(2026, 1, 3)).get(0).reversed()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM feed_sale_allocations WHERE feed_sale_id=?", Integer.class, sale.id())).isEqualTo(2);
         assertThat(jdbc.queryForObject("""
                 SELECT COUNT(*) FROM transaction_reversals
                 WHERE original_type='FEED_SALE' AND original_id=?

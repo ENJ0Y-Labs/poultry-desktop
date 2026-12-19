@@ -16,7 +16,12 @@ CREATE TABLE feed_sales (
     created_at TEXT NOT NULL,
     FOREIGN KEY (farm_id) REFERENCES farms(id),
     FOREIGN KEY (feed_type_id) REFERENCES feed_types(id),
-    FOREIGN KEY (customer_id) REFERENCES customers(id)
+    FOREIGN KEY (customer_id) REFERENCES customers(id),
+    CHECK (unpriced_quantity_milli <= quantity_milli),
+    CHECK (
+        (unpriced_quantity_milli = 0 AND cost_minor = known_cost_minor)
+        OR (unpriced_quantity_milli > 0 AND cost_minor IS NULL)
+    )
 );
 CREATE UNIQUE INDEX idx_feed_sales_idempotency ON feed_sales(farm_id, idempotency_key);
 CREATE INDEX idx_feed_sales_farm_date ON feed_sales(farm_id, sale_date, created_at);
@@ -32,6 +37,15 @@ CREATE TABLE feed_sale_allocations (
     FOREIGN KEY (feed_sale_id) REFERENCES feed_sales(id)
 );
 CREATE INDEX idx_feed_sale_allocations_sale ON feed_sale_allocations(feed_sale_id);
+
+CREATE TRIGGER feed_sales_no_update BEFORE UPDATE ON feed_sales
+BEGIN SELECT RAISE(ABORT, 'FEED_SALES_APPEND_ONLY'); END;
+CREATE TRIGGER feed_sales_no_delete BEFORE DELETE ON feed_sales
+BEGIN SELECT RAISE(ABORT, 'FEED_SALES_APPEND_ONLY'); END;
+CREATE TRIGGER feed_sale_allocations_no_update BEFORE UPDATE ON feed_sale_allocations
+BEGIN SELECT RAISE(ABORT, 'FEED_SALE_ALLOCATIONS_APPEND_ONLY'); END;
+CREATE TRIGGER feed_sale_allocations_no_delete BEFORE DELETE ON feed_sale_allocations
+BEGIN SELECT RAISE(ABORT, 'FEED_SALE_ALLOCATIONS_APPEND_ONLY'); END;
 
 DROP TRIGGER IF EXISTS transaction_reversals_no_update;
 DROP TRIGGER IF EXISTS transaction_reversals_no_delete;
