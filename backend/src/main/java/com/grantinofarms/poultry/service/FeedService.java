@@ -241,6 +241,11 @@ public class FeedService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_PURCHASE_DATE",
                     "A feed purchase cannot be backdated before an existing feed stock movement.");
         }
+        LocalDate latestOpening = repository.latestOpeningBalanceDate(type.id());
+        if (latestOpening != null && request.purchaseDate().isBefore(latestOpening)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_PURCHASE_DATE",
+                    "A feed purchase cannot be backdated before the latest opening-stock entry for that feed type.");
+        }
         LocalDate latestPurchase = repository.latestPurchaseDate(type.id());
         if (latestPurchase != null && request.purchaseDate().isBefore(latestPurchase)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FEED_PURCHASE_DATE",
@@ -565,7 +570,7 @@ public class FeedService {
                 sale.quantityMilli(), Instant.parse(sale.createdAt()));
         if (repository.hasLaterFeedUseOrSale(sale.feedTypeId(), sale.saleDate(), event.createdAt())) {
             throw new ApiException(HttpStatus.CONFLICT, "FEED_SALE_HAS_LATER_MOVEMENTS",
-                    "Reverse later feed sales or record corrections for later feed usage first. This preserves their FIFO cost allocations.");
+                    "A later feed usage or sale depends on this allocation. Correct those later movements through an approved workflow before reversing this sale.");
         }
         String now = Instant.now().toString();
         repository.insertReversal(UUID.randomUUID().toString(), farmId, sale.id(), reason,

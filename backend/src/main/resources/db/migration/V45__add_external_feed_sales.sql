@@ -60,7 +60,8 @@ CREATE TABLE transaction_reversals_new (
     FOREIGN KEY (actor_user_id) REFERENCES users(id),
     CHECK (
         (operation_type='VOID' AND replacement_type IS NULL AND replacement_id IS NULL)
-        OR (operation_type='CORRECT' AND replacement_type=original_type
+        OR (operation_type='CORRECT' AND replacement_type IS NOT NULL
+            AND replacement_type=original_type AND length(trim(replacement_type)) > 0
             AND replacement_id IS NOT NULL AND length(trim(replacement_id)) > 0)
     ),
     UNIQUE (original_type, original_id)

@@ -116,7 +116,7 @@ export default function SalesMoneyPage() {
       <PageSection page="sales-money" tab="sales"><section id="sales" className="card full">
         <div className="section-head">
           <h2>Sales</h2>
-          <p className="muted">Common commercial ledger for Layer egg, Broiler bird, and Turkey bird sales. Type-specific rules remain in their production modules.</p>
+          <p className="muted">Common commercial sales history for eggs, birds and external feed. Feed sales remain farm-level transactions and are not assigned to a production batch.</p>
         </div>
         <FinancialAnalytics sales={sales} expenses={expenses} dateRange={dateRange} setDateRange={setDateRange} timezone={farm?.timezone} dateFormat={applicationSettings?.dateFormat} batches={batches} houses={houses} showDateFilter formatMoney={formatMoney} currency={farm.currency} />
         <div className="subsection">

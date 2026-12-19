@@ -275,8 +275,8 @@ export default function FeedStockPage() {
   async function recordFeedSale(event) {
     event.preventDefault();
     const type = feedTypes.find(item => item.id === saleForm.feedTypeId);
-    const quantity = Number(saleForm.quantity);
-    const unitPriceMinor = Math.round(Number(saleForm.unitPrice) * 100);
+    const quantity = Number(String(saleForm.quantity).replaceAll(",", ""));
+    const unitPriceMinor = Math.round(Number(String(saleForm.unitPrice).replaceAll(",", "")) * 100);
     if (!type || !Number.isFinite(quantity) || quantity <= 0
         || !Number.isSafeInteger(unitPriceMinor) || unitPriceMinor <= 0
         || !saleForm.customerName.trim()) {
@@ -676,7 +676,7 @@ export default function FeedStockPage() {
             </ValidatedForm>
             {reversingSale && <ValidatedForm className="inline-form" aria-label="Reverse external feed sale" onSubmit={reverseFeedSale}>
               <h4>Reverse sale · {reversingSale.saleDate}</h4>
-              <p className="muted">The original sale remains in history. Later feed sales or usage must be reversed first so FIFO allocations can be restored safely.</p>
+              <p className="muted">The original sale remains in history. A sale cannot be reversed while later feed usage or sales depend on its FIFO allocation. Those later movements must be corrected first.</p>
               <label className="field"><span>Reason for reversal</span><input required maxLength="500" value={saleReversalReason} onChange={event => setSaleReversalReason(event.target.value)}/></label>
               <button disabled={saving || !saleReversalReason.trim()}>Confirm reversal</button>
               <button type="button" className="secondary-button" disabled={saving} onClick={() => { setReversingSale(null); setSaleReversalReason(""); }}>Keep sale</button>

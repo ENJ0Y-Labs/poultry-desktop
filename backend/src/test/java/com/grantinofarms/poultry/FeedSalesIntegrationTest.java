@@ -152,7 +152,7 @@ class FeedSalesIntegrationTest {
 
         assertThatThrownBy(() -> feedService.reverseSale(sale.id(),
                 new FeedSaleReversalRequest("Wrong quantity")))
-                .hasMessageContaining("Reverse later feed sales or record corrections for later feed usage first");
+                .hasMessageContaining("A later feed usage or sale depends on this allocation");
         assertThat(feedService.sales(LocalDate.of(2026, 1, 3)).get(0).reversed()).isFalse();
         assertThat(feedService.inventory(LocalDate.of(2026, 1, 3)).get(0).remainingQuantityMilli())
                 .isEqualTo(2_000L);

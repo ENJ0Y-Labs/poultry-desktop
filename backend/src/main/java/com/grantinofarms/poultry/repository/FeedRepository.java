@@ -272,7 +272,7 @@ public class FeedRepository {
             String saleId = rs.getString("id");
             List<FeedSaleAllocationResponse> allocations = jdbc.query("""
                     SELECT lot_type, lot_id, quantity_milli, cost_minor
-                    FROM feed_sale_allocations WHERE feed_sale_id = ? ORDER BY id
+                    FROM feed_sale_allocations WHERE feed_sale_id = ? ORDER BY rowid
                     """, (allocation, row) -> {
                 long cost = allocation.getLong("cost_minor");
                 Long nullableCost = allocation.wasNull() ? null : cost;
@@ -353,6 +353,17 @@ public class FeedRepository {
                 """, Integer.class, feedTypeId, date.toString(), date.toString(), createdAt.toString(),
                 feedTypeId, date.toString(), date.toString(), createdAt.toString());
         return count != null && count > 0;
+    }
+
+    public LocalDate latestSaleDate(String feedTypeId) {
+        List<String> dates = jdbc.query("""
+                SELECT sale_date FROM feed_sales s
+                WHERE feed_type_id = ?
+                  AND NOT EXISTS (SELECT 1 FROM transaction_reversals r
+                    WHERE r.original_type='FEED_SALE' AND r.original_id=s.id)
+                ORDER BY sale_date DESC, created_at DESC LIMIT 1
+                """, (rs, n) -> rs.getString(1), feedTypeId);
+        return dates.isEmpty() ? null : LocalDate.parse(dates.get(0));
     }
 
     public LocalDate latestMovementDate(String feedTypeId) {

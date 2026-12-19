@@ -156,7 +156,7 @@ public final class FeedCostCalculator {
     public static long costForUsage(List<FeedPurchaseLot> purchases,
                                     List<FeedUsageEvent> existingUsages,
                                     FeedUsageEvent proposedUsage) {
-        Long cost = costForUsage(purchases, List.of(), existingUsages, List.of(), proposedUsage);
+        Long cost = costBreakdownForUsage(purchases, List.of(), existingUsages, List.of(), proposedUsage).totalCostMinor();
         if (cost == null) throw new IllegalStateException("Opening stock costing requires the opening-balance FIFO overload.");
         return cost;
     }
