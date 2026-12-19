@@ -347,7 +347,7 @@ public class FeedRepository {
                    WHERE feed_type_id=? AND (usage_date>? OR (usage_date=? AND julianday(created_at)>julianday(?))))
                   +
                   (SELECT COUNT(*) FROM feed_sales s
-                   WHERE s.feed_type_id=? AND (s.sale_date>? OR (s.sale_date=? AND julianday(s.created_at)>julianday(?))
+                   WHERE s.feed_type_id=? AND (s.sale_date>? OR (s.sale_date=? AND julianday(s.created_at)>julianday(?)))
                      AND NOT EXISTS (SELECT 1 FROM transaction_reversals r
                        WHERE r.original_type='FEED_SALE' AND r.original_id=s.id))
                 """, Integer.class, feedTypeId, date.toString(), date.toString(), createdAt.toString(),
